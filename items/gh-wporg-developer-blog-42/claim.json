@@ -1,6 +1,11 @@
 {
-  "status": "working",
+  "status": "pr-open",
   "repo": "wporg-developer-blog",
-  "run": "cse_01YBAW4vG3ePEtS2rRhxSwUh",
-  "updated": "2026-11-28T17:50:59Z"
+  "pr": "https://github.com/WordPress/wporg-developer-blog/pull/82",
+  "risk": "needs-review",
+  "props": [
+    "greenshady"
+  ],
+  "props_verified": null,
+  "updated": "2026-11-28T17:57:27Z"
 }
