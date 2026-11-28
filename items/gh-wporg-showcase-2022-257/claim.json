@@ -1,6 +1,11 @@
 {
-  "status": "working",
+  "status": "pr-open",
   "repo": "wporg-showcase-2022",
-  "run": "cse_01YBAW4vAR4B1xDy2iFtt3rv",
-  "updated": "2026-11-28T20:57:27Z"
+  "pr": "https://github.com/WordPress/wporg-showcase-2022/pull/292",
+  "risk": "needs-review",
+  "props": [
+    "dufresnesteven"
+  ],
+  "props_verified": null,
+  "updated": "2026-11-28T21:05:02Z"
 }
