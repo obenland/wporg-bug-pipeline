@@ -1,6 +1,11 @@
 {
-  "status": "working",
+  "status": "pr-open",
   "repo": "wordcamp.org",
-  "run": "cse_01YBAW4tYJ8ULJecs2vGL8f9",
-  "updated": "2026-11-29T07:34:30Z"
+  "pr": "https://github.com/WordPress/wordcamp.org/pull/2475",
+  "risk": "needs-review",
+  "props": [
+    "eduardozulian"
+  ],
+  "props_verified": null,
+  "updated": "2026-11-29T07:55:49Z"
 }
