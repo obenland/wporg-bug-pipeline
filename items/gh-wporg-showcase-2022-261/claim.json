@@ -1,6 +1,11 @@
 {
-  "status": "working",
+  "status": "pr-open",
   "repo": "wporg-showcase-2022",
-  "run": "cse_01YBAW4r1crwCpTL1gv8zMWX",
-  "updated": "2026-11-29T20:52:41Z"
+  "pr": "https://github.com/WordPress/wporg-showcase-2022/pull/294",
+  "risk": "needs-review",
+  "props": [
+    "gh:outdoor2kode"
+  ],
+  "props_verified": null,
+  "updated": "2026-11-29T21:07:00Z"
 }
