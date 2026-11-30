@@ -1,0 +1,5 @@
+{
+  "status": "ready",
+  "reason": "digest_bump() formats translation digest counts with %d and format_glotpress_projects() omits the serial comma; both are small changes in the profiles activity handler.",
+  "updated": "2026-11-30T14:20:21Z"
+}
