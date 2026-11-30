@@ -1,5 +1,5 @@
 {
-  "status": "pr-open",
+  "status": "done",
   "repo": "wporg-developer-blog",
   "pr": "https://github.com/WordPress/wporg-developer-blog/pull/80",
   "risk": "low",
@@ -8,5 +8,6 @@
     "coffee2code"
   ],
   "props_verified": null,
-  "updated": "2026-11-27T18:19:13Z"
+  "outcome": "merged",
+  "updated": "2026-11-30T20:53:16Z"
 }
