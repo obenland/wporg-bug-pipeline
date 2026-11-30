@@ -1,5 +1,5 @@
 {
-  "status": "pr-open",
+  "status": "done",
   "repo": "wporg-code-analysis",
   "pr": "https://github.com/WordPress/wporg-code-analysis/pull/84",
   "risk": "low",
@@ -7,5 +7,6 @@
     "iandunn"
   ],
   "props_verified": null,
-  "updated": "2026-11-27T18:45:54Z"
+  "outcome": "merged",
+  "updated": "2026-11-30T20:51:08Z"
 }
