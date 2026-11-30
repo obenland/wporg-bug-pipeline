@@ -1,0 +1,9 @@
+{
+  "repo": "wordpress.org",
+  "status": "routed",
+  "summary": "Add a decimal separator to the number of strings translated/reviewed/suggested in profile updates",
+  "path": "profiles.wordpress.org/public_html/wp-content/plugins/wporg-profiles-activity-handler/wporg-profiles-activity-handler.php",
+  "reason": "The glotpress activity digest builds the \"Translated %d strings for ... on translate.wordpress.org\" text and format_glotpress_projects() builds the project list, so both the number format and the Oxford comma belong there.",
+  "ticket_updated": "2026-11-30T00:00:00Z",
+  "updated": "2026-11-30T13:51:56Z"
+}
