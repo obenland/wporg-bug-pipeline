@@ -1,0 +1,9 @@
+{
+  "repo": "wordpress.org",
+  "status": "routed",
+  "summary": "Stats - patterns should show waiting strings instead of completeness",
+  "path": "wordpress.org/public_html/wp-content/plugins/wporg-gp-customizations/templates/stats-overview.php",
+  "reason": "translate.wordpress.org/stats renders per-project columns; only wp-plugins/wp-themes use the waiting-count branch, so patterns need adding there (plus the stats data source in the plugin).",
+  "ticket_updated": "2026-12-01T00:00:00Z",
+  "updated": "2026-12-01T19:51:51Z"
+}
