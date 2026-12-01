@@ -1,6 +1,6 @@
 {
-  "status": "skip",
-  "reason": "has an open PR",
-  "pr": "https://github.com/WordPress/wordcamp.org/pull/2418",
-  "updated": "2026-11-21T07:26:14Z"
+  "status": "needs-decision",
+  "reason": "#2418 shipped the first three criteria; only the organizer-facing Meetup-import audience remains, and #2411 already gives that audience to network admins in Message Groups.",
+  "question": "Should organizers also be able to message only Meetup-imported members (and should that audience bypass the event-email opt-out, e.g. once per member), or is the network-admin audience from #2411 enough so this issue can close?",
+  "updated": "2026-12-01T07:26:21Z"
 }
