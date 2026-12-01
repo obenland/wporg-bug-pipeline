@@ -1,6 +1,11 @@
 {
-  "status": "working",
+  "status": "pr-open",
   "repo": "wporg-two-factor",
-  "run": "cse_01YBAW4swtwHAbVAfHG6HTQQ",
-  "updated": "2026-12-01T05:24:01Z"
+  "pr": "https://github.com/WordPress/wporg-two-factor/pull/365",
+  "risk": "needs-review",
+  "props": [
+    "gh:outdoor2kode"
+  ],
+  "props_verified": null,
+  "updated": "2026-12-01T05:38:17Z"
 }
