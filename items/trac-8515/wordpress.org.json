@@ -1,0 +1,5 @@
+{
+  "status": "ready",
+  "reason": "The stats overview shows patterns/core as percent complete; treating it like wp-plugins/wp-themes (waiting count) is a bounded change in class-stats.php and stats-overview.php.",
+  "updated": "2026-12-01T20:11:59Z"
+}
