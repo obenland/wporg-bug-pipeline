@@ -1,5 +1,5 @@
 {
-  "status": "pr-open",
+  "status": "done",
   "repo": "wporg-two-factor",
   "pr": "https://github.com/WordPress/wporg-two-factor/pull/361",
   "risk": "needs-review",
@@ -7,5 +7,6 @@
     "gh:outdoor2kode"
   ],
   "props_verified": null,
-  "updated": "2026-11-28T05:46:28Z"
+  "updated": "2026-12-01T00:40:28Z",
+  "outcome": "merged"
 }
