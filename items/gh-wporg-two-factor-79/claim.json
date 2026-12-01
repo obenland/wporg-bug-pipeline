@@ -1,6 +1,12 @@
 {
-  "status": "working",
+  "status": "pr-open",
   "repo": "wporg-two-factor",
-  "run": "cse_01YBAW4swtwHAbVAfHG6HTQQ",
-  "updated": "2026-12-01T05:22:57Z"
+  "pr": "https://github.com/WordPress/wporg-two-factor/pull/366",
+  "risk": "needs-review",
+  "props": [
+    "dufresnesteven",
+    "iandunn"
+  ],
+  "props_verified": null,
+  "updated": "2026-12-01T05:39:39Z"
 }
