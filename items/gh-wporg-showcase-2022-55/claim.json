@@ -1,5 +1,5 @@
 {
-  "status": "pr-open",
+  "status": "done",
   "repo": "wporg-showcase-2022",
   "pr": "https://github.com/WordPress/wporg-showcase-2022/pull/289",
   "risk": "needs-review",
@@ -8,5 +8,6 @@
     "ryelle"
   ],
   "props_verified": null,
-  "updated": "2026-11-27T21:16:21Z"
+  "updated": "2026-12-02T03:40:13Z",
+  "outcome": "merged"
 }
