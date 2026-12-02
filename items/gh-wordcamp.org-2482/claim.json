@@ -1,6 +1,11 @@
 {
-  "status": "working",
+  "status": "pr-open",
   "repo": "wordcamp.org",
-  "run": "cse_01YBAW4ricSzhn7WsNpDaoRG",
-  "updated": "2026-12-02T07:27:18Z"
+  "pr": "https://github.com/WordPress/wordcamp.org/pull/2484",
+  "risk": "low",
+  "props": [
+    "supernovia"
+  ],
+  "props_verified": null,
+  "updated": "2026-12-02T07:52:28Z"
 }
