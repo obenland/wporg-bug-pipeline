@@ -77,7 +77,7 @@ A backlog item also needs room under the repo's cap: fix no more backlog items t
 1. **Claim it.** `$P/bin/state claim <key> $REPO`. Exit code 1 means another run holds it; skip the item.
 2. **Branch** from a fresh default branch: `git -C /home/user/$REPO fetch origin && git -C /home/user/$REPO checkout -B claude/<key> origin/<default branch>` (default branch from `$P/repos.json`).
 3. **Write the fix and its test.** Add a regression test whenever a suite the repo's CI already runs can load the changed code. That includes code no existing test touches yet, such as a shortcode in a plugin whose suite tests other classes; in `wordpress.org`, a plugin listed in `.github/unit-tests-suites.yml` counts. Add a new test file in the suite's existing style; that is not new test infrastructure. The test must fail without the fix and pass with it, and you run it to prove both. Skip the test only when no CI suite can load the code, and then say so in Testing. Follow the repo's conventions over your preferences.
-   - **Screenshots for visual changes.** When the fix changes how a page looks, capture before and after with `$P/bin/screenshot <url> <out.png> [--width N] [--full-page] [--selector CSS]`. Before is the live page (a read-only production check) or wp-env on the default branch; after is wp-env on the fix branch. Capture every state and width the change touches, at the same width before and after. After pushing, `$P/bin/publish-screenshots <key> <png>...` prints the image URLs for the PR body. When you cannot capture them, say so in Testing.
+   - **Screenshots for visual changes.** When the fix changes anything a person sees, capture before and after with `$P/bin/screenshot <url> <out.png> [--width N] [--full-page] [--selector CSS]`. Before is the live page (a read-only production check) or wp-env on the default branch; after is wp-env on the fix branch. Capture every state and width the change touches, at the same width before and after. After pushing, `$P/bin/publish-screenshots <key> <png>...` prints the image URLs for the PR body. Visible changes include notices and alerts, labels, messages, help text, and where a link goes, not just layout and styles. A PR without a Screenshots table says why in a `- Screenshots:` line in Testing (nothing visible changed, or why they could not be captured); `open-pr` refuses a body that has neither.
 4. **Commit.** The subject follows the PR title rule in step 8, since it usually becomes the title. Body: what was wrong and why this fixes it, then the reference:
    - Trac ticket: the repo's `ticket_ref` in `$P/repos.json`, with the ticket number for `{N}`, on its own line (`Fixes #N.` in `wordpress.org`, the full-URL `See` form elsewhere).
    - GitHub issue: `Fixes #N.`
@@ -121,6 +121,7 @@ A backlog item also needs room under the repo's cap: fix no more backlog items t
      - `<command>`: <result>
      - Not run: <check>, because <reason>.
      - Manually: <a step or two a reviewer can follow>.
+     - Screenshots: <only without a Screenshots table: none, because nothing visible changed | not captured, because <reason>>.
 
      ## Screenshots
      | Before | After |
