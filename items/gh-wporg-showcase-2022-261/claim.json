@@ -1,5 +1,5 @@
 {
-  "status": "pr-open",
+  "status": "done",
   "repo": "wporg-showcase-2022",
   "pr": "https://github.com/WordPress/wporg-showcase-2022/pull/294",
   "risk": "needs-review",
@@ -7,5 +7,6 @@
     "gh:outdoor2kode"
   ],
   "props_verified": null,
-  "updated": "2026-11-29T21:07:00Z"
+  "updated": "2026-12-02T03:40:08Z",
+  "outcome": "merged"
 }
