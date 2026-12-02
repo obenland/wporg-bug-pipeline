@@ -1,0 +1,6 @@
+{
+  "status": "needs-decision",
+  "reason": "Reminder consent for GatherPress event reminders depends on an email-policy call the issue defers to WordPress.org email policy owners.",
+  "question": "Are GatherPress event reminders transactional (sent unless a member opts out), or must they follow the group-level \"email me about events\" preference (or a separate reminder toggle) before they stay on by default?",
+  "updated": "2026-12-02T07:26:44Z"
+}
