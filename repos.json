@@ -878,28 +878,28 @@
 					"run": "composer install || composer update wporg/*"
 				},
 				{
-					"name": "yarn install",
-					"run": "yarn"
+					"name": "npm ci",
+					"run": "npm ci --no-audit --no-fund"
 				},
 				{
 					"name": "Setup tools",
-					"run": "yarn setup:tools"
+					"run": "npm run setup:tools"
 				},
 				{
 					"name": "Build",
-					"run": "yarn workspaces run build"
+					"run": "npm run build --workspaces --if-present"
 				},
 				{
 					"name": "Lint CSS",
-					"run": "yarn workspaces run lint:css"
+					"run": "npm run lint:css --workspaces"
 				},
 				{
 					"name": "Lint JS",
-					"run": "yarn workspaces run lint:js"
+					"run": "npm run lint:js --workspaces"
 				},
 				{
 					"name": "Lint PHP",
-					"run": "yarn run lint:php"
+					"run": "npm run lint:php"
 				}
 			],
 			"backlog": {
