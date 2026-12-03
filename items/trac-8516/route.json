@@ -2,8 +2,7 @@
   "repo": null,
   "status": "skip",
   "summary": "Stats for PHP versions paired with WP versions",
-  "path": "",
-  "reason": "out of scope",
-  "ticket_updated": "2026-12-01T00:00:00Z",
-  "updated": "2026-12-01T19:51:53Z"
+  "reason": "closed",
+  "pr": "https://meta.trac.wordpress.org/ticket/8516",
+  "updated": "2026-12-03T01:51:45Z"
 }
