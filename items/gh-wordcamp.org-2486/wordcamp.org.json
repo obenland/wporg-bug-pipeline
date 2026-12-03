@@ -1,0 +1,6 @@
+{
+  "status": "needs-decision",
+  "reason": "Bounded across three repos, but the issue leaves open which hosts to credit, since get_event_hosts() falls back to the event author and would credit almost every event, including old Meetup imports.",
+  "question": "Should host credit go only to hosts set explicitly in _event_hosts, or to all hosts but skipping Meetup-imported events?",
+  "updated": "2026-12-03T07:27:39Z"
+}
