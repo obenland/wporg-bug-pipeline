@@ -1,5 +1,5 @@
 {
-  "status": "pr-open",
+  "status": "done",
   "repo": "wporg-two-factor",
   "pr": "https://github.com/WordPress/wporg-two-factor/pull/368",
   "risk": "needs-review",
@@ -7,5 +7,6 @@
     "iandunn"
   ],
   "props_verified": null,
-  "updated": "2026-12-02T05:38:51Z"
+  "updated": "2026-12-03T21:39:33Z",
+  "outcome": "merged"
 }
