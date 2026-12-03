@@ -1,0 +1,5 @@
+{
+  "status": "ready",
+  "reason": "members-tab.js returns only a Spinner while loading, and every keystroke sets loading, so the SearchControl unmounts and remounts without focus.",
+  "updated": "2026-12-03T07:27:54Z"
+}
