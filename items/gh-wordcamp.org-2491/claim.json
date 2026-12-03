@@ -1,5 +1,5 @@
 {
-  "status": "pr-open",
+  "status": "done",
   "repo": "wordcamp.org",
   "pr": "https://github.com/WordPress/wordcamp.org/pull/2493",
   "risk": "needs-review",
@@ -7,5 +7,6 @@
     "supernovia"
   ],
   "props_verified": null,
-  "updated": "2026-12-03T07:58:46Z"
+  "updated": "2026-12-03T18:39:36Z",
+  "outcome": "merged"
 }
