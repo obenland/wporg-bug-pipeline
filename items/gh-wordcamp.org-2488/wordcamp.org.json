@@ -1,0 +1,5 @@
+{
+  "status": "ready",
+  "reason": "group-members/render.php caps get_users() at Members_Controller::MAX_PER_PAGE (250) with no pagination and takes the heading count from count($users).",
+  "updated": "2026-12-03T07:28:03Z"
+}
