@@ -1,0 +1,8 @@
+{
+  "repo": null,
+  "status": "skip",
+  "summary": "Photo Directory: Fix typos in code comments",
+  "reason": "has a patch",
+  "pr": "https://meta.trac.wordpress.org/ticket/8518",
+  "updated": "2026-12-03T13:51:27Z"
+}
