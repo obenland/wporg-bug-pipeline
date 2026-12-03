@@ -1,0 +1,5 @@
+{
+  "status": "ready",
+  "reason": "The groups-site event-card pattern passes no singularLabel/pluralLabel to gatherpress/rsvp-count, so the English block.json defaults render on every locale.",
+  "updated": "2026-12-03T07:28:01Z"
+}
