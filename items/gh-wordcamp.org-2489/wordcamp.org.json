@@ -1,0 +1,6 @@
+{
+  "status": "needs-decision",
+  "reason": "The my-events block lists only the two most recent attended dates on purpose (PAST_EVENTS_LIMIT = 2 in wporg-groups-frontend/inc/my-events.php, to keep the front page short); the missing Meetup attendance in example 1 is imported data, not this code.",
+  "question": "Should \"Events I attended\" offer the full attendance history (for example a See all link or a page) instead of capping at the two most recent dates, and should Meetup \"attended\" status be imported as check-ins?",
+  "updated": "2026-12-03T07:27:37Z"
+}
