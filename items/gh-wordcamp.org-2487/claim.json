@@ -1,6 +1,11 @@
 {
-  "status": "working",
+  "status": "pr-open",
   "repo": "wordcamp.org",
-  "run": "cse_01YBAW4sAZejpgGx4GrRsYtm",
-  "updated": "2026-12-03T07:28:45Z"
+  "pr": "https://github.com/WordPress/wordcamp.org/pull/2492",
+  "risk": "low",
+  "props": [
+    "mauteri"
+  ],
+  "props_verified": null,
+  "updated": "2026-12-03T07:58:20Z"
 }
