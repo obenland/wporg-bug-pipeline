@@ -1,0 +1,5 @@
+{
+  "status": "wrong-repo",
+  "reason": "The ?output_format=md handler is not in wporg-developer (no code here touches output_format or text/markdown); it is the network-wide wordpress.org Markdown renderer, which on this one page falls back to the full HTML page while still sending text/markdown, so it belongs with that renderer (Meta Trac / dotorg code).",
+  "updated": "2026-12-04T00:14:55Z"
+}
