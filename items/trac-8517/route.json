@@ -2,7 +2,7 @@
   "repo": null,
   "status": "skip",
   "summary": "Profiles: Translation suggestions are counted twice in the activity digest",
-  "reason": "has an open PR",
-  "pr": "https://github.com/WordPress/wordpress.org/pull/1385",
-  "updated": "2026-12-03T01:51:42Z"
+  "reason": "closed",
+  "pr": "https://meta.trac.wordpress.org/ticket/8517",
+  "updated": "2026-12-04T01:51:15Z"
 }
