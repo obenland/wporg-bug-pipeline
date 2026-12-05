@@ -364,6 +364,7 @@ class RetroGuardTest(unittest.TestCase):
 		cls.g = load('retro_guard', 'retro-guard')
 		cls.g.ROOT = cls.P
 		cls.g.SCRIPTS = {f'{cls.P}/bin/{n}' for n in ('retro-intake', 'state', 'maintainer', 'fix_request.py')}
+		cls.g.CHECKS = {f'{cls.P}/bin/check'}
 
 	def reason(self, command):
 		return self.g.check(command, self.OWNER)
@@ -455,6 +456,18 @@ class RetroGuardTest(unittest.TestCase):
 		for c in (self.DRAFT.replace(' -F draft=true', ''), self.DRAFT.replace('-F draft=true', '-f draft=true'),
 				self.DRAFT.replace('draft=true', 'draft=false'), self.DRAFT + ' -F draft=false', self.CREATE + ' -F draft=true',
 				self.DRAFT.replace('-pipeline', '-other'), self.DRAFT.replace('repos/owner/', 'repos/WordPress/')):
+			self.assertIsNotNone(self.reason(c), c)
+
+	def test_the_draft_fixes_are_checked_without_running_them(self):
+		W, P = '/home/user/retro-pipeline', self.P
+		for c in (f'{P}/bin/check wporg-showcase-2022', f'{P}/bin/check Learn 2>&1 | tail -40', f'bash -n {W}/bin/cloud-setup', f'jq . {W}/repos.json'):
+			self.assertIsNone(self.reason(c), c)
+		# Code the retro wrote would run outside the guard.
+		for c in (f'{W}/bin/check wordcamp.org', f'{W}/bin/check Learn 2>&1 | tail -40', f'python3 -m unittest discover -s {W}/tests',
+				f'{P}/bin/check', f'{P}/bin/check Learn /tmp/x', f'{P}/bin/check "a b"', f'{P}/bin/check -x', '/home/user/retro/bin/check Learn',
+				f'{W}/bin/cloud-setup Learn', f'{W}/bin/state put x y', f'python3 -m unittest discover -s /tmp/tests', 'python3 -m unittest',
+				f'python3 {W}/bin/retro-guard', f'bash {W}/bin/check', f'bash -n /tmp/x', f'bash -n {W}/bin/../../x', f'bash -c true',
+				f'bash -n {W}/bin/check -c true', f'X=1 {P}/bin/check Learn', f'{P}/bin/check Learn > /tmp/out'):
 			self.assertIsNotNone(self.reason(c), c)
 
 	def test_each_worktree_takes_only_its_own_branch(self):
