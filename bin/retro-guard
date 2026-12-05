@@ -8,7 +8,8 @@
 #     the guards (retro-guard, pre-push, preflight) in the pipeline worktree, or the PR body file;
 #   - every simple command in a Bash call, nested $(...) and `...` included, runs a listed program
 #     with a known shape: read-only tools, the git and gh calls RETRO.md names, and the pipeline's
-#     read-only scripts. No VAR=value prefixes, wrappers (env, xargs, bash -c, ...), subshells, heredocs,
+#     read-only scripts, trunk's bin/check <repo>, and bash -n on the pipeline worktree's scripts. Nothing the retro
+#     wrote runs here. No VAR=value prefixes, wrappers (env, xargs, bash -c, ...), subshells, heredocs,
 #     unquoted globs or brace expansions, variables in git or gh arguments, or output redirects other
 #     than to /dev/null.
 # Everything else exits 2 with the reason, which the session sees. The pre-push guard and the
@@ -29,6 +30,9 @@ EDITABLE = {f'{WORKTREE}/{f}' for f in ('LESSONS.md', 'RUNBOOK.md', 'SHEPHERD.md
 PIPELINE_WORKTREE = '/home/user/retro-pipeline'
 GUARDS = {f'{PIPELINE_WORKTREE}/bin/{name}' for name in ('retro-guard', 'pre-push', 'preflight')}
 RETRO_BRANCH = r'claude/retro-\d{4}-\d{2}-\d{2}'
+# Trunk's bin/check, which the retro cannot edit, shows the failure a fix is for. The pipeline worktree's scripts and profile
+# never run here: the retro wrote them, and they would run outside this guard. CI tests the draft instead.
+CHECKS = {f'{ROOT}/bin/check'}
 PIPELINE_BRANCH = RETRO_BRANCH + '-pipeline'
 TOOLS = {'Bash', 'Read', 'Glob', 'Grep', 'Edit', 'Write', 'MultiEdit', 'TodoWrite', 'TaskCreate', 'TaskUpdate', 'TaskList', 'TaskGet', 'ToolSearch', 'PushNotification'}
 SCRIPTS = {f'{ROOT}/bin/{name}' for name in ('retro-intake', 'state', 'maintainer')}
@@ -314,6 +318,11 @@ def check_command(words, redirects, owner):
 	prog, args = words[0].text, [w.text for w in words[1:]]
 	if words[0].var:
 		return 'the program is named literally'
+	if prog in CHECKS:
+		return None if len(args) == 1 and re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9._-]*', args[0]) else f'{prog} takes only a repo name here'
+	if prog == 'bash':
+		ok = len(args) == 2 and args[0] == '-n' and os.path.dirname(os.path.realpath(args[1])) == f'{PIPELINE_WORKTREE}/bin'
+		return None if ok else f'bash runs here only as `bash -n {PIPELINE_WORKTREE}/bin/<script>`'
 	if prog == 'sed':
 		files = args[2:]
 		ok = len(args) >= 2 and args[0] == '-n' and SED_PRINT.match(args[1]) and not any(a.startswith('-') for a in files)
@@ -328,7 +337,8 @@ def check_command(words, redirects, owner):
 	if prog in SCRIPTS:
 		return check_script(prog, args)
 	return (f'{prog} is not on the retro allowlist: read-only tools ({", ".join(sorted(READ_TOOLS))}, sed -n <range>p), '
-		'the git and gh calls RETRO.md names, and bin/retro-intake, bin/state get|ls, bin/maintainer')
+		f'the git and gh calls RETRO.md names, bin/retro-intake, bin/state get|ls, bin/maintainer, {ROOT}/bin/check <repo>, '
+		f'and bash -n {PIPELINE_WORKTREE}/bin/<script>')
 
 
 def check(command, owner):
