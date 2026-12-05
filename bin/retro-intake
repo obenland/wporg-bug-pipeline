@@ -49,7 +49,7 @@ OWN_BRANCHES = ('claude/lesson-', 'claude/retro-')
 PR_URL = re.compile(r'https://github\.com/([\w.-]+)/([\w.-]+)/pull/(\d+)')
 GH_KEY = re.compile(r'^gh-(.+)-(\d+)$')
 URL = re.compile(r'https?://\S+[\w/]')
-KEY = re.compile(r'^(trac-\d+|gh-[\w.-]+-\d+)\b')
+KEY = re.compile(r'^(trac-\d+|gh-[\w.-]+-\d+|fix-[\w.-]+)\b')
 REPORT = re.compile(r'^(\d{8}T\d{6}Z)\.md$')
 unavailable = []
 
@@ -100,6 +100,8 @@ OWNER, REPO = pipeline_repo()
 def item_url(key):
 	if key.startswith('trac-'):
 		return f'https://meta.trac.wordpress.org/ticket/{key[5:]}'
+	if key.startswith('fix-'):
+		return f'https://github.com/{OWNER}/{REPO}/blob/claude/state/items/{key}/request.json'
 	m = GH_KEY.match(key)
 	return f'https://github.com/WordPress/{m.group(1)}/issues/{m.group(2)}' if m else key
 

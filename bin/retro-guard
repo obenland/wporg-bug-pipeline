@@ -5,11 +5,12 @@
 # Inert unless preflight retro left ~/.wporg-pipeline-retro. Then a tool call passes only when:
 #   - the tool is one the retro needs (Bash, Read, Glob, Grep, Edit, Write, and the task list);
 #   - an Edit or Write targets one of the four files in the retro worktree, repos.json or a bin/ script other than
-#     the guards (retro-guard, pre-push, preflight) in the pipeline worktree, or the PR body file;
+#     the guards (retro-guard, pre-push, preflight) in the pipeline worktree, the PR body file, or the fix request file;
 #   - every simple command in a Bash call, nested $(...) and `...` included, runs a listed program
 #     with a known shape: read-only tools, the git and gh calls RETRO.md names, and the pipeline's
-#     read-only scripts, trunk's bin/check <repo>, and bash -n on the pipeline worktree's scripts. Nothing the retro
-#     wrote runs here. No VAR=value prefixes, wrappers (env, xargs, bash -c, ...), subshells, heredocs,
+#     read-only scripts, bin/fix_request.py, which queues a covered repo's fix from the request file, trunk's
+#     bin/check <repo>, and bash -n on the pipeline worktree's scripts. Nothing the retro wrote runs here.
+#     No VAR=value prefixes, wrappers (env, xargs, bash -c, ...), subshells, heredocs,
 #     unquoted globs or brace expansions, variables in git or gh arguments, or output redirects other
 #     than to /dev/null.
 # Everything else exits 2 with the reason, which the session sees. The pre-push guard and the
@@ -25,7 +26,9 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MARKER = os.path.expanduser('~/.wporg-pipeline-retro')
 WORKTREE = '/home/user/retro'
 BODY = '/home/user/retro-pr.md'
-EDITABLE = {f'{WORKTREE}/{f}' for f in ('LESSONS.md', 'RUNBOOK.md', 'SHEPHERD.md', 'review-policy.md')} | {BODY}
+# A fix request for a covered repo's worker (bin/fix_request.py); the worker makes and tests the change.
+FIX_REQUEST = '/home/user/retro-fix.json'
+EDITABLE = {f'{WORKTREE}/{f}' for f in ('LESSONS.md', 'RUNBOOK.md', 'SHEPHERD.md', 'review-policy.md')} | {BODY, FIX_REQUEST}
 # The second, draft PR's worktree: script and profile fixes, never to the guards themselves.
 PIPELINE_WORKTREE = '/home/user/retro-pipeline'
 GUARDS = {f'{PIPELINE_WORKTREE}/bin/{name}' for name in ('retro-guard', 'pre-push', 'preflight')}
@@ -35,7 +38,7 @@ RETRO_BRANCH = r'claude/retro-\d{4}-\d{2}-\d{2}'
 CHECKS = {f'{ROOT}/bin/check'}
 PIPELINE_BRANCH = RETRO_BRANCH + '-pipeline'
 TOOLS = {'Bash', 'Read', 'Glob', 'Grep', 'Edit', 'Write', 'MultiEdit', 'TodoWrite', 'TaskCreate', 'TaskUpdate', 'TaskList', 'TaskGet', 'ToolSearch', 'PushNotification'}
-SCRIPTS = {f'{ROOT}/bin/{name}' for name in ('retro-intake', 'state', 'maintainer')}
+SCRIPTS = {f'{ROOT}/bin/{name}' for name in ('retro-intake', 'state', 'maintainer', 'fix_request.py')}
 READ_TOOLS = {'cat', 'head', 'tail', 'grep', 'jq', 'ls', 'wc', 'sort', 'diff', 'date', 'echo', 'tr', 'cut', 'basename', 'dirname', 'pwd', 'cd', 'true'}
 # Options that make a listed tool write, run a program, or change state.
 # sed only prints a line range: `sed -n 10,20p file`. Its other commands can write files (w) or run programs (e).
@@ -46,6 +49,7 @@ GIT_DENY = re.compile(r'^(--no-verify|--output|--upload-pack|--receive-pack|--ex
 GIT_READS = {'status', 'log', 'show', 'diff', 'rev-parse', 'ls-remote', 'ls-files', 'cat-file', 'blame', 'merge-base'}
 GH_VALUE_FLAGS = {'-X', '--method', '-f', '--raw-field', '-F', '--field', '-H', '--header', '-q', '--jq', '-t', '--template',
 	'--input', '--hostname', '--cache', '-p', '--preview'}
+REPO_NAME = re.compile(r'[A-Za-z0-9][A-Za-z0-9._-]*')
 OPERATORS = ('&&', '||', ';;', '|&', '&>>', '&>', '>>', '>|', '>&', '<&', '<<<', '<<', '<>', ';', '|', '&', '>', '<', '(', ')', '\n')
 REDIRECTS = {'>', '>>', '>|', '&>', '&>>', '>&', '<&', '<', '<>', '<<', '<<<'}
 
@@ -291,7 +295,10 @@ def check_script(path, args):
 		return None
 	if name == 'maintainer' and len(args) == 2:
 		return None
-	return f'{name} runs here only read-only, or as retro-intake --done'
+	if name == 'fix_request.py' and len(args) in (2, 3) and REPO_NAME.fullmatch(args[0]) \
+			and (args[1:] == ['--list'] or (len(args) == 3 and REPO_NAME.fullmatch(args[1]) and args[2] == FIX_REQUEST)):
+		return None
+	return f'{name} runs here only read-only, as retro-intake --done, or as fix_request.py <repo> --list|<slug> {FIX_REQUEST}'
 
 
 def check_command(words, redirects, owner):
@@ -337,8 +344,8 @@ def check_command(words, redirects, owner):
 	if prog in SCRIPTS:
 		return check_script(prog, args)
 	return (f'{prog} is not on the retro allowlist: read-only tools ({", ".join(sorted(READ_TOOLS))}, sed -n <range>p), '
-		f'the git and gh calls RETRO.md names, bin/retro-intake, bin/state get|ls, bin/maintainer, {ROOT}/bin/check <repo>, '
-		f'and bash -n {PIPELINE_WORKTREE}/bin/<script>')
+		f'the git and gh calls RETRO.md names, bin/retro-intake, bin/state get|ls, bin/maintainer, bin/fix_request.py, '
+		f'{ROOT}/bin/check <repo>, and bash -n {PIPELINE_WORKTREE}/bin/<script>')
 
 
 def check(command, owner):
@@ -359,7 +366,7 @@ def check_path(path):
 	if (real == f'{PIPELINE_WORKTREE}/repos.json' or os.path.dirname(real) == f'{PIPELINE_WORKTREE}/bin') and real not in GUARDS:
 		return None
 	return (f'files change only in {WORKTREE} (LESSONS.md, RUNBOOK.md, SHEPHERD.md, review-policy.md), in {PIPELINE_WORKTREE} '
-		f'(repos.json, and bin/ scripts other than retro-guard, pre-push, and preflight), and {BODY}')
+		f'(repos.json, and bin/ scripts other than retro-guard, pre-push, and preflight), {BODY}, and {FIX_REQUEST}')
 
 
 def main():
