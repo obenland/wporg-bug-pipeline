@@ -12,8 +12,8 @@
 # cloud-setup writes the pipeline repo's origin URL into the next line; left empty, retro pushes are refused.
 pipeline_remote=
 remote=${1:-} url=${2:-}
-retro_files='LESSONS.md|RUNBOOK.md|SHEPHERD.md|review-policy.md'
-pipeline_files='repos.json|bin/[^/]+'
+retro_files='LESSONS\.md|RUNBOOK\.md|SHEPHERD\.md|review-policy\.md'
+pipeline_files='repos\.json|bin/[^/]+'
 guard_files='bin/(retro-guard|pre-push|preflight)'
 refuse() { echo "pre-push: refusing to push $remote_ref: $*" >&2; exit 1; }
 # Same repo, whatever the credentials, case, or .git suffix.
@@ -42,6 +42,6 @@ while read -r local_ref local_sha remote_ref remote_sha; do
 		continue
 	fi
 	other=$(grep -vxE "$retro_files" <<<"$changed")
-	[[ -z $other ]] || refuse "a retro changes only $retro_files, not: $(tr '\n' ' ' <<<"$other")"
+	[[ -z $other ]] || refuse "a retro changes only ${retro_files//\\/}, not: $(tr '\n' ' ' <<<"$other")"
 done
 exit 0

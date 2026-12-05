@@ -570,6 +570,11 @@ class PrePushTest(unittest.TestCase):
 			self.assertEqual(self.push('refs/heads/claude/retro-2026-11-27-pipeline', bad, retro=True), 1, path)
 		self.assertEqual(self.push('refs/heads/claude/retro-2026-11-27-other', ok, retro=True), 1)
 
+	def test_file_names_match_literally(self):
+		for ref, path in (('refs/heads/claude/retro-2026-11-27-pipeline', 'reposXjson'), ('refs/heads/claude/retro-2026-11-27', 'LESSONSXmd')):
+			git(self.repo, 'reset', '-q', '--hard', self.base)
+			self.assertEqual(self.push(ref, self.commit(path, 'x\n'), retro=True), 1, path)
+
 	def test_a_guard_moved_away_still_counts(self):
 		self.commit('bin/preflight', 'guard\n')
 		git(self.repo, 'push', '-q', 'origin', 'HEAD:trunk')
