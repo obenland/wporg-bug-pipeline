@@ -1,0 +1,30 @@
+name: Tests
+
+# Runs the pipeline's unit tests and syntax checks on every pull request, the retro's draft PRs included,
+# on GitHub's runner with a read-only token, so code a PR adds runs nowhere it could push or write.
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Profiles parse
+        run: jq . repos.json routing.json > /dev/null
+      - name: Shell scripts parse
+        run: |
+          for f in bin/*; do
+            if head -1 "$f" | grep -q bash; then bash -n "$f" || exit 1; fi
+          done
+      - name: Unit tests
+        run: |
+          git config --global user.name ci
+          git config --global user.email ci@localhost
+          python3 -m unittest discover -s tests -v
