@@ -4,6 +4,8 @@ name: Tests
 # on GitHub's runner with a read-only token, so code a PR adds runs nowhere it could push or write.
 on:
   pull_request:
+    # ready_for_review too, so Auto-merge, which runs when Tests finish, sees a draft that was marked ready.
+    types: [opened, synchronize, reopened, ready_for_review]
 
 permissions:
   contents: read
