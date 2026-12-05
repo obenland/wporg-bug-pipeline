@@ -363,7 +363,7 @@ class RetroGuardTest(unittest.TestCase):
 	def setUpClass(cls):
 		cls.g = load('retro_guard', 'retro-guard')
 		cls.g.ROOT = cls.P
-		cls.g.SCRIPTS = {f'{cls.P}/bin/{n}' for n in ('retro-intake', 'state', 'maintainer')}
+		cls.g.SCRIPTS = {f'{cls.P}/bin/{n}' for n in ('retro-intake', 'state', 'maintainer', 'fix_request.py')}
 
 	def reason(self, command):
 		return self.g.check(command, self.OWNER)
@@ -465,6 +465,16 @@ class RetroGuardTest(unittest.TestCase):
 				'git push origin claude/retro-2026-11-27-other', 'git push origin claude/retro-2026-11-27-pipeline:refs/heads/trunk'):
 			self.assertIsNotNone(self.reason(c), c)
 
+	def test_fix_requests_come_only_from_the_request_file(self):
+		P = self.P
+		for c in (f'{P}/bin/fix_request.py wordcamp.org --list', f'{P}/bin/fix_request.py wordpress.org stale-lock /home/user/retro-fix.json'):
+			self.assertIsNone(self.reason(c), c)
+		for c in (f'{P}/bin/fix_request.py wordcamp.org stale-lock /home/user/retro-pr.md', f'{P}/bin/fix_request.py wordcamp.org stale-lock /etc/passwd',
+				f'{P}/bin/fix_request.py wordcamp.org stale-lock /home/user/retro-fix.json extra', f'{P}/bin/fix_request.py wordcamp.org',
+				f'{P}/bin/fix_request.py --list wordcamp.org', f'{P}/bin/fix_request.py ../x --list', f'{P}/bin/fix_request.py wordcamp.org -x /home/user/retro-fix.json',
+				'/tmp/fix_request.py wordcamp.org --list'):
+			self.assertIsNotNone(self.reason(c), c)
+
 	def hook(self, event, marker):
 		with tempfile.TemporaryDirectory() as home:
 			if marker:
@@ -484,7 +494,7 @@ class RetroGuardTest(unittest.TestCase):
 		self.assertEqual(self.hook({'tool_name': 'PushNotification', 'tool_input': {'message': 'x'}}, True).returncode, 0)
 		for tool in ('WebFetch', 'NotebookEdit', 'Agent', 'mcp__github__create_issue'):
 			self.assertEqual(self.hook({'tool_name': tool, 'tool_input': {}}, True).returncode, 2, tool)
-		for path, code in (('/home/user/retro/LESSONS.md', 0), ('/home/user/retro-pr.md', 0), ('/home/user/retro/bin/state', 2),
+		for path, code in (('/home/user/retro/LESSONS.md', 0), ('/home/user/retro-pr.md', 0), ('/home/user/retro-fix.json', 0), ('/home/user/retro/bin/state', 2),
 				('/home/user/retro/../wporg-bug-pipeline/LESSONS.md', 2), ('/home/user/wporg-bug-pipeline/.git/hooks/pre-push', 2), ('', 2),
 				('/home/user/retro-pipeline/repos.json', 0), ('/home/user/retro-pipeline/bin/cloud-setup', 0),
 				('/home/user/retro-pipeline/bin/retro-guard', 2), ('/home/user/retro-pipeline/bin/pre-push', 2),
