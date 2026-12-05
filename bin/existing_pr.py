@@ -109,6 +109,8 @@ def for_issue(repo, n):
 
 def item_closed(key):
 	"""Return the item's URL when its issue or ticket is closed, or None."""
+	if key.startswith('fix-'):
+		return None
 	if key.startswith('trac-'):
 		out = subprocess.run([os.path.join(BIN, 'trac'), 'getTicket', json.dumps({'id': int(key[5:]), 'commentLimit': 1})], capture_output=True, text=True)
 		closed = out.returncode == 0 and json.loads(out.stdout)['metadata']['ticket'].get('status') == 'closed'
@@ -119,6 +121,9 @@ def item_closed(key):
 
 
 def for_key(key):
+	# A fix request has no issue or ticket for anyone else to work on; the worker's triage checks the code itself.
+	if key.startswith('fix-'):
+		return None
 	if key.startswith('trac-'):
 		return for_ticket(int(key[5:]))
 	repo, n = key[3:].rsplit('-', 1)
@@ -127,7 +132,7 @@ def for_key(key):
 
 if __name__ == '__main__':
 	if len(sys.argv) != 2:
-		sys.exit('Usage: existing_pr.py <trac-N|gh-<repo>-N>')
+		sys.exit('Usage: existing_pr.py <trac-N|gh-<repo>-N|fix-<repo>-<slug>>')
 	found = for_key(sys.argv[1])
 	if found:
 		print('\t'.join(found))

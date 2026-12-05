@@ -2,8 +2,9 @@
 #
 # intake <repo> [--limit N] [--dry-run] — the items a worker should look at this run, one JSON object per line.
 #
-# Sources: open GitHub issues on WordPress/<repo> filed after the pipeline started on it, and Meta
-# Trac tickets the router sent to <repo>, newest first. The first run records the start time as the baseline.
+# Sources: the repo's open fix requests (bin/fix_request.py), first, then open GitHub issues on WordPress/<repo>
+# filed after the pipeline started on it, and Meta Trac tickets the router sent to <repo>, newest first. The first
+# run records the start time as the baseline.
 # An issue filed in the last FRESH seconds waits for a later run, since its reporter is often still shaping it.
 # An item is left out when another run holds its claim, when someone is assigned to it, or when this
 # repo already decided on it and nothing changed on the item since. Label, type, milestone, and project
@@ -28,6 +29,7 @@ import sys
 from datetime import datetime, timezone
 
 import existing_pr
+import fix_request
 
 BIN = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(BIN)
@@ -154,6 +156,19 @@ def routed_tickets(repo):
 		}
 
 
+def fix_requests(repo):
+	for key, req in fix_request.open_requests(repo):
+		yield {
+			'key': key,
+			'source': 'pipeline',
+			'title': req.get('title', ''),
+			'problem': req.get('problem', ''),
+			'fix': req.get('fix', ''),
+			'from': req.get('from', ''),
+			'updated_at': req['updated'],
+		}
+
+
 def take(items, n, repo, writes):
 	"""The first n items nobody else has an open PR or patch for; the ones passed over are recorded as skipped."""
 	listed = []
@@ -226,6 +241,8 @@ def main():
 			continue
 		found.append(item)
 	found.sort(key=lambda i: i['updated_at'], reverse=True)
+	# A fix request is a defect that already got in a run's way, so it goes first.
+	found = [i for i in fix_requests(repo) if not claim_held(i['key'], i['updated_at']) and not decided_since(i['key'], repo, i['updated_at'])] + found
 	listed = take(found, limit, repo, writes)
 	if conf and len(listed) < limit:
 		listed += backlog(repo, conf, baseline['since'], min(conf.get('batch', limit), limit - len(listed)), writes)
