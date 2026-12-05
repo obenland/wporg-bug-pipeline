@@ -161,6 +161,12 @@ if [[ -f $wt/composer.json ]]; then
 		(( attempt == 2 )) && { log "composer install failed twice in $repo:"; tail -n 20 "$composer_log" >&2; }
 	done
 	rm -f "$composer_log"
+	# Learn tracks an executable script inside the mu-plugins/pub directory Composer installs, and a failed install
+	# leaves it without its executable bit. Put back only the mode: bin/check can re-run this after a run's edits.
+	learn_cli=wp-content/mu-plugins/pub/wporg-learn-cli.php
+	if [[ $repo == Learn && -n $(git -C "$wt" diff --name-only -- "$learn_cli") && -z $(git -C "$wt" -c core.fileMode=false diff --name-only -- "$learn_cli") ]]; then
+		git -C "$wt" checkout -- "$learn_cli" && log "restored $learn_cli's executable bit"
+	fi
 	# An untracked lock from the install would trip the stop hook's uncommitted-files check.
 	exclude=$(git -C "$wt" rev-parse --path-format=absolute --git-path info/exclude)
 	if ! git -C "$wt" ls-files --error-unmatch composer.lock >/dev/null 2>&1 && ! grep -qxF composer.lock "$exclude" 2>/dev/null; then
