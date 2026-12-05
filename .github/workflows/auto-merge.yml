@@ -1,52 +1,59 @@
 name: Auto-merge
 
-# Merges a non-draft pull request from this repository as soon as it is opened (or marked ready), but only
-# when every file it changes is one of the four the pipeline's lesson and retro PRs may change: LESSONS.md,
-# RUNBOOK.md, SHEPHERD.md, and review-policy.md. Anything else, scripts, repos.json, and this workflow included,
-# waits for a person to merge it.
+# Merges an open, non-draft pull request from this repository once its Tests pass, but only when every file it
+# changes is one of the four the pipeline's lesson and retro PRs may change: LESSONS.md, RUNBOOK.md, SHEPHERD.md,
+# and review-policy.md. Anything else, scripts, repos.json, and these workflows included, waits for a person.
 #
-# pull_request_target runs this file as it is on trunk, so a pull request cannot change the gate for itself.
-# It never checks out the pull request's code; it only reads its file list. It merges directly, pinned to the head
-# it checked, rather than arming auto-merge, so a later push cannot ride on an earlier check.
+# workflow_run and schedule always run this file as it is on trunk, so a pull request cannot change the gate for
+# itself. (pull_request would run the pull request's own copy; GitHub restricts pull_request_target on public
+# repositories.) Nothing here checks out a pull request's code: it reads file lists and check results through the API.
+# Each run looks at every open pull request, so the hourly run catches one marked ready after its Tests finished.
 on:
-  pull_request_target:
-    types: [opened, reopened, ready_for_review, synchronize]
+  workflow_run:
+    workflows: [Tests]
+    types: [completed]
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
 
 permissions:
   contents: write
   pull-requests: write
+  checks: read
+
+concurrency:
+  group: auto-merge
 
 jobs:
   automerge:
-    # Pull requests from forks get a write token under pull_request_target, so they never auto-merge.
-    if: github.event.pull_request.draft == false && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     steps:
-      - name: Merge pull request
+      - name: Merge docs-only pull requests whose Tests passed
         env:
-          PR_URL: ${{ github.event.pull_request.html_url }}
-          PR_NUMBER: ${{ github.event.pull_request.number }}
           GH_REPO: ${{ github.repository }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
-          head=$(gh api "repos/$GH_REPO/pulls/$PR_NUMBER" --jq .head.sha)
-          # Names are compared whole, as JSON strings, so no name can split into allowed ones. A rename lists both
-          # names, so a file moved away still counts under its old one.
-          other=$(gh api --paginate "repos/$GH_REPO/pulls/$PR_NUMBER/files?per_page=100" --jq '.[] | .filename, (.previous_filename // empty)
-            | select(IN("LESSONS.md", "RUNBOOK.md", "SHEPHERD.md", "review-policy.md") | not) | @json')
-          if [[ -n $other ]]; then
-            echo "Not auto-merging: it changes files outside the pipeline's docs, so a person merges it:"
-            echo "$other"
-            exit 0
-          fi
-          # Merge only the head whose files were checked; a later push runs this again.
-          # Mergeability is computed asynchronously right after a PR opens, so retry briefly.
-          for attempt in 1 2 3 4 5; do
-            if gh pr merge --squash --match-head-commit "$head" "$PR_URL"; then
-              exit 0
+          for n in $(gh api "repos/$GH_REPO/pulls?state=open&per_page=100" --jq '.[].number'); do
+            pr=$(gh api "repos/$GH_REPO/pulls/$n")
+            head=$(jq -r .head.sha <<<"$pr")
+            # Pull requests from forks never auto-merge, and a draft waits until it is marked ready.
+            if [[ $(jq -r '.draft or .head.repo.full_name != env.GH_REPO' <<<"$pr") == true ]]; then
+              continue
             fi
-            echo "Attempt $attempt failed; retrying in 15s."
-            sleep 15
+            # Names are compared whole, as JSON strings, so no name can split into allowed ones. A rename lists both
+            # names, so a file moved away still counts under its old one.
+            other=$(gh api --paginate "repos/$GH_REPO/pulls/$n/files?per_page=100" --jq '.[] | .filename, (.previous_filename // empty)
+              | select(IN("LESSONS.md", "RUNBOOK.md", "SHEPHERD.md", "review-policy.md") | not) | @json')
+            if [[ -n $other ]]; then
+              echo "#$n: a person merges it; it changes files outside the pipeline's docs: $(tr '\n' ' ' <<<"$other")"
+              continue
+            fi
+            tests=$(gh api "repos/$GH_REPO/commits/$head/check-runs?check_name=tests" --jq '[.check_runs[].conclusion] | if length == 0 then "none" elif all(. == "success") then "success" else "not passed" end')
+            if [[ $tests != success ]]; then
+              echo "#$n: Tests on $head: $tests"
+              continue
+            fi
+            # Merge only the head whose files and Tests were checked; a later push gets checked again.
+            gh pr merge --squash --match-head-commit "$head" "$n" && echo "#$n: merged" || echo "#$n: merge failed; the next run tries again"
           done
-          exit 1
