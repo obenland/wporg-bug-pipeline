@@ -6,7 +6,8 @@ name: Auto-merge
 #
 # workflow_run and schedule always run this file as it is on trunk, so a pull request cannot change the gate for
 # itself. (pull_request would run the pull request's own copy; GitHub restricts pull_request_target on public
-# repositories.) Nothing here checks out a pull request's code: it reads file lists and check results through the API.
+# repositories; and workflow_dispatch runs whichever branch's copy it is started on, so it is left out.)
+# Nothing here checks out a pull request's code: it reads file lists and check results through the API.
 # Each run looks at every open pull request, so the hourly run catches one marked ready after its Tests finished.
 on:
   workflow_run:
@@ -14,7 +15,6 @@ on:
     types: [completed]
   schedule:
     - cron: '17 * * * *'
-  workflow_dispatch:
 
 permissions:
   contents: write
@@ -34,7 +34,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
-          for n in $(gh api "repos/$GH_REPO/pulls?state=open&per_page=100" --jq '.[].number'); do
+          for n in $(gh api --paginate "repos/$GH_REPO/pulls?state=open&per_page=100" --jq '.[].number'); do
             pr=$(gh api "repos/$GH_REPO/pulls/$n")
             head=$(jq -r .head.sha <<<"$pr")
             # Pull requests from forks never auto-merge, and a draft waits until it is marked ready.
@@ -49,7 +49,9 @@ jobs:
               echo "#$n: a person merges it; it changes files outside the pipeline's docs: $(tr '\n' ' ' <<<"$other")"
               continue
             fi
-            tests=$(gh api "repos/$GH_REPO/commits/$head/check-runs?check_name=tests" --jq '[.check_runs[].conclusion] | if length == 0 then "none" elif all(. == "success") then "success" else "not passed" end')
+            # The latest Tests run from GitHub Actions decides, so a rerun that passes clears an earlier failure.
+            tests=$(gh api "repos/$GH_REPO/commits/$head/check-runs?check_name=tests&per_page=100" --jq '[.check_runs[] | select(.app.slug == "github-actions")]
+              | if length == 0 then "none" else (max_by(.id) | .conclusion // .status) end')
             if [[ $tests != success ]]; then
               echo "#$n: Tests on $head: $tests"
               continue
