@@ -1,10 +1,16 @@
 name: Auto-merge
 
-# Merges every non-draft pull request as soon as it is opened (or marked ready).
-# If the branch has required checks, it waits for them; otherwise it merges right away.
+# Merges a non-draft pull request from this repository as soon as it is opened (or marked ready), but only
+# when every file it changes is one the pipeline's lesson and retro PRs may change: LESSONS.md, RUNBOOK.md,
+# SHEPHERD.md, and review-policy.md. Anything else, scripts, repos.json, and this workflow included, waits
+# for a person to merge it. If the branch has required checks, the merge waits for them.
+#
+# pull_request_target runs this file as it is on trunk, so a pull request cannot change the gate for itself.
+# It never checks out the pull request's code; it only reads its file list. A push that adds other files
+# turns auto-merge back off.
 on:
-  pull_request:
-    types: [opened, reopened, ready_for_review]
+  pull_request_target:
+    types: [opened, reopened, ready_for_review, synchronize]
 
 permissions:
   contents: write
@@ -12,17 +18,32 @@ permissions:
 
 jobs:
   automerge:
-    if: github.event.pull_request.draft == false
+    # Pull requests from forks get a write token under pull_request_target, so they never auto-merge.
+    if: github.event.pull_request.draft == false && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     steps:
       - name: Merge pull request
         env:
           PR_URL: ${{ github.event.pull_request.html_url }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          GH_REPO: ${{ github.repository }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          set -euo pipefail
+          head=$(gh api "repos/$GH_REPO/pulls/$PR_NUMBER" --jq .head.sha)
+          # A rename lists both names, so a file moved away still counts under its old one.
+          files=$(gh api --paginate "repos/$GH_REPO/pulls/$PR_NUMBER/files?per_page=100" --jq '.[] | .filename, (.previous_filename // empty)')
+          other=$(grep -vxE 'LESSONS\.md|RUNBOOK\.md|SHEPHERD\.md|review-policy\.md' <<<"$files" || true)
+          if [[ -n $other ]]; then
+            echo "Not auto-merging: it changes files outside the pipeline's docs, so a person merges it:"
+            echo "$other"
+            gh pr merge --disable-auto "$PR_URL" 2>/dev/null || true
+            exit 0
+          fi
+          # Merge only the head whose files were checked; a later push runs this again.
           # Mergeability is computed asynchronously right after a PR opens, so retry briefly.
           for attempt in 1 2 3 4 5; do
-            if gh pr merge --auto --squash "$PR_URL"; then
+            if gh pr merge --auto --squash --match-head-commit "$head" "$PR_URL"; then
               exit 0
             fi
             echo "Attempt $attempt failed; retrying in 15s."
