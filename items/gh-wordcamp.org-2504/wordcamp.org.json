@@ -1,6 +1,6 @@
 {
-  "status": "needs-decision",
-  "reason": "A bounded proposal, but adding third-party share buttons to Groups event pages is a product call no maintainer has made.",
-  "question": "Should Groups event pages get share buttons (WhatsApp, LinkedIn, X, copy link), and if so as plain share links with no third-party scripts?",
-  "updated": "2026-12-04T07:27:54Z"
+  "status": "skip",
+  "reason": "has an open PR",
+  "pr": "https://github.com/WordPress/wordcamp.org/pull/2525",
+  "updated": "2026-12-05T07:26:42Z"
 }
