@@ -4,13 +4,17 @@
 #
 # The pipeline only ever pushes claude/* branches, and never deletes one. A claude/retro-* branch goes
 # only to the pipeline repo and changes only the four files the retro may edit, compared with trunk as
-# the remote has it. In a retro session (preflight retro leaves ~/.wporg-pipeline-retro), that and
-# bin/state's claude/state, to the pipeline repo, are the only pushes allowed.
+# the remote has it; its claude/retro-<date>-pipeline branch, opened as a draft, changes only repos.json
+# and bin/* other than the guards (retro-guard, pre-push, preflight). In a retro session (preflight retro
+# leaves ~/.wporg-pipeline-retro), those and bin/state's claude/state, to the pipeline repo, are the only
+# pushes allowed.
 #
 # cloud-setup writes the pipeline repo's origin URL into the next line; left empty, retro pushes are refused.
 pipeline_remote=
 remote=${1:-} url=${2:-}
 retro_files='LESSONS.md|RUNBOOK.md|SHEPHERD.md|review-policy.md'
+pipeline_files='repos.json|bin/[^/]+'
+guard_files='bin/(retro-guard|pre-push|preflight)'
 refuse() { echo "pre-push: refusing to push $remote_ref: $*" >&2; exit 1; }
 # Same repo, whatever the credentials, case, or .git suffix.
 norm() { local u=${1,,}; u=${u%/}; u=${u%.git}; sed -E 's#^([a-z]+://)[^/@]*@#\1#' <<<"$u"; }
@@ -30,7 +34,13 @@ while read -r local_ref local_sha remote_ref remote_sha; do
 	trunk=$(git ls-remote "$remote" refs/heads/trunk | cut -f1)
 	[[ -n $trunk ]] || refuse "cannot read trunk on $url"
 	git cat-file -e "$trunk^{commit}" 2>/dev/null || git fetch -q "$remote" refs/heads/trunk || refuse "cannot fetch trunk"
-	changed=$(git diff --name-only "$trunk...$local_sha") || refuse "cannot diff against trunk"
+	# Without renames, a file moved away still shows under its old name.
+	changed=$(git diff --name-only --no-renames "$trunk...$local_sha") || refuse "cannot diff against trunk"
+	if [[ $remote_ref =~ ^refs/heads/claude/retro-[0-9]{4}-[0-9]{2}-[0-9]{2}-pipeline$ ]]; then
+		other=$(grep -vxE "$pipeline_files" <<<"$changed"; grep -xE "$guard_files" <<<"$changed")
+		[[ -z $other ]] || refuse "a retro pipeline branch changes only repos.json and bin/* other than the guards, not: $(tr '\n' ' ' <<<"$other")"
+		continue
+	fi
 	other=$(grep -vxE "$retro_files" <<<"$changed")
 	[[ -z $other ]] || refuse "a retro changes only $retro_files, not: $(tr '\n' ' ' <<<"$other")"
 done

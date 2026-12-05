@@ -4,7 +4,8 @@
 #
 # Inert unless preflight retro left ~/.wporg-pipeline-retro. Then a tool call passes only when:
 #   - the tool is one the retro needs (Bash, Read, Glob, Grep, Edit, Write, and the task list);
-#   - an Edit or Write targets one of the four files in the retro worktree, or the PR body file;
+#   - an Edit or Write targets one of the four files in the retro worktree, repos.json or a bin/ script other than
+#     the guards (retro-guard, pre-push, preflight) in the pipeline worktree, or the PR body file;
 #   - every simple command in a Bash call, nested $(...) and `...` included, runs a listed program
 #     with a known shape: read-only tools, the git and gh calls RETRO.md names, and the pipeline's
 #     read-only scripts. No VAR=value prefixes, wrappers (env, xargs, bash -c, ...), subshells, heredocs,
@@ -24,6 +25,11 @@ MARKER = os.path.expanduser('~/.wporg-pipeline-retro')
 WORKTREE = '/home/user/retro'
 BODY = '/home/user/retro-pr.md'
 EDITABLE = {f'{WORKTREE}/{f}' for f in ('LESSONS.md', 'RUNBOOK.md', 'SHEPHERD.md', 'review-policy.md')} | {BODY}
+# The second, draft PR's worktree: script and profile fixes, never to the guards themselves.
+PIPELINE_WORKTREE = '/home/user/retro-pipeline'
+GUARDS = {f'{PIPELINE_WORKTREE}/bin/{name}' for name in ('retro-guard', 'pre-push', 'preflight')}
+RETRO_BRANCH = r'claude/retro-\d{4}-\d{2}-\d{2}'
+PIPELINE_BRANCH = RETRO_BRANCH + '-pipeline'
 TOOLS = {'Bash', 'Read', 'Glob', 'Grep', 'Edit', 'Write', 'MultiEdit', 'TodoWrite', 'TaskCreate', 'TaskUpdate', 'TaskList', 'TaskGet', 'ToolSearch', 'PushNotification'}
 SCRIPTS = {f'{ROOT}/bin/{name}' for name in ('retro-intake', 'state', 'maintainer')}
 READ_TOOLS = {'cat', 'head', 'tail', 'grep', 'jq', 'ls', 'wc', 'sort', 'diff', 'date', 'echo', 'tr', 'cut', 'basename', 'dirname', 'pwd', 'cd', 'true'}
@@ -217,12 +223,16 @@ def check_gh(args, owner):
 	if method == 'GET':
 		return 'gh api reads send no files' if files else None
 	pairs = dict(v.partition('=')[::2] for _, v in fields)
-	if (method == 'POST' and endpoint == f'repos/{owner}/wporg-bug-pipeline/pulls' and set(pairs) == {'title', 'head', 'base', 'body'}
-			and pairs['base'] == 'trunk' and re.fullmatch(r'claude/retro-\d{4}-\d{2}-\d{2}', pairs['head'])
-			and pairs['body'] == f'@{BODY}' and files == [f'@{BODY}']):
+	# The four-file PR opens as it always has; the pipeline PR only as a draft, a typed -F draft=true, so a person reviews it.
+	draft = [(f, v) for f, v in fields if v.partition('=')[0] == 'draft']
+	if (method == 'POST' and endpoint == f'repos/{owner}/wporg-bug-pipeline/pulls' and set(pairs) - {'draft'} == {'title', 'head', 'base', 'body'}
+			and pairs['base'] == 'trunk' and pairs['body'] == f'@{BODY}' and files == [f'@{BODY}']
+			and ((re.fullmatch(RETRO_BRANCH, pairs['head']) and not draft)
+				or (re.fullmatch(PIPELINE_BRANCH, pairs['head']) and draft in ([('-F', 'draft=true')], [('--field', 'draft=true')])))):
 		return None
-	return (f'gh api writes only to open the retro PR: gh api -X POST repos/{owner}/wporg-bug-pipeline/pulls '
-		f'-f base=trunk -f head=claude/retro-<date> -f title=... -F body=@{BODY}')
+	return (f'gh api writes only to open the retro PRs: gh api -X POST repos/{owner}/wporg-bug-pipeline/pulls '
+		f'-f base=trunk -f head=claude/retro-<date> -f title=... -F body=@{BODY}, and the same with '
+		f'head=claude/retro-<date>-pipeline and -F draft=true')
 
 
 def check_git(args):
@@ -239,8 +249,9 @@ def check_git(args):
 		return None
 	if sub == 'branch' and set(rest) <= {'--show-current', '-a', '-r', '--list'}:
 		return None
-	if sub == 'worktree' and (rest == ['list'] or (len(rest) == 5 and rest[0] == 'add' and rest[1] == '-B'
-			and re.fullmatch(r'claude/retro-\d{4}-\d{2}-\d{2}', rest[2]) and rest[3] == WORKTREE and rest[4] == 'origin/trunk')):
+	if sub == 'worktree' and (rest == ['list'] or (len(rest) == 5 and rest[0] == 'add' and rest[1] == '-B' and rest[4] == 'origin/trunk'
+			and ((re.fullmatch(RETRO_BRANCH, rest[2]) and rest[3] == WORKTREE)
+				or (re.fullmatch(PIPELINE_BRANCH, rest[2]) and rest[3] == PIPELINE_WORKTREE)))):
 		return None
 	if sub == 'fetch' and all(a in ('-q', '--quiet', 'origin', 'trunk', 'claude/state') for a in rest):
 		return None
@@ -251,7 +262,7 @@ def check_git(args):
 	if sub == 'push':
 		opts, refs = [a for a in rest if a.startswith('-')], [a for a in rest if not a.startswith('-')]
 		if set(opts) <= {'-u', '--set-upstream', '-q', '--quiet'} and len(refs) == 2 and refs[0] == 'origin' \
-				and re.fullmatch(r'claude/retro-\d{4}-\d{2}-\d{2}', refs[1]):
+				and (re.fullmatch(RETRO_BRANCH, refs[1]) or re.fullmatch(PIPELINE_BRANCH, refs[1])):
 			return None
 	return f'git {sub} runs here only in the forms RETRO.md names'
 
@@ -333,7 +344,12 @@ def check(command, owner):
 
 def check_path(path):
 	real = os.path.realpath(path) if path else ''
-	return None if real in EDITABLE else f'files change only in {WORKTREE} (LESSONS.md, RUNBOOK.md, SHEPHERD.md, review-policy.md) and {BODY}'
+	if real in EDITABLE:
+		return None
+	if (real == f'{PIPELINE_WORKTREE}/repos.json' or os.path.dirname(real) == f'{PIPELINE_WORKTREE}/bin') and real not in GUARDS:
+		return None
+	return (f'files change only in {WORKTREE} (LESSONS.md, RUNBOOK.md, SHEPHERD.md, review-policy.md), in {PIPELINE_WORKTREE} '
+		f'(repos.json, and bin/ scripts other than retro-guard, pre-push, and preflight), and {BODY}')
 
 
 def main():

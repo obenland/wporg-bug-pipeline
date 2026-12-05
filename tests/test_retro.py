@@ -357,6 +357,7 @@ class RetroGuardTest(unittest.TestCase):
 	OWNER = 'owner'
 	P = '/home/user/wporg-bug-pipeline'
 	CREATE = 'gh api -X POST repos/owner/wporg-bug-pipeline/pulls -f base=trunk -f head=claude/retro-2026-11-27 -f title="Retro: x" -F body=@/home/user/retro-pr.md'
+	DRAFT = 'gh api -X POST repos/owner/wporg-bug-pipeline/pulls -f base=trunk -f head=claude/retro-2026-11-27-pipeline -f title="Retro: x" -F body=@/home/user/retro-pr.md -F draft=true'
 
 	@classmethod
 	def setUpClass(cls):
@@ -392,7 +393,12 @@ class RetroGuardTest(unittest.TestCase):
 				'echo "$(date -u +%Y-%m-%d)"',
 				f'sed -n 160,185p {P}/repos.json',
 				f'sed -n \'1,$p\' {P}/bin/check',
-				self.CREATE):
+				self.CREATE,
+				f'git -C {P} worktree add -B claude/retro-2026-11-27-pipeline /home/user/retro-pipeline origin/trunk',
+				'git -C /home/user/retro-pipeline add -A',
+				'git -C /home/user/retro-pipeline commit -m "Profiles: Install the GatherPress version CI uses"',
+				'git -C /home/user/retro-pipeline push -u origin claude/retro-2026-11-27-pipeline',
+				self.DRAFT):
 			self.assertIsNone(self.reason(c), c)
 
 	def test_reported_bypasses_are_blocked(self):
@@ -445,6 +451,20 @@ class RetroGuardTest(unittest.TestCase):
 				('-f title="Retro: x"', '-f title=x -f maintainer_can_modify=false')):
 			self.assertIsNotNone(self.reason(self.CREATE.replace(old, new)), new)
 
+	def test_the_pipeline_pr_opens_only_as_a_draft(self):
+		for c in (self.DRAFT.replace(' -F draft=true', ''), self.DRAFT.replace('-F draft=true', '-f draft=true'),
+				self.DRAFT.replace('draft=true', 'draft=false'), self.DRAFT + ' -F draft=false', self.CREATE + ' -F draft=true',
+				self.DRAFT.replace('-pipeline', '-other'), self.DRAFT.replace('repos/owner/', 'repos/WordPress/')):
+			self.assertIsNotNone(self.reason(c), c)
+
+	def test_each_worktree_takes_only_its_own_branch(self):
+		P = self.P
+		for c in (f'git -C {P} worktree add -B claude/retro-2026-11-27-pipeline /home/user/retro origin/trunk',
+				f'git -C {P} worktree add -B claude/retro-2026-11-27 /home/user/retro-pipeline origin/trunk',
+				f'git -C {P} worktree add -B claude/retro-2026-11-27-pipeline /tmp/x origin/trunk',
+				'git push origin claude/retro-2026-11-27-other', 'git push origin claude/retro-2026-11-27-pipeline:refs/heads/trunk'):
+			self.assertIsNotNone(self.reason(c), c)
+
 	def hook(self, event, marker):
 		with tempfile.TemporaryDirectory() as home:
 			if marker:
@@ -465,7 +485,13 @@ class RetroGuardTest(unittest.TestCase):
 		for tool in ('WebFetch', 'NotebookEdit', 'Agent', 'mcp__github__create_issue'):
 			self.assertEqual(self.hook({'tool_name': tool, 'tool_input': {}}, True).returncode, 2, tool)
 		for path, code in (('/home/user/retro/LESSONS.md', 0), ('/home/user/retro-pr.md', 0), ('/home/user/retro/bin/state', 2),
-				('/home/user/retro/../wporg-bug-pipeline/LESSONS.md', 2), ('/home/user/wporg-bug-pipeline/.git/hooks/pre-push', 2), ('', 2)):
+				('/home/user/retro/../wporg-bug-pipeline/LESSONS.md', 2), ('/home/user/wporg-bug-pipeline/.git/hooks/pre-push', 2), ('', 2),
+				('/home/user/retro-pipeline/repos.json', 0), ('/home/user/retro-pipeline/bin/cloud-setup', 0),
+				('/home/user/retro-pipeline/bin/retro-guard', 2), ('/home/user/retro-pipeline/bin/pre-push', 2),
+				('/home/user/retro-pipeline/bin/preflight', 2), ('/home/user/retro-pipeline/bin/x/../preflight', 2),
+				('/home/user/retro-pipeline/.github/workflows/auto-merge.yml', 2), ('/home/user/retro-pipeline/LESSONS.md', 2),
+				('/home/user/retro-pipeline/routing.json', 2), ('/home/user/retro-pipeline/tests/test_retro.py', 2),
+				('/home/user/retro/repos.json', 2), ('/home/user/retro/bin/check', 2), ('/home/user/wporg-bug-pipeline/bin/check', 2)):
 			for tool in ('Edit', 'Write'):
 				self.assertEqual(self.hook({'tool_name': tool, 'tool_input': {'file_path': path}}, True).returncode, code, f'{tool} {path}')
 		self.assertEqual(self.hook({'tool_name': 'Read', 'tool_input': {'file_path': '/home/user/wporg-bug-pipeline/RETRO.md'}}, True).returncode, 0)
@@ -531,6 +557,25 @@ class PrePushTest(unittest.TestCase):
 		bad = self.commit('bin/state', 'x\n')
 		self.assertEqual(self.push('refs/heads/claude/retro-2026-11-27', bad, retro=True), 1)
 		self.assertEqual(self.push('refs/heads/claude/retro-2026-11-27', bad), 1)
+
+	def test_pipeline_branch_changes_only_repos_json_and_scripts(self):
+		ok = self.commit('repos.json', '{}\n')
+		ok = self.commit('bin/cloud-setup', 'x\n')
+		self.assertEqual(self.push('refs/heads/claude/retro-2026-11-27-pipeline', ok, retro=True), 0)
+		# The four-file branch still takes none of them.
+		self.assertEqual(self.push('refs/heads/claude/retro-2026-11-27', ok, retro=True), 1)
+		for path in ('LESSONS.md', 'bin/retro-guard', 'bin/pre-push', 'bin/preflight', '.github/workflows/auto-merge.yml', 'bin/sub/x'):
+			git(self.repo, 'reset', '-q', '--hard', ok)
+			bad = self.commit(path, 'changed\n')
+			self.assertEqual(self.push('refs/heads/claude/retro-2026-11-27-pipeline', bad, retro=True), 1, path)
+		self.assertEqual(self.push('refs/heads/claude/retro-2026-11-27-other', ok, retro=True), 1)
+
+	def test_a_guard_moved_away_still_counts(self):
+		self.commit('bin/preflight', 'guard\n')
+		git(self.repo, 'push', '-q', 'origin', 'HEAD:trunk')
+		git(self.repo, 'mv', 'bin/preflight', 'bin/x')
+		git(self.repo, 'commit', '-q', '-m', 'move')
+		self.assertEqual(self.push('refs/heads/claude/retro-2026-11-27-pipeline', git(self.repo, 'rev-parse', 'HEAD').strip(), retro=True), 1)
 
 	def test_a_repo_with_the_same_name_elsewhere_is_not_the_pipeline(self):
 		ok = self.commit('LESSONS.md', 'one\ntwo\n')
