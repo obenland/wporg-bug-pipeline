@@ -1,13 +1,13 @@
 name: Auto-merge
 
 # Merges a non-draft pull request from this repository as soon as it is opened (or marked ready), but only
-# when every file it changes is one the pipeline's lesson and retro PRs may change: LESSONS.md, RUNBOOK.md,
-# SHEPHERD.md, and review-policy.md. Anything else, scripts, repos.json, and this workflow included, waits
-# for a person to merge it. If the branch has required checks, the merge waits for them.
+# when every file it changes is one of the four the pipeline's lesson and retro PRs may change: LESSONS.md,
+# RUNBOOK.md, SHEPHERD.md, and review-policy.md. Anything else, scripts, repos.json, and this workflow included,
+# waits for a person to merge it.
 #
 # pull_request_target runs this file as it is on trunk, so a pull request cannot change the gate for itself.
-# It never checks out the pull request's code; it only reads its file list. A push that adds other files
-# turns auto-merge back off.
+# It never checks out the pull request's code; it only reads its file list. It merges directly, pinned to the head
+# it checked, rather than arming auto-merge, so a later push cannot ride on an earlier check.
 on:
   pull_request_target:
     types: [opened, reopened, ready_for_review, synchronize]
@@ -31,19 +31,19 @@ jobs:
         run: |
           set -euo pipefail
           head=$(gh api "repos/$GH_REPO/pulls/$PR_NUMBER" --jq .head.sha)
-          # A rename lists both names, so a file moved away still counts under its old one.
-          files=$(gh api --paginate "repos/$GH_REPO/pulls/$PR_NUMBER/files?per_page=100" --jq '.[] | .filename, (.previous_filename // empty)')
-          other=$(grep -vxE 'LESSONS\.md|RUNBOOK\.md|SHEPHERD\.md|review-policy\.md' <<<"$files" || true)
+          # Names are compared whole, as JSON strings, so no name can split into allowed ones. A rename lists both
+          # names, so a file moved away still counts under its old one.
+          other=$(gh api --paginate "repos/$GH_REPO/pulls/$PR_NUMBER/files?per_page=100" --jq '.[] | .filename, (.previous_filename // empty)
+            | select(IN("LESSONS.md", "RUNBOOK.md", "SHEPHERD.md", "review-policy.md") | not) | @json')
           if [[ -n $other ]]; then
             echo "Not auto-merging: it changes files outside the pipeline's docs, so a person merges it:"
             echo "$other"
-            gh pr merge --disable-auto "$PR_URL" 2>/dev/null || true
             exit 0
           fi
           # Merge only the head whose files were checked; a later push runs this again.
           # Mergeability is computed asynchronously right after a PR opens, so retry briefly.
           for attempt in 1 2 3 4 5; do
-            if gh pr merge --auto --squash --match-head-commit "$head" "$PR_URL"; then
+            if gh pr merge --squash --match-head-commit "$head" "$PR_URL"; then
               exit 0
             fi
             echo "Attempt $attempt failed; retrying in 15s."
