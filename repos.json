@@ -351,7 +351,7 @@
 				},
 				{
 					"name": "wp-env start",
-					"run": "npx wp-env start --xdebug=coverage"
+					"run": "npm run test:env start"
 				},
 				{
 					"name": "PHPUnit",
