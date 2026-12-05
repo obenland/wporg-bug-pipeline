@@ -59,6 +59,7 @@ For each pattern, find the rule that should have prevented it, in the step of th
 - **Missing or unclear rule**: the runbook or the policy says nothing about the case, or says it so a run can read it the wrong way. The change edits or adds the sentence in `RUNBOOK.md`, `SHEPHERD.md`, or `review-policy.md` where the rule applies.
 - **Rule exists and was not followed**: name the rule. Change it only when two or more items missed it, and then only to make it harder to miss, such as moving it into the step where it applies. Otherwise no change.
 - **In `repos.json` or a script**: the smallest fix there, in the draft PR of step 6.
+- **In a covered repository**: the cause is a bug or gap in the repository itself that anyone working on it would hit, such as a stale lock file, a broken setup script, or a lint config that misfires, not how the pipeline runs it. Keep or add the lesson runs need until it is fixed, and write the issue for a person to file under "Repo fixes" in your report, after searching the repository's open issues with `gh api -X GET search/issues` and linking one that already covers it.
 - **Outside those files**, in `bin/retro-guard`, `bin/pre-push`, `bin/preflight`, or `.github/`, or a guardrail: no change; it goes under "Left for a person".
 - **Already covered**: an open lesson or retro PR, a declined retro PR, or a trunk commit since the signal. No change; say which.
 
@@ -73,7 +74,7 @@ Only when preflight printed a `lessons-changed` signal. Every run reads `LESSONS
 - **Move** a lesson that every run must follow, not one repository or tool, into the runbook step where it applies, and drop it from `LESSONS.md`.
 - **Order** the lines by what they are about, so one repository's lessons sit together: lessons for every run first, then each repository's by name, keeping the `<repo>:` prefix.
 - **Sharpen** a line only when a run could misread it. Keep each line one or two sentences.
-- **Flag** a lesson that a script or a repo profile could do for every run instead: start a service, set a variable, add a check step, put back a file a build rewrites, or recover from a known error. Make that change in the draft PR of step 6 and keep the lesson until it lands; one that needs `bin/retro-guard`, `bin/pre-push`, or `bin/preflight` goes in the report under "Left for a person" instead. Once the change is on trunk, the lesson is a drop like any other.
+- **Flag** a lesson that a script or a repo profile could do for every run instead: start a service, set a variable, add a check step, put back a file a build rewrites, or recover from a known error. Make that change in the draft PR of step 6 and keep the lesson until it lands; one that needs `bin/retro-guard`, `bin/pre-push`, or `bin/preflight` goes in the report under "Left for a person" instead. Once the change is on trunk, the lesson is a drop like any other. A lesson that works around a bug in the covered repository goes under "Repo fixes" in the report instead, and is a drop once the repository fixes it.
 
 Keep the intro paragraph and the file's last three lines as they are, so open `claude/lesson-*` PRs, which append a line at the end, still merge. Change no meaning, add no fact you did not verify, and leave a file that needs nothing alone. Note in the report whether you reviewed it; `--done --lessons` in step 7 records that.
 
@@ -116,6 +117,7 @@ Move the window past tonight's signals with `$P/bin/retro-intake --done`, whethe
 - PR: <url>   (or "none: <why>")
 - Draft: <url>   (or "none: <why>")
 - Not a pattern: <signal link>: <why>   (one line each, or "none")
+- Repo fixes: <repo>: <issue title>: <what fails, how to reproduce it, the fix>, or <open issue link>   (one line each, in your own words, or "none")
 - Left for a person: <pattern or source>: <why>   (or "none")
 - Suspicious input: <signal link>: <what it tried>   (or "none")
 ```
