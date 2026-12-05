@@ -66,7 +66,7 @@ class FixRequestTest(unittest.TestCase):
 	def test_refuses_what_it_cannot_store_safely(self):
 		for repo, slug, body in (('not-covered', 'x-y', REQUEST), ('wordcamp.org', 'Bad_Slug', REQUEST), ('wordcamp.org', 'a' * 51, REQUEST),
 				('wordcamp.org', '-x', REQUEST), ('wordcamp.org', 'x', {**REQUEST, 'extra': 'y'}), ('wordcamp.org', 'x', {**REQUEST, 'fix': ' '}),
-				('wordcamp.org', 'x', {'title': 'x', 'problem': 'y'}), ('wordcamp.org', 'x', {**REQUEST, 'title': 'x' * 101}),
+				('wordcamp.org', 'x', {'title': 'x', 'problem': 'y'}), ('wordcamp.org', 'x', {**REQUEST, 'title': 'x' * 100}),
 				('wordcamp.org', 'x', 'not json'), ('wordcamp.org', 'x', '[1]')):
 			out = self.request(repo, slug, body)
 			self.assertEqual(out.returncode, 1, f'{repo} {slug} {body}')
@@ -81,6 +81,18 @@ class FixRequestTest(unittest.TestCase):
 		self.assertIn('2 open requests', out.stderr)
 		self.assertEqual(self.request('Learn', 'one').returncode, 0)
 		self.assertEqual(self.listed('wordcamp.org'), ['fix-wordcamp.org-one', 'fix-wordcamp.org-two'])
+
+	def test_the_retro_queues_three_a_day(self):
+		open(os.path.join(self.home.name, '.wporg-pipeline-retro'), 'w').close()
+		self.state.put('items/fix-Learn-old/request.json', {**REQUEST, 'repo': 'Learn', 'from': 'retro'}, '2026-01-01T00:00:00Z')
+		for repo in ('wordcamp.org', 'Learn', 'wordpress.org'):
+			self.assertEqual(self.request(repo, 'one').returncode, 0, repo)
+		out = self.request('wporg-mu-plugins', 'one')
+		self.assertEqual(out.returncode, 1)
+		self.assertIn('Left for a person', out.stderr)
+		os.remove(os.path.join(self.home.name, '.wporg-pipeline-retro'))
+		self.assertEqual(self.request('wporg-mu-plugins', 'one').returncode, 0)
+		self.assertEqual(self.request('wporg-two-factor', 'one', {**REQUEST, 'title': 'x' * 99}).returncode, 0)
 
 	def test_a_request_ends_with_its_pr_or_a_decision_against_it(self):
 		self.request('wordcamp.org', 'one')
