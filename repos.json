@@ -899,7 +899,8 @@
 				},
 				{
 					"name": "Lint PHP",
-					"run": "npm run lint:php"
+					"run": "npm run lint:php -- -- --runtime-set installed_paths \"$(ls -d \"$PWD\"/vendor/wp-coding-standards/wpcs \"$PWD\"/vendor/phpcompatibility/* \"$PWD\"/vendor/phpcsstandards/* \"$PWD\"/vendor/wporg/wporg-repo-tools | paste -sd, -)\"",
+					"note": "Composer plugins are disabled for root, so phpcs is told where the standards are, as the phpcodesniffer-composer-installer would"
 				}
 			],
 			"backlog": {
