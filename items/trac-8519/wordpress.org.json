@@ -1,0 +1,6 @@
+{
+  "status": "needs-decision",
+  "reason": "The highlighted blank areas are the deliberate 940px centered header, nav, title and prefs on report pages (wp-trac.css: \"Everything should be 940px width, except for reports\"), while the results table already spans 98%; the reporter's narrower table did not reproduce logged out at 1914px with the live HTML and trunk CSS.",
+  "question": "Should Trac report pages widen the header, nav, title and description to match the full-width results table, or keep the 940px centered column used on every other Trac page?",
+  "updated": "2026-12-07T08:17:25Z"
+}
