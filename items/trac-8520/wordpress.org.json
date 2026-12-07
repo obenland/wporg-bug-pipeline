@@ -1,0 +1,6 @@
+{
+  "status": "needs-decision",
+  "reason": "Proposal for a new curated canonical-plugins section in the Plugin Directory and API, tied to the open Core #66956; no maintainer has endorsed it and its membership is undefined.",
+  "question": "Should the Plugin Directory add a curated canonical plugins browse section (and query_plugins browse value) for Core #66956, and if so who decides which plugins belong in it and by what criteria?",
+  "updated": "2026-12-07T14:12:17Z"
+}
