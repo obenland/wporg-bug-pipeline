@@ -1,0 +1,9 @@
+{
+  "repo": "wordpress.org",
+  "status": "routed",
+  "summary": "Large empty spaces appear on the right side of the Active Tickets page",
+  "path": "wordpress.org/public_html/style/trac/wp-trac.css",
+  "reason": "Trac report page layout is set by #content.report max-width rules in wp-trac.css, which override upstream Trac.",
+  "ticket_updated": "2026-12-07T07:11:59Z",
+  "updated": "2026-12-07T07:52:12Z"
+}
