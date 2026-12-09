@@ -1,5 +1,8 @@
 {
+  "pending": "2026-12-09T05:25:00Z",
+  "complete": true,
   "last_run": "2026-12-08T05:24:52Z",
   "lessons": "06513eddab26e6601b677b34f36fea9f2154f508",
-  "updated": "2026-12-08T05:25:54Z"
+  "pending_lessons": "48f7b44fe7fbb769be4fb19283b3b3a8f5f0dd8e",
+  "updated": "2026-12-09T05:25:36Z"
 }
