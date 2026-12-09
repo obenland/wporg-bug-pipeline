@@ -1,0 +1,5 @@
+{
+  "status": "ready",
+  "reason": "The event modal autosaves drafts but offers no explicit Save draft button; add one that uses the same draft endpoint.",
+  "updated": "2026-12-09T07:36:53Z"
+}
