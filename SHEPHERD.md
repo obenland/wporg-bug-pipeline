@@ -45,7 +45,7 @@ Each line has `key`, `repo`, `number`, `pr`, `branch`, `head`, `reasons` (any of
    - If a check cannot run here, say so in your reply. Never claim a check passed that did not run.
 8. **Push.** `git push <remote> <branch>`. After a rebase, use `git push --force-with-lease=<branch>:<head> <remote> <branch>` instead.
 9. **Reply.**
-   - Reply only to the maintainer comments you acted on or declined. Each reply goes in that comment's thread: `gh api -X POST repos/WordPress/<repo>/pulls/<number>/comments/<id>/replies -f body=...` for inline comments, or one issue comment for review and issue comments.
+   - Reply only to the maintainer comments you acted on or declined, and to the bot findings covered in the two bullets below. Each reply goes in that comment's thread: `gh api -X POST repos/WordPress/<repo>/pulls/<number>/comments/<id>/replies -f body=...` for inline comments, or one issue comment for review and issue comments.
    - A reply is one or two sentences: what changed, with the short commit SHA, or why it did not.
    - End every reply with `<!-- wporg-bug-pipeline -->` on its own line.
    - Fixed bot review comments: when a commit you pushed fixes a bot's inline finding (Copilot, CodeRabbit, and the like), reply in its thread with what changed and the short commit SHA, then resolve the thread as below. A bot will not resolve its own threads, and an open one reads as unaddressed to the person who merges.
