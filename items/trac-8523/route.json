@@ -1,0 +1,9 @@
+{
+  "repo": "wordpress.org",
+  "status": "routed",
+  "summary": "Profiles: Recent Plugins SVN commits not showing in profile contributions/activity",
+  "path": "wordpress.org/public_html/wp-content/plugins/wporg-trac-watcher",
+  "reason": "Plugins SVN revisions are imported by wporg-trac-watcher (svn.php/trac.php) and surface on profiles via the activity handler; the missed revisions point at the import/notify path.",
+  "ticket_updated": "2026-12-09T00:00:00Z",
+  "updated": "2026-12-09T13:53:12Z"
+}
