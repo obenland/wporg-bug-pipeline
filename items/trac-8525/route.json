@@ -1,0 +1,9 @@
+{
+  "repo": null,
+  "status": "unknown",
+  "summary": "Rosetta: Add context (msgctxt) for \"Release\" string in release-packages.php",
+  "path": "mu-plugins/rosetta/tmpl/release-packages.php",
+  "reason": "Searched all checkouts for release-packages*, any tmpl directory, and a bare \"Release\" string in __/_e/_x/esc_html_e calls (only camptix and plugin-directory release-confirmation match, unrelated; rosetta plugin and global.wordpress.org rosetta-downloads only have \"Release Package\"/\"Latest Release\"); the mu-plugins/rosetta path named in the ticket appears to live in the private dotorg repo.",
+  "ticket_updated": "2026-12-10T00:00:00Z",
+  "updated": "2026-12-10T19:52:31Z"
+}
