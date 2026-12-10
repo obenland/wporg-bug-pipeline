@@ -1,5 +1,6 @@
 {
   "status": "skip",
-  "reason": "A contributor said in the thread they will open a PR for the Site Logo part; the rest is an open-ended feature list.",
-  "updated": "2026-12-07T07:26:33Z"
+  "reason": "has an open PR",
+  "pr": "https://github.com/WordPress/wordcamp.org/pull/2559",
+  "updated": "2026-12-10T07:26:13Z"
 }
