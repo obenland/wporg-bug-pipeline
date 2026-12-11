@@ -1,6 +1,6 @@
 {
-  "status": "needs-decision",
-  "reason": "No mechanism exists to keep a live group off the events.wordpress.org feed short of archiving its site; adding one is a product choice.",
-  "question": "Should super admins get a per-group toggle that keeps a group and its events out of the events.wordpress.org feed, map and groups list (and if so, should the group site itself stay public), or is archiving the internal testing group site enough?",
-  "updated": "2026-12-09T07:36:21Z"
+  "status": "skip",
+  "reason": "has an open PR",
+  "pr": "https://github.com/WordPress/wordcamp.org/pull/2590",
+  "updated": "2026-12-11T07:26:20Z"
 }
