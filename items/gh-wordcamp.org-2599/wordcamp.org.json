@@ -1,0 +1,6 @@
+{
+  "status": "needs-decision",
+  "reason": "The issue asks for the group header nav to be reshaped (page list vs. the Members/All Events/My Events/Log out links) and itself says it needs shaping and design feedback.",
+  "question": "Should the shared group header nav become an organizer-editable page list, and if so where should the All Events, My Events and Log out links move (WordPress.org bar, network-wide links, or dropped)?",
+  "updated": "2026-12-11T07:27:02Z"
+}
