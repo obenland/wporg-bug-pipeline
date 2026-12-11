@@ -1,0 +1,6 @@
+{
+  "status": "needs-decision",
+  "reason": "The Design tab links to the Site Editor because gatherpress-groups-tweaks.php deliberately grants editors (organizers) edit_theme_options, with a test asserting it, while the reporter understands organizers are no longer meant to use the Site Editor.",
+  "question": "Should group organizers keep Site Editor access? If yes, the Design tab link is correct and organizers being unable to open it is a separate access bug; if no, the edit_theme_options grant and its test should go along with the Design tab link.",
+  "updated": "2026-12-11T07:27:05Z"
+}
