@@ -1,0 +1,6 @@
+{
+  "status": "needs-decision",
+  "reason": "Adding a third-party AI module to FreeScout needs a choice of AI provider and a privacy sign-off before any code change, and it is not clear where the module should live.",
+  "question": "Which AI provider and API key, if any, may receive support email content from FreeScout, and should the free AI Integration module be vendored in freescout.wordpress.net/Modules or kept elsewhere?",
+  "updated": "2026-12-12T14:11:57Z"
+}
