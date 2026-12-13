@@ -1,0 +1,9 @@
+{
+  "repo": null,
+  "status": "unknown",
+  "summary": "Record the release channel sent with core version checks",
+  "path": "",
+  "reason": "Searched all checkouts for core/version-check, version-check/1.7, mysql_version and update-check; the endpoint and its stats recording are not in any covered repository (api.wordpress.org/public_html/core has only browse-happy, credits, importers, serve-happy).",
+  "ticket_updated": "2026-12-12T23:27:16Z",
+  "updated": "2026-12-13T01:52:41Z"
+}
