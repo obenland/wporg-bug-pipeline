@@ -1,6 +1,11 @@
 {
-  "status": "working",
+  "status": "pr-open",
   "repo": "wordcamp.org",
-  "run": "cse_01YBAW4skkTVRexqqcFo9tsA",
-  "updated": "2026-12-13T07:34:13Z"
+  "pr": "https://github.com/WordPress/wordcamp.org/pull/2625",
+  "risk": "needs-review",
+  "props": [
+    "cpojha"
+  ],
+  "props_verified": null,
+  "updated": "2026-12-13T07:51:28Z"
 }
