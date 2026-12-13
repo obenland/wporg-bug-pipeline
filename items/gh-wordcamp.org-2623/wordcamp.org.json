@@ -1,0 +1,5 @@
+{
+  "status": "ready",
+  "reason": "Bounded enhancement: _filter_query_search() in camptix-attendance only matches names; add exact, case-insensitive email match on tix_email and tix_receipt_email.",
+  "updated": "2026-12-13T07:34:11Z"
+}
