@@ -1,5 +1,6 @@
 {
   "status": "skip",
-  "reason": "out of scope",
-  "updated": "2026-11-15T05:25:54Z"
+  "reason": "has an open PR",
+  "pr": "https://github.com/WordPress/wporg-two-factor/pull/372",
+  "updated": "2026-12-14T05:21:50Z"
 }
