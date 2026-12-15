@@ -1,5 +1,5 @@
 {
-  "status": "pr-open",
+  "status": "done",
   "repo": "Learn",
   "pr": "https://github.com/WordPress/Learn/pull/3803",
   "risk": "low",
@@ -7,5 +7,6 @@
     "psykro"
   ],
   "props_verified": null,
-  "updated": "2026-11-28T08:38:24Z"
+  "updated": "2026-12-15T21:34:52Z",
+  "outcome": "merged"
 }
