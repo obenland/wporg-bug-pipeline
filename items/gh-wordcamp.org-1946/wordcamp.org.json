@@ -1,5 +1,6 @@
 {
   "status": "skip",
-  "reason": "tracking issue for a multi-phase feature; the author is designing and building the next phase in the thread",
-  "updated": "2026-12-12T07:27:04Z"
+  "reason": "has an open PR",
+  "pr": "https://github.com/WordPress/wordcamp.org/pull/2643",
+  "updated": "2026-12-15T07:26:51Z"
 }
