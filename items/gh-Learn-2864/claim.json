@@ -1,5 +1,5 @@
 {
-  "status": "pr-open",
+  "status": "done",
   "repo": "Learn",
   "pr": "https://github.com/WordPress/Learn/pull/3802",
   "risk": "needs-review",
@@ -9,5 +9,6 @@
     "fcoveram"
   ],
   "props_verified": null,
-  "updated": "2026-11-28T08:36:08Z"
+  "updated": "2026-12-15T21:34:42Z",
+  "outcome": "merged"
 }
