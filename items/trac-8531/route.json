@@ -1,0 +1,9 @@
+{
+  "repo": null,
+  "status": "unknown",
+  "summary": "Top Comment duplication",
+  "path": "",
+  "reason": "Searched all checkouts for top comment, clone/duplicate post, o2 and the-final-word (the plugin make.wordpress.org loads for this); no code found, likely lives in a plugin outside the covered repos.",
+  "ticket_updated": "2026-12-15T00:00:00Z",
+  "updated": "2026-12-15T19:52:39Z"
+}
