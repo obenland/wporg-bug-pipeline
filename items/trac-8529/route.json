@@ -1,0 +1,9 @@
+{
+  "repo": null,
+  "status": "skip",
+  "summary": "re-use slug of an existing shadow when creating a new one",
+  "path": "",
+  "reason": "out of scope",
+  "ticket_updated": "2026-12-15T13:02:57Z",
+  "updated": "2026-12-15T13:52:42Z"
+}
