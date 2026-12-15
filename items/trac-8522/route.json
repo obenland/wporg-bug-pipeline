@@ -2,8 +2,7 @@
   "repo": null,
   "status": "skip",
   "summary": "Kindly change my name in Credits",
-  "path": "",
-  "reason": "out of scope",
-  "ticket_updated": "2026-12-11T10:29:21Z",
-  "updated": "2026-12-11T13:52:18Z"
+  "reason": "closed",
+  "pr": "https://meta.trac.wordpress.org/ticket/8522",
+  "updated": "2026-12-15T07:52:04Z"
 }
