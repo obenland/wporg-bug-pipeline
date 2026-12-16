@@ -1,9 +1,9 @@
 {
-  "repo": "wordpress.org",
-  "status": "routed",
+  "repo": null,
+  "status": "skip",
   "summary": "Catalan (Valencian) locale glossary is not shown on ca/valencia translation pages",
-  "path": "wordpress.org/public_html/wp-content/plugins/wporg-gp-routes",
-  "reason": "Locale glossary lookup/routes (locale-glossary path prefix, by_project_id_slug_and_locale for set slug vs locale ca-val) are customized in wporg-gp-routes and wporg-gp-customizations; ca/valencia (locale ca-val, slug valencia) likely mismatches the ca-val/default glossary set.",
-  "ticket_updated": "2026-12-16T13:46:18Z",
-  "updated": "2026-12-16T13:53:04Z"
+  "path": "",
+  "reason": "out of scope",
+  "ticket_updated": "2026-12-16T14:21:27Z",
+  "updated": "2026-12-16T19:52:45Z"
 }
