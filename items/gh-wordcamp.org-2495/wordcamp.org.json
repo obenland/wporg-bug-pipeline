@@ -1,6 +1,6 @@
 {
   "status": "needs-decision",
-  "reason": "Ownership (transfer, owner checks, Meetup import, messaging) is keyed to the administrator role throughout the groups code, so replacing it needs a role design first.",
-  "question": "What should a lead organizer hold instead of administrator: a new custom owner role (with which capabilities), or editor plus a separate ownership marker, and how are existing group sites migrated?",
-  "updated": "2026-12-04T07:28:03Z"
+  "reason": "Ownership (transfer, owner checks, Meetup import, messaging) is keyed to the administrator role throughout the groups code; the thread now leans toward a new lead organizer role, but its capabilities and the migration are not specified.",
+  "question": "What capabilities should a new lead organizer role hold (editor plus promoting members to organizer?), and how should existing group sites with administrator organizers be migrated?",
+  "updated": "2026-12-16T07:27:40Z"
 }
