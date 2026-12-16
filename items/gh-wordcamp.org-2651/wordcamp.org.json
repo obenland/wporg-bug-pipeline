@@ -1,0 +1,6 @@
+{
+  "status": "needs-decision",
+  "reason": "Proposes three alternative ways to take organizers off the administrator role (site-meta lead organizer, clamped administrator capabilities, or a lead_organizer role); same decision as #2495.",
+  "question": "Which of the three options should Groups adopt for lead organizers, and how should the ~52 existing sites be migrated?",
+  "updated": "2026-12-16T07:27:42Z"
+}
