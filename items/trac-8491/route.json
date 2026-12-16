@@ -2,8 +2,7 @@
   "repo": null,
   "status": "skip",
   "summary": "New role: Translation Publisher",
-  "path": "",
-  "reason": "out of scope",
-  "ticket_updated": "2026-11-07T09:39:04Z",
-  "updated": "2026-11-24T18:52:12Z"
+  "reason": "has a patch",
+  "pr": "https://meta.trac.wordpress.org/ticket/8491",
+  "updated": "2026-12-16T19:52:30Z"
 }
