@@ -2,7 +2,7 @@
   "repo": null,
   "status": "skip",
   "summary": "Translate: Warn when a link attribute changes after a title or aria-label attribute",
-  "reason": "has an open PR",
-  "pr": "https://github.com/WordPress/wordpress.org/pull/1439",
-  "updated": "2026-12-15T13:52:28Z"
+  "reason": "closed",
+  "pr": "https://meta.trac.wordpress.org/ticket/8528",
+  "updated": "2026-12-16T01:52:11Z"
 }
