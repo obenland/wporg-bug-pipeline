@@ -1,5 +1,5 @@
 {
   "status": "skip",
-  "reason": "Deferred by its author until relation-based speakers land in GatherPress core; the issue says not to act on it now.",
-  "updated": "2026-11-23T07:29:18Z"
+  "reason": "Deferred by its author until relation-based speakers land in GatherPress core, now expected in GatherPress .39 (February or later).",
+  "updated": "2026-12-16T07:27:49Z"
 }
