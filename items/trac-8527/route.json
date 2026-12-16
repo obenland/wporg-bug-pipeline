@@ -2,7 +2,7 @@
   "repo": null,
   "status": "skip",
   "summary": "Theme Directory: Fix the legacy tag replacement for the first tag",
-  "reason": "has an open PR",
-  "pr": "https://github.com/WordPress/wordpress.org/pull/1438",
-  "updated": "2026-12-15T07:52:02Z"
+  "reason": "closed",
+  "pr": "https://meta.trac.wordpress.org/ticket/8527",
+  "updated": "2026-12-16T01:52:09Z"
 }
