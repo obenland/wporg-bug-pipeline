@@ -4,5 +4,5 @@
   "summary": "Translate: Warn when a link attribute changes after a title or aria-label attribute",
   "reason": "closed",
   "pr": "https://meta.trac.wordpress.org/ticket/8528",
-  "updated": "2026-12-16T01:52:11Z"
+  "updated": "2026-12-16T19:52:33Z"
 }
