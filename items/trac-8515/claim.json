@@ -1,5 +1,5 @@
 {
-  "status": "pr-open",
+  "status": "done",
   "repo": "wordpress.org",
   "pr": "https://github.com/WordPress/wordpress.org/pull/1373",
   "risk": "needs-review",
@@ -7,5 +7,6 @@
     "timse201"
   ],
   "props_verified": true,
-  "updated": "2026-12-01T20:44:43Z"
+  "updated": "2026-12-17T00:35:21Z",
+  "outcome": "closed"
 }
