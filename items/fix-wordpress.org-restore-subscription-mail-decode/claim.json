@@ -1,9 +1,6 @@
 {
-  "status": "pr-open",
+  "status": "failed",
   "repo": "wordpress.org",
-  "pr": "https://github.com/WordPress/wordpress.org/pull/1466",
-  "risk": "low",
-  "props": [],
-  "props_verified": null,
-  "updated": "2026-12-17T14:36:59Z"
+  "reason": "already fixed on trunk in 93fa1baeb; PR closed by the maintainer.",
+  "updated": "2026-12-17T14:39:53Z"
 }
