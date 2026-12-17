@@ -4,10 +4,9 @@
   "pr": "https://github.com/WordPress/wordpress.org/pull/1465",
   "risk": "needs-review",
   "props": [
-    "lastnode",
-    "mahangu"
+    "lastnode"
   ],
-  "props_verified": false,
+  "props_verified": true,
   "commit": "9d2b19e04",
-  "updated": "2026-12-17T14:47:21Z"
+  "updated": "2026-12-17T14:49:30Z"
 }
