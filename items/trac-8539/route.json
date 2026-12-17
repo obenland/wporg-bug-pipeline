@@ -1,0 +1,9 @@
+{
+  "repo": "wordpress.org",
+  "status": "routed",
+  "summary": "Support Forums: Lowercase 301 redirect from r15831 breaks legacy uppercase non-ASCII topic slugs with 404",
+  "path": "wordpress.org/public_html/wp-content/plugins/support-forums/inc/class-hooks.php",
+  "reason": "Hooks::redirect_mixed_case_urls() in support-forums decodes and mb_strtolowers the path; same pattern also in wporg-documentation-2022/inc/redirects.php (same repo).",
+  "ticket_updated": "2026-12-17T00:00:00Z",
+  "updated": "2026-12-17T13:53:04Z"
+}
