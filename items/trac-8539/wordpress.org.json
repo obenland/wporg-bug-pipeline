@@ -1,0 +1,5 @@
+{
+  "status": "ready",
+  "reason": "redirect_mixed_case_urls() decodes and mb_strtolower()s the path, sending legacy percent-encoded uppercase non-ASCII slugs to a lowercased 404; lowercase ASCII outside %XX escapes instead.",
+  "updated": "2026-12-17T14:20:08Z"
+}
