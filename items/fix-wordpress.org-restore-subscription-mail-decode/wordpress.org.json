@@ -1,0 +1,5 @@
+{
+  "status": "ready",
+  "reason": "r15831 reverted r15830 in class-hooks.php; restoring the decode line fixes the failing trunk test.",
+  "updated": "2026-12-17T14:33:51Z"
+}
