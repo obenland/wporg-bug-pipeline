@@ -1,9 +1,10 @@
 {
-  "status": "pr-open",
+  "status": "done",
   "repo": "wordpress.org",
   "pr": "https://github.com/WordPress/wordpress.org/pull/1462",
   "risk": "needs-review",
   "props": [],
   "props_verified": null,
-  "updated": "2026-12-16T23:44:22Z"
+  "updated": "2026-12-17T18:35:14Z",
+  "outcome": "closed"
 }
