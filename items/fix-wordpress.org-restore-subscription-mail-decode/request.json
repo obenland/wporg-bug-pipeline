@@ -1,0 +1,8 @@
+{
+  "title": "Support Forums: Send code in topic subscription emails as written again",
+  "problem": "r15831 put back the old strip_tags() line in Hooks::notify_topic_subscribers' reply content (support-forums/inc/class-hooks.php), undoing r15830. Topic subscription emails show HTML-encoded code again, and Subscription_Mail_Content_Test::test_topic_subscription_mail_decodes_code fails on trunk (npm run support:test; Unit Tests run 49964111113).",
+  "fix": "Restore r15830's html_entity_decode( wp_strip_all_tags( ... ), ENT_QUOTES | ENT_HTML5, 'UTF-8' ) for the reply content.",
+  "repo": "wordpress.org",
+  "from": "worker",
+  "updated": "2026-12-17T14:33:46Z"
+}
