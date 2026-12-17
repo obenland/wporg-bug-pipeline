@@ -1,5 +1,6 @@
 {
-  "status": "ready",
-  "reason": "r15831 reverted r15830 in class-hooks.php; restoring the decode line fixes the failing trunk test.",
-  "updated": "2026-12-17T14:33:51Z"
+  "status": "already-fixed",
+  "reason": "trunk restored the subscription-mail decode while the fix was in flight.",
+  "evidence": "93fa1baeb Support Forums: Send code in subscription emails as written again",
+  "updated": "2026-12-17T14:39:51Z"
 }
