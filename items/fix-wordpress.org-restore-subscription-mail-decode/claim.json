@@ -1,6 +1,9 @@
 {
-  "status": "working",
+  "status": "pr-open",
   "repo": "wordpress.org",
-  "run": "cse_01YBAW4rXAcoCbae7XMaUHJV",
-  "updated": "2026-12-17T14:33:53Z"
+  "pr": "https://github.com/WordPress/wordpress.org/pull/1466",
+  "risk": "low",
+  "props": [],
+  "props_verified": null,
+  "updated": "2026-12-17T14:36:59Z"
 }
