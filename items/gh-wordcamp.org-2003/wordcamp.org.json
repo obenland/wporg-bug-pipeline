@@ -1,6 +1,5 @@
 {
   "status": "skip",
-  "reason": "has an open PR",
-  "pr": "https://github.com/WordPress/wordcamp.org/pull/2666",
-  "updated": "2026-12-17T07:26:02Z"
+  "reason": "out of scope",
+  "updated": "2026-12-18T07:26:57Z"
 }
