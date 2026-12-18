@@ -1,5 +1,6 @@
 {
-  "status": "wrong-repo",
-  "reason": "The variation cards are screenshots of the wp-themes.com style-variations plugin card view (views/card.php) in WordPress/wordpress.org, which picks the colors; this theme only embeds the screenshots.",
-  "updated": "2026-11-16T02:17:07Z"
+  "status": "skip",
+  "reason": "has an open PR",
+  "pr": "https://github.com/WordPress/wordpress.org/pull/1470",
+  "updated": "2026-12-18T02:16:22Z"
 }
