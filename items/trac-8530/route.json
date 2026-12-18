@@ -1,9 +1,8 @@
 {
-  "repo": "wporg-documentation-2022",
-  "status": "routed",
+  "repo": null,
+  "status": "skip",
   "summary": "Redirect old Gallery documentation to Gallery Block article",
-  "path": "source/wp-content/mu-plugins/site-documentation.php",
-  "reason": "Bounded spec: add a path redirect to the $path_redirects array in redirect_old_content().",
-  "ticket_updated": "2026-12-15T00:00:00Z",
-  "updated": "2026-12-15T19:52:37Z"
+  "reason": "closed",
+  "pr": "https://meta.trac.wordpress.org/ticket/8530",
+  "updated": "2026-12-18T01:52:35Z"
 }
