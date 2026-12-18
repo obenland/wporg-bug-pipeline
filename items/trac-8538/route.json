@@ -2,7 +2,7 @@
   "repo": null,
   "status": "skip",
   "summary": "Plugin Directory: Do not ask a reviewer to respond to the review email after an upload",
-  "reason": "has an open PR",
-  "pr": "https://github.com/WordPress/wordpress.org/pull/1464",
-  "updated": "2026-12-17T19:52:14Z"
+  "reason": "closed",
+  "pr": "https://meta.trac.wordpress.org/ticket/8538",
+  "updated": "2026-12-18T01:52:12Z"
 }
