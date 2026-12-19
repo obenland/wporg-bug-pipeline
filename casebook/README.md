@@ -22,6 +22,6 @@ Per `BACKTEST.md`: hand confident "yes" calls on bounded tickets to the worker p
 ## Known limits
 
 - The casebook collected bugs only when they were declined, so it says nothing about plain bug reports.
-- Post records come from summaries of fetched pages; some have paraphrased or empty reasons, and coverage of the make/meta blog is partial.
+- Post records (about 260 decisions from roughly 290 make/meta and 330 make/plugins posts, of which about 240 were read) come from fetched page summaries. Quotes are kept only where the fetch marked them verbatim, so many post records have empty reasons. Posts are not part of the backtest.
 - `opened` is null: the Trac tools don't return creation dates. `closed` is approximate where a ticket closed without a comment.
 - Many tickets closed in 2025–26 were old ones closed in a cleanup; their `closed` date is the cleanup, not the original discussion.
