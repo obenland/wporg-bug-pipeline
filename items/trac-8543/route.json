@@ -1,0 +1,9 @@
+{
+  "repo": "wordpress.org",
+  "status": "routed",
+  "summary": "Translate: Closed plugins stay listed and open for new translations",
+  "path": "wordpress.org/public_html/wp-content/plugins/wporg-gp-plugin-directory",
+  "reason": "Bounded enhancement; GlotPress plugin-project active/closed status is handled in wporg-gp-plugin-directory (CLI Update_Plugin_Project_Status), with locale lists and notices in wporg-gp-customizations.",
+  "ticket_updated": "2026-12-19T00:00:00Z",
+  "updated": "2026-12-19T13:52:09Z"
+}
