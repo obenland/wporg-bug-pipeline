@@ -1,0 +1,8 @@
+{
+  "id": 8134,
+  "title": "IPv6 connection to api.wordpress.org is unreachable",
+  "component": "API",
+  "type": "defect (bug)",
+  "reporter": "natanhp",
+  "description": "I'm experiencing a connection problem when using wp-env. It appears to be caused by an inability to access api.wordpress.org over IPv6.\n\ndaedalus@ngoumah ~ [1]> ping -6 api.wordpress.org\nping: connect: Network is unreachable\n\nI had previously opened a Github issue in the Gutenberg repository, and the conclusion was that the issue is not within Gutenberg itself: <a href=\"https://github.com/WordPress/gutenberg/issues/72894\">https://github.com/WordPress/gutenberg/issues/72894</a>"
+}

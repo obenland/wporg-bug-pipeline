@@ -1,0 +1,8 @@
+{
+  "id": 8054,
+  "title": "Mobile Responsive Layout Issue on \"Associations\" Profile Page",
+  "component": "Profiles",
+  "type": "defect (bug)",
+  "reporter": "viralsampat",
+  "description": "Hello Team,\n\nI have reviewed the <a href=\"https://profiles.wordpress.org/associations\">https://profiles.wordpress.org/associations</a> page and noticed that, on mobile devices, the page content touches the screen edges.\n\nI believe there should be some spacing or padding applied to maintain consistency and improve readability on smaller screens.\n\nThank,"
+}

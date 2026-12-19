@@ -1,0 +1,8 @@
+{
+  "id": 7921,
+  "title": "Plugin directory email: Mention in the \"3 months rejection\" email that they will be queued.",
+  "component": "Plugin Directory",
+  "type": "enhancement",
+  "reporter": "frantorres",
+  "description": "After a rejection for no progress in 3 months, we want to make it clear that they will have to wait in line (like everyone else) if they want their plugin to be reviewed again.\n\nIn the 3 month rejection email text, which is available at <a href=\"https://github.com/WordPress/wordpress.org/blob/c086efa3e3d23c4785f8441486c3b96493be5e40/wordpress.org/public_html/wp-content/plugins/plugin-directory/email/class-plugin-rejected.php#L70|\">class-plugin-rejected.php \\Plugin_Rejected::reason_3_month()</a>\n\nAdd bellow \"- Once your plugin is corrected...\"\n\nA new point with the following text:\n\"- You will then have to <strong>wait</strong> your turn for the team to review your plugin again.\""
+}

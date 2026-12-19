@@ -1,0 +1,8 @@
+{
+  "id": 8508,
+  "title": "Photo Directory: Record moderation activity on WordPress.org profiles",
+  "component": "Photo Directory",
+  "type": "enhancement",
+  "reporter": "nilovelez",
+  "description": "Photo Directory contributions don't show up in profile activity, unlike translations, forum replies or Trac props. The only profile signal today is the Photo Contributor and Photos Team badges.\n\nThis adds two activity entries:\n\n- Reviewed N photos on wordpress.org/photos/: a daily digest for the moderator, bumped each time they approve or reject a photo, like the GlotPress \"Reviewed N strings\" digest. Moderating one's own photo isn't counted.\n\n- Published photo [name] on wordpress.org/photos/: for the contributor, when their photo is approved. Rejections don't show on the contributor's profile.\n\nBesides giving moderators visible credit, this is the data source needed to connect the Photos team to the Five for the Future contributor directory (<a href=\"https://make.wordpress.org/photos/pledges/\">https://make.wordpress.org/photos/pledges/</a>), which ranks contributors by tracked activity. That will be a follow-up ticket.\n\nImplementation:\n\n- Profiles activity handler: a new photos source that records photos_photo_reviewed as a daily digest per moderator.\n\n- Photo Directory: a new Activity class on transition_post_status, which sends the review digest through the photos source, and the published photo entry through Profiles\\add_activity().\n\nDeploying needs both the profiles activity handler and the Photo Directory plugin. The handler should go first, so photos requests aren't rejected as an unknown source."
+}

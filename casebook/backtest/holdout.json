@@ -1,0 +1,1706 @@
+{
+"trac-89": {
+"truth": "yes",
+"outcome": "accepted",
+"deciders": [
+"obenland"
+],
+"closed": "2026-10-26",
+"component": "Jobs (jobs.wordpress.net)"
+},
+"trac-929": {
+"truth": "no",
+"outcome": "declined",
+"deciders": [
+"dd32",
+"obenland"
+],
+"closed": "2026-11-09",
+"component": "Profiles"
+},
+"trac-1078": {
+"truth": "no",
+"outcome": "declined",
+"deciders": [
+"obenland",
+"dd32"
+],
+"closed": "2026-10-22",
+"component": "Translate Site & Plugins"
+},
+"trac-1664": {
+"truth": "yes",
+"outcome": "accepted-modified",
+"deciders": [
+"dd32"
+],
+"closed": "2026-10-07",
+"component": "Profiles"
+},
+"trac-2207": {
+"truth": "yes",
+"outcome": "accepted",
+"deciders": [
+"SergeyBiryukov",
+"obenland"
+],
+"closed": "2026-12-01",
+"component": "Make (Get Involved) / P2"
+},
+"trac-2273": {
+"truth": "yes",
+"outcome": "accepted-modified",
+"deciders": [
+"dd32",
+"chriscct7",
+"ryelle"
+],
+"closed": "2026-06-08",
+"component": "Plugin Directory"
+},
+"trac-2289": {
+"truth": "yes",
+"outcome": "accepted",
+"deciders": [
+"SergeyBiryukov",
+"obenland"
+],
+"closed": "2026-11-09",
+"component": "Trac"
+},
+"trac-2531": {
+"truth": "no",
+"outcome": "declined",
+"deciders": [
+"Otto42",
+"dd32"
+],
+"closed": "2025-08-13",
+"component": "Mailing Lists"
+},
+"trac-3026": {
+"truth": "yes",
+"outcome": "accepted-modified",
+"deciders": [
+"dd32"
+],
+"closed": "2025-10-09",
+"component": "Profiles"
+},
+"trac-3043": {
+"truth": "yes",
+"outcome": "accepted-modified",
+"deciders": [
+"dd32",
+"coffee2code"
+],
+"closed": "2025-10-09",
+"component": "Profiles"
+},
+"trac-3090": {
+"truth": "yes",
+"outcome": "accepted",
+"deciders": [
+"dd32",
+"barry"
+],
+"closed": "2025-09-15",
+"component": "API"
+},
+"trac-3352": {
+"truth": "no",
+"outcome": "declined",
+"deciders": [
+"obenland"
+],
+"closed": "2026-11-04",
+"component": "Developer Hub"
+},
+"trac-3774": {
+"truth": "no",
+"outcome": "declined",
+"deciders": [
+"obenland",
+"ben.greeley"
+],
+"closed": "2026-11-09",
+"component": "General"
+},
+"trac-3995": {
+"truth": "no",
+"outcome": "declined",
+"deciders": [
+"obenland"
+],
+"closed": "2026-11-03",
+"component": "General"
+},
+"trac-4301": {
+"truth": "no",
+"outcome": "declined",
+"deciders": [
+"obenland"
+],
+"closed": "2026-11-04",
+"component": "WordPress.tv"
+},
+"trac-4601": {
+"truth": "yes",
+"outcome": "accepted",
+"deciders": [
+"johnjamesjacoby"
+],
+"closed": "2026-11-09",
+"component": "buddypress.org"
+},
+"trac-4649": {
+"truth": "no",
+"outcome": "declined",
+"deciders": [
+"dd32",
+"obenland"
+],
+"closed": "2026-11-04",
+"component": "Make (Get Involved) / P2"
+},
+"trac-4669": {
+"truth": "no",
+"outcome": "declined",
+"deciders": [
+"Otto42",
+"dd32",
+"obenland"
+],
+"closed": "2026-11-09",
+"component": "Theme Directory"
+},
+"trac-4708": {
+"truth": "no",
+"outcome": "declined",
+"deciders": [
+"dd32",
+"obenland"
+],
+"closed": "2026-11-09",
+"component": "General"
+},
+"trac-4762": {
+"truth": "yes",
+"outcome": "accepted",
+"deciders": [
+"obenland"
+],
+"closed": "2026-11-09",
+"component": "HelpHub (wordpress.org/documentation)"
+},
+"trac-4825": {
+"truth": "yes",
+"outcome": "accepted",
+"deciders": [
+"Otto42",
+"obenland"
+],
+"closed": "2026-11-09",
+"component": "General"
+},
+"trac-4890": {
+"truth": "yes",
+"outcome": "accepted",
+"deciders": [
+"obenland"
+],
+"closed": "2026-11-09",
+"component": "HelpHub (wordpress.org/documentation)"
+},
+"trac-4958": {
+"truth": "yes",
+"outcome": "accepted",
+"deciders": [
+"dd32",
+"johnjamesjacoby"
+],
+"closed": "2026-10-21",
+"component": "General"
+},
+"trac-5168": {
+"truth": "no",
+"outcome": "declined",
+"deciders": [
+"dd32",
+"Clorith",
+"obenland"
+],
+"closed": "2026-11-04",
+"component": "Support Forums"
+},
+"trac-5326": {
+"truth": "yes",
+"outcome": "accepted-modified",
+"deciders": [
+"obenland"
+],
+"closed": "2026-11-09",
+"component": "Plugin Directory"
+},
+"trac-5347": {
+"truth": "no",
+"outcome": "declined",
+"deciders": [
+"obenland"
+],
+"closed": "2026-11-04",
+"component": "Mailing Lists"
+},
+"trac-5381": {
+"truth": "no",
+"outcome": "declined",
+"deciders": [
+"obenland",
+"dd32"
+],
+"closed": "2026-11-04",
+"component": "Plugin Directory"
+},
+"trac-5418": {
+"truth": "no",
+"outcome": "declined",
+"deciders": [
+"obenland",
+"dd32"
+],
+"closed": "2026-11-04",
+"component": "General"
+},
+"trac-5449": {
+"truth": "no",
+"outcome": "declined",
+"deciders": [
+"dd32",
+"obenland"
+],
+"closed": "2026-11-03",
+"component": "Trac"
+},
+"trac-5592": {
+"truth": "yes",
+"outcome": "accepted-modified",
+"deciders": [
+"dd32",
+"obenland"
+],
+"closed": "2026-11-09",
+"component": "Profiles"
+},
+"trac-5641": {
+"truth": "yes",
+"outcome": "accepted",
+"deciders": [
+"dd32"
+],
+"closed": "2025-06-11",
+"component": "Theme Directory"
+},
+"trac-5652": {
+"truth": "no",
+"outcome": "declined",
+"deciders": [
+"Otto42",
+"dd32",
+"obenland"
+],
+"closed": "2026-11-09",
+"component": "Plugin Directory"
+},
+"trac-5666": {
+"truth": "no",
+"outcome": "declined",
+"deciders": [
+"williampatton",
+"obenland"
+],
+"closed": "2026-11-04",
+"component": "General"
+},
+"trac-5687": {
+"truth": "no",
+"outcome": "declined",
+"deciders": [
+"obenland"
+],
+"closed": "2026-11-04",
+"component": "WordPress.org Site"
+},
+"trac-5724": {
+"truth": "no",
+"outcome": "declined",
+"deciders": [
+"dd32",
+"obenland"
+],
+"closed": "2026-11-18",
+"component": "Communication (Matrix, Slack, IRC)"
+},
+"trac-5725": {
+"truth": "no",
+"outcome": "declined",
+"deciders": [
+"dd32",
+"obenland"
+],
+"closed": "2026-11-09",
+"component": "Translate Site & Plugins"
+},
+"trac-5744": {
+"truth": "yes",
+"outcome": "accepted-modified",
+"deciders": [
+"obenland",
+"dd32"
+],
+"closed": "2026-11-13",
+"component": "Plugin Directory"
+},
+"trac-5759": {
+"truth": "yes",
+"outcome": "accepted-modified",
+"deciders": [
+"dd32",
+"Clorith",
+"obenland"
+],
+"closed": "2026-11-09",
+"component": "Support Forums"
+},
+"trac-5769": {
+"truth": "no",
+"outcome": "declined",
+"deciders": [
+"dufresnesteven",
+"obenland"
+],
+"closed": "2026-11-09",
+"component": "General"
+},
+"trac-5773": {
+"truth": "no",
+"outcome": "declined",
+"deciders": [
+"dd32",
+"Otto42",
+"obenland"
+],
+"closed": "2026-11-04",
+"component": "Theme Directory"
+},
+"trac-5809": {
+"truth": "no",
+"outcome": "declined",
+"deciders": [
+"obenland"
+],
+"closed": "2026-11-03",
+"component": "Make (Get Involved) / P2"
+},
+"trac-5935": {
+"truth": "no",
+"outcome": "declined",
+"deciders": [
+"dd32",
+"obenland"
+],
+"closed": "2026-11-04",
+"component": "General"
+},
+"trac-6086": {
+"truth": "no",
+"outcome": "declined",
+"deciders": [
+"dd32"
+],
+"closed": "2026-04-14",
+"component": "Plugin Directory"
+},
+"trac-6087": {
+"truth": "no",
+"outcome": "declined",
+"deciders": [
+"dd32",
+"JeffPaul"
+],
+"closed": "2026-04-14",
+"component": "Plugin Directory"
+},
+"trac-6122": {
+"truth": "yes",
+"outcome": "accepted-modified",
+"deciders": [
+"coffee2code"
+],
+"closed": "2026-12-09",
+"component": "Photo Directory"
+},
+"trac-6297": {
+"truth": "yes",
+"outcome": "accepted",
+"deciders": [
+"timse201"
+],
+"closed": "2026-11-05",
+"component": "WordPress.tv"
+},
+"trac-6301": {
+"truth": "no",
+"outcome": "declined",
+"deciders": [
+"obenland"
+],
+"closed": "2026-07-31",
+"component": "Handbooks"
+},
+"trac-6310": {
+"truth": "yes",
+"outcome": "accepted",
+"deciders": [
+"obenland"
+],
+"closed": "2026-11-09",
+"component": "Translate Site & Plugins"
+},
+"trac-6331": {
+"truth": "yes",
+"outcome": "accepted",
+"deciders": [
+"dd32",
+"obenland"
+],
+"closed": "2026-11-09",
+"component": "HelpHub (wordpress.org/documentation)"
+},
+"trac-6369": {
+"truth": "yes",
+"outcome": "accepted-modified",
+"deciders": [
+"NekoJonez"
+],
+"closed": "2026-11-09",
+"component": "Translate Site & Plugins"
+},
+"trac-6441": {
+"truth": "yes",
+"outcome": "accepted-modified",
+"deciders": [
+"obenland",
+"tobifjellner"
+],
+"closed": "2026-11-09",
+"component": "Translate Site & Plugins"
+},
+"trac-6517": {
+"truth": "yes",
+"outcome": "accepted",
+"deciders": [
+"obenland"
+],
+"closed": "2026-11-09",
+"component": "HelpHub (wordpress.org/documentation)"
+},
+"trac-6566": {
+"truth": "yes",
+"outcome": "accepted",
+"deciders": [
+"obenland",
+"dd32"
+],
+"closed": "2026-07-31",
+"component": "HelpHub (wordpress.org/documentation)"
+},
+"trac-6582": {
+"truth": "yes",
+"outcome": "accepted",
+"deciders": [
+"obenland"
+],
+"closed": "2026-11-09",
+"component": "Translate Site & Plugins"
+},
+"trac-6628": {
+"truth": "yes",
+"outcome": "accepted",
+"deciders": [
+"dd32"
+],
+"closed": "2025-10-10",
+"component": "Profiles"
+},
+"trac-6642": {
+"truth": "yes",
+"outcome": "accepted-modified",
+"deciders": [
+"dd32",
+"Otto42",
+"obenland"
+],
+"closed": "2026-11-09",
+"component": "Profiles"
+},
+"trac-6680": {
+"truth": "no",
+"outcome": "declined",
+"deciders": [
+"Otto42",
+"obenland"
+],
+"closed": "2026-11-03",
+"component": "WordPress.org Site"
+},
+"trac-6723": {
+"truth": "no",
+"outcome": "declined",
+"deciders": [
+"Otto42",
+"dd32",
+"obenland"
+],
+"closed": "2026-11-09",
+"component": "Plugin Directory"
+},
+"trac-6733": {
+"truth": "yes",
+"outcome": "accepted",
+"deciders": [
+"Otto42",
+"obenland"
+],
+"closed": "2026-11-09",
+"component": "Communication (Matrix, Slack, IRC)"
+},
+"trac-6774": {
+"truth": "yes",
+"outcome": "accepted",
+"deciders": [
+"coffee2code"
+],
+"closed": "2026-11-16",
+"component": "Photo Directory"
+},
+"trac-6862": {
+"truth": "yes",
+"outcome": "accepted",
+"deciders": [
+"obenland"
+],
+"closed": "2026-10-29",
+"component": "Make (Get Involved) / P2"
+},
+"trac-6890": {
+"truth": "no",
+"outcome": "declined",
+"deciders": [
+"tobifjellner",
+"timse201"
+],
+"closed": "2026-10-09",
+"component": "Translate Site & Plugins"
+},
+"trac-6909": {
+"truth": "no",
+"outcome": "declined",
+"deciders": [
+"dd32",
+"obenland"
+],
+"closed": "2026-11-09",
+"component": "Profiles"
+},
+"trac-6912": {
+"truth": "yes",
+"outcome": "accepted-modified",
+"deciders": [
+"coffee2code"
+],
+"closed": "2026-11-16",
+"component": "Photo Directory"
+},
+"trac-6986": {
+"truth": "no",
+"outcome": "declined",
+"deciders": [
+"Otto42",
+"obenland"
+],
+"closed": "2026-11-03",
+"component": "WordPress.tv"
+},
+"trac-7043": {
+"truth": "no",
+"outcome": "declined",
+"deciders": [
+"dd32",
+"obenland"
+],
+"closed": "2026-10-22",
+"component": "Trac"
+},
+"trac-7224": {
+"truth": "yes",
+"outcome": "accepted",
+"deciders": [
+"yani.iliev"
+],
+"closed": "2026-06-09",
+"component": "Profiles"
+},
+"trac-7334": {
+"truth": "yes",
+"outcome": "accepted",
+"deciders": [
+"obenland"
+],
+"closed": "2026-11-09",
+"component": "Developer Hub"
+},
+"trac-7347": {
+"truth": "no",
+"outcome": "declined",
+"deciders": [
+"dd32"
+],
+"closed": "2025-06-05",
+"component": "International Sites (Rosetta)"
+},
+"trac-7385": {
+"truth": "yes",
+"outcome": "accepted-modified",
+"deciders": [
+"dd32",
+"davidperez"
+],
+"closed": "2025-06-17",
+"component": "Plugin Directory"
+},
+"trac-7423": {
+"truth": "no",
+"outcome": "declined",
+"deciders": [
+"dd32",
+"obenland"
+],
+"closed": "2026-11-03",
+"component": "Trac"
+},
+"trac-7487": {
+"truth": "yes",
+"outcome": "accepted",
+"deciders": [
+"tellyworth",
+"flexseth"
+],
+"closed": "2026-11-19",
+"component": "Plugin Directory"
+},
+"trac-7499": {
+"truth": "yes",
+"outcome": "accepted",
+"deciders": [
+"JeffPaul"
+],
+"closed": "2026-08-18",
+"component": "Profiles"
+},
+"trac-7556": {
+"truth": "yes",
+"outcome": "accepted",
+"deciders": [
+"davidperez",
+"dd32"
+],
+"closed": "2025-07-07",
+"component": "Plugin Directory"
+},
+"trac-7581": {
+"truth": "no",
+"outcome": "declined",
+"deciders": [
+"obenland"
+],
+"closed": "2026-07-29",
+"component": "WordPress.org Site"
+},
+"trac-7624": {
+"truth": "no",
+"outcome": "declined",
+"deciders": [
+"dd32",
+"obenland"
+],
+"closed": "2026-11-04",
+"component": "Support Forums"
+},
+"trac-7639": {
+"truth": "yes",
+"outcome": "accepted-modified",
+"deciders": [
+"Otto42",
+"dd32",
+"obenland"
+],
+"closed": "2026-10-21",
+"component": "Support Forums"
+},
+"trac-7672": {
+"truth": "no",
+"outcome": "declined",
+"deciders": [
+"dd32",
+"ocean90",
+"obenland"
+],
+"closed": "2026-11-04",
+"component": "Support Forums"
+},
+"trac-7735": {
+"truth": "no",
+"outcome": "declined",
+"deciders": [
+"dd32",
+"obenland"
+],
+"closed": "2026-10-30",
+"component": "API"
+},
+"trac-7778": {
+"truth": "yes",
+"outcome": "accepted",
+"deciders": [
+"davidperez"
+],
+"closed": "2025-06-13",
+"component": "Plugin Directory"
+},
+"trac-7789": {
+"truth": "no",
+"outcome": "declined",
+"deciders": [
+"obenland"
+],
+"closed": "2026-11-04",
+"component": "General"
+},
+"trac-7792": {
+"truth": "no",
+"outcome": "declined",
+"deciders": [
+"dd32",
+"obenland"
+],
+"closed": "2026-11-04",
+"component": "General"
+},
+"trac-7844": {
+"truth": "yes",
+"outcome": "accepted",
+"deciders": [],
+"closed": "2026-10-22",
+"component": "Plugin Directory"
+},
+"trac-7872": {
+"truth": "yes",
+"outcome": "accepted-modified",
+"deciders": [
+"coffee2code"
+],
+"closed": "2026-11-05",
+"component": "Photo Directory"
+},
+"trac-7881": {
+"truth": "no",
+"outcome": "declined",
+"deciders": [
+"obenland"
+],
+"closed": "2026-11-04",
+"component": "Make (Get Involved) / P2"
+},
+"trac-7882": {
+"truth": "yes",
+"outcome": "accepted-modified",
+"deciders": [
+"Otto42",
+"dd32"
+],
+"closed": "2025-01-15",
+"component": "Plugin Directory"
+},
+"trac-7883": {
+"truth": "yes",
+"outcome": "accepted",
+"deciders": [
+"dd32"
+],
+"closed": "2025-08-08",
+"component": "Profiles"
+},
+"trac-7884": {
+"truth": "no",
+"outcome": "declined",
+"deciders": [
+"dd32",
+"obenland"
+],
+"closed": "2026-11-04",
+"component": "Make (Get Involved) / P2"
+},
+"trac-7892": {
+"truth": "yes",
+"outcome": "accepted",
+"deciders": [
+"dd32"
+],
+"closed": "2026-02-06",
+"component": "Version Control"
+},
+"trac-7898": {
+"truth": "no",
+"outcome": "declined",
+"deciders": [
+"dd32"
+],
+"closed": "2025-02-03",
+"component": "WordCamp Site & Plugins"
+},
+"trac-7900": {
+"truth": "no",
+"outcome": "declined",
+"deciders": [
+"dd32",
+"johnbillion"
+],
+"closed": "2025-02-10",
+"component": "API"
+},
+"trac-7908": {
+"truth": "yes",
+"outcome": "accepted",
+"deciders": [],
+"closed": "2025-02-11",
+"component": "API"
+},
+"trac-7909": {
+"truth": "yes",
+"outcome": "accepted-modified",
+"deciders": [
+"dd32",
+"jorbin"
+],
+"closed": "2025-10-23",
+"component": "Communication (Matrix, Slack, IRC)"
+},
+"trac-7910": {
+"truth": "no",
+"outcome": "declined",
+"deciders": [
+"dd32"
+],
+"closed": "2025-06-02",
+"component": "Planet (planet.wordpress.org)"
+},
+"trac-7921": {
+"truth": "yes",
+"outcome": "accepted",
+"deciders": [],
+"closed": "2025-02-27",
+"component": "Plugin Directory"
+},
+"trac-7925": {
+"truth": "yes",
+"outcome": "accepted-modified",
+"deciders": [
+"Ipstenu",
+"dd32"
+],
+"closed": "2025-10-10",
+"component": "Support Forums"
+},
+"trac-7947": {
+"truth": "yes",
+"outcome": "accepted",
+"deciders": [
+"dd32"
+],
+"closed": "2026-10-06",
+"component": "Plugin Directory"
+},
+"trac-7957": {
+"truth": "no",
+"outcome": "declined",
+"deciders": [
+"dd32"
+],
+"closed": "2025-04-22",
+"component": "Make (Get Involved) / P2"
+},
+"trac-7962": {
+"truth": "no",
+"outcome": "declined",
+"deciders": [
+"dd32",
+"obenland"
+],
+"closed": "2026-07-23",
+"component": "Theme Directory"
+},
+"trac-7972": {
+"truth": "no",
+"outcome": "declined",
+"deciders": [
+"dd32"
+],
+"closed": "2025-05-09",
+"component": "Trac"
+},
+"trac-7976": {
+"truth": "no",
+"outcome": "declined",
+"deciders": [
+"Otto42"
+],
+"closed": "2025-05-08",
+"component": "Support Forums"
+},
+"trac-7979": {
+"truth": "no",
+"outcome": "declined",
+"deciders": [
+"dd32",
+"obenland"
+],
+"closed": "2026-11-04",
+"component": "Plugin Directory"
+},
+"trac-7988": {
+"truth": "yes",
+"outcome": "accepted-modified",
+"deciders": [
+"ryelle"
+],
+"closed": "2025-05-28",
+"component": "General"
+},
+"trac-7993": {
+"truth": "yes",
+"outcome": "accepted-modified",
+"deciders": [
+"dd32",
+"paulkevan"
+],
+"closed": "2025-06-05",
+"component": "Make (Get Involved) / P2"
+},
+"trac-8000": {
+"truth": "yes",
+"outcome": "accepted",
+"deciders": [],
+"closed": "2025-06-09",
+"component": "WordPress.tv"
+},
+"trac-8002": {
+"truth": "yes",
+"outcome": "accepted",
+"deciders": [
+"dd32"
+],
+"closed": "2025-06-11",
+"component": "Handbooks"
+},
+"trac-8007": {
+"truth": "yes",
+"outcome": "accepted-modified",
+"deciders": [
+"psykro",
+"tomdevisser"
+],
+"closed": "2025-07-02",
+"component": "Handbooks"
+},
+"trac-8018": {
+"truth": "yes",
+"outcome": "accepted-modified",
+"deciders": [
+"dd32",
+"davidperez"
+],
+"closed": "2025-11-13",
+"component": "Plugin Directory"
+},
+"trac-8024": {
+"truth": "no",
+"outcome": "declined",
+"deciders": [
+"dd32",
+"nilovelez"
+],
+"closed": "2025-06-26",
+"component": "WordPress.tv"
+},
+"trac-8034": {
+"truth": "yes",
+"outcome": "accepted",
+"deciders": [],
+"closed": "2025-07-14",
+"component": "API"
+},
+"trac-8035": {
+"truth": "yes",
+"outcome": "accepted-modified",
+"deciders": [
+"dd32"
+],
+"closed": "2025-07-15",
+"component": "International Sites (Rosetta)"
+},
+"trac-8045": {
+"truth": "yes",
+"outcome": "accepted",
+"deciders": [
+"dd32"
+],
+"closed": "2025-08-04",
+"component": "Trac"
+},
+"trac-8049": {
+"truth": "no",
+"outcome": "declined",
+"deciders": [
+"dd32",
+"obenland"
+],
+"closed": "2026-11-04",
+"component": "API"
+},
+"trac-8054": {
+"truth": "no",
+"outcome": "declined",
+"deciders": [
+"dd32",
+"obenland"
+],
+"closed": "2026-11-04",
+"component": "Profiles"
+},
+"trac-8063": {
+"truth": "no",
+"outcome": "declined",
+"deciders": [
+"Otto42"
+],
+"closed": "2025-08-22",
+"component": "WordPress.org Site"
+},
+"trac-8069": {
+"truth": "yes",
+"outcome": "accepted",
+"deciders": [
+"coffee2code"
+],
+"closed": "2025-08-26",
+"component": "Profiles"
+},
+"trac-8073": {
+"truth": "yes",
+"outcome": "accepted",
+"deciders": [],
+"closed": "2025-09-01",
+"component": "Trac"
+},
+"trac-8080": {
+"truth": "yes",
+"outcome": "accepted-modified",
+"deciders": [
+"tobifjellner",
+"webtechpooja"
+],
+"closed": "2025-09-02",
+"component": "Make (Get Involved) / P2"
+},
+"trac-8083": {
+"truth": "yes",
+"outcome": "accepted",
+"deciders": [
+"dd32"
+],
+"closed": "2026-03-14",
+"component": "Plugin Directory"
+},
+"trac-8087": {
+"truth": "yes",
+"outcome": "accepted",
+"deciders": [
+"dd32",
+"sabernhardt"
+],
+"closed": "2025-09-16",
+"component": "Trac"
+},
+"trac-8094": {
+"truth": "yes",
+"outcome": "accepted",
+"deciders": [],
+"closed": "2025-10-07",
+"component": "Handbooks"
+},
+"trac-8095": {
+"truth": "yes",
+"outcome": "accepted",
+"deciders": [],
+"closed": "2025-10-01",
+"component": "API"
+},
+"trac-8096": {
+"truth": "yes",
+"outcome": "accepted",
+"deciders": [
+"dd32"
+],
+"closed": "2025-10-02",
+"component": "Make (Get Involved) / P2"
+},
+"trac-8097": {
+"truth": "yes",
+"outcome": "accepted",
+"deciders": [],
+"closed": "2025-10-23",
+"component": "Communication (Matrix, Slack, IRC)"
+},
+"trac-8099": {
+"truth": "yes",
+"outcome": "accepted",
+"deciders": [
+"dd32"
+],
+"closed": "2025-10-07",
+"component": "General"
+},
+"trac-8100": {
+"truth": "yes",
+"outcome": "accepted",
+"deciders": [
+"dd32"
+],
+"closed": "2025-10-08",
+"component": "Plugin Directory"
+},
+"trac-8108": {
+"truth": "yes",
+"outcome": "accepted",
+"deciders": [
+"dd32"
+],
+"closed": "2025-10-30",
+"component": "Handbooks"
+},
+"trac-8110": {
+"truth": "yes",
+"outcome": "accepted-modified",
+"deciders": [
+"coffee2code"
+],
+"closed": "2026-12-08",
+"component": "Photo Directory"
+},
+"trac-8127": {
+"truth": "no",
+"outcome": "declined",
+"deciders": [
+"dd32"
+],
+"closed": "2025-11-11",
+"component": "Profiles"
+},
+"trac-8131": {
+"truth": "no",
+"outcome": "declined",
+"deciders": [
+"Otto42",
+"dd32"
+],
+"closed": "2025-11-17",
+"component": "Make (Get Involved) / P2"
+},
+"trac-8134": {
+"truth": "no",
+"outcome": "declined",
+"deciders": [
+"dd32",
+"obenland"
+],
+"closed": "2026-10-30",
+"component": "API"
+},
+"trac-8155": {
+"truth": "yes",
+"outcome": "accepted",
+"deciders": [],
+"closed": "2026-01-12",
+"component": "Communication (Matrix, Slack, IRC)"
+},
+"trac-8157": {
+"truth": "yes",
+"outcome": "accepted-modified",
+"deciders": [
+"dd32",
+"obenland"
+],
+"closed": "2026-10-23",
+"component": "Communication (Matrix, Slack, IRC)"
+},
+"trac-8158": {
+"truth": "yes",
+"outcome": "accepted",
+"deciders": [],
+"closed": "2026-03-05",
+"component": "International Sites (Rosetta)"
+},
+"trac-8159": {
+"truth": "no",
+"outcome": "declined",
+"deciders": [
+"Otto42",
+"dd32"
+],
+"closed": "2026-01-27",
+"component": "Trac"
+},
+"trac-8160": {
+"truth": "yes",
+"outcome": "accepted-modified",
+"deciders": [
+"dd32",
+"Otto42"
+],
+"closed": "2026-01-28",
+"component": "Plugin Directory"
+},
+"trac-8169": {
+"truth": "yes",
+"outcome": "accepted",
+"deciders": [],
+"closed": "2026-02-03",
+"component": "API"
+},
+"trac-8177": {
+"truth": "yes",
+"outcome": "accepted-modified",
+"deciders": [
+"dd32"
+],
+"closed": "2026-07-24",
+"component": "Login & Authentication"
+},
+"trac-8179": {
+"truth": "no",
+"outcome": "declined",
+"deciders": [
+"dd32",
+"jorbin"
+],
+"closed": "2026-03-06",
+"component": "Trac"
+},
+"trac-8187": {
+"truth": "yes",
+"outcome": "accepted",
+"deciders": [
+"dd32"
+],
+"closed": "2026-03-02",
+"component": "Communication (Matrix, Slack, IRC)"
+},
+"trac-8192": {
+"truth": "yes",
+"outcome": "accepted",
+"deciders": [],
+"closed": "2026-04-16",
+"component": "Communication (Matrix, Slack, IRC)"
+},
+"trac-8195": {
+"truth": "no",
+"outcome": "declined",
+"deciders": [
+"dd32"
+],
+"closed": "2026-03-09",
+"component": "Trac"
+},
+"trac-8220": {
+"truth": "yes",
+"outcome": "accepted",
+"deciders": [
+"dd32"
+],
+"closed": "2026-04-07",
+"component": "Plugin Directory"
+},
+"trac-8221": {
+"truth": "yes",
+"outcome": "accepted-modified",
+"deciders": [
+"dd32"
+],
+"closed": "2026-04-07",
+"component": "Support Forums"
+},
+"trac-8233": {
+"truth": "yes",
+"outcome": "accepted",
+"deciders": [
+"dd32",
+"richtabor"
+],
+"closed": "2026-04-28",
+"component": "WordPress.org Site"
+},
+"trac-8242": {
+"truth": "no",
+"outcome": "declined",
+"deciders": [
+"dd32"
+],
+"closed": "2026-05-05",
+"component": "General"
+},
+"trac-8249": {
+"truth": "no",
+"outcome": "declined",
+"deciders": [
+"Otto42"
+],
+"closed": "2026-05-15",
+"component": "Make (Get Involved) / P2"
+},
+"trac-8251": {
+"truth": "yes",
+"outcome": "accepted-modified",
+"deciders": [
+"dd32"
+],
+"closed": "2026-05-20",
+"component": "Make (Get Involved) / P2"
+},
+"trac-8277": {
+"truth": "yes",
+"outcome": "accepted",
+"deciders": [
+"sergeybiryukov"
+],
+"closed": "2026-06-03",
+"component": "Profiles"
+},
+"trac-8286": {
+"truth": "yes",
+"outcome": "accepted-modified",
+"deciders": [
+"Otto42",
+"yani.iliev",
+"dd32"
+],
+"closed": "2026-06-09",
+"component": "Profiles"
+},
+"trac-8290": {
+"truth": "no",
+"outcome": "declined",
+"deciders": [
+"obenland"
+],
+"closed": "2026-07-15",
+"component": "Mailing Lists"
+},
+"trac-8295": {
+"truth": "no",
+"outcome": "declined",
+"deciders": [
+"obenland"
+],
+"closed": "2026-11-04",
+"component": "Photo Directory"
+},
+"trac-8301": {
+"truth": "yes",
+"outcome": "accepted",
+"deciders": [
+"yani.iliev"
+],
+"closed": "2026-06-11",
+"component": "Profiles"
+},
+"trac-8302": {
+"truth": "no",
+"outcome": "declined",
+"deciders": [
+"yani.iliev"
+],
+"closed": "2026-06-11",
+"component": "Profiles"
+},
+"trac-8308": {
+"truth": "no",
+"outcome": "declined",
+"deciders": [
+"benniledl",
+"mkrndmane"
+],
+"closed": "2026-06-20",
+"component": "Photo Directory"
+},
+"trac-8311": {
+"truth": "no",
+"outcome": "declined",
+"deciders": [
+"fierevere"
+],
+"closed": "2026-06-17",
+"component": "Support Forums"
+},
+"trac-8318": {
+"truth": "yes",
+"outcome": "accepted-modified",
+"deciders": [
+"coffee2code",
+"mkrndmane",
+"piyopiyofox"
+],
+"closed": "2026-10-19",
+"component": "Profiles"
+},
+"trac-8328": {
+"truth": "no",
+"outcome": "declined",
+"deciders": [
+"obenland"
+],
+"closed": "2026-11-04",
+"component": "Support Forums"
+},
+"trac-8333": {
+"truth": "no",
+"outcome": "declined",
+"deciders": [
+"obenland"
+],
+"closed": "2026-12-18",
+"component": "Handbooks"
+},
+"trac-8341": {
+"truth": "yes",
+"outcome": "accepted",
+"deciders": [],
+"closed": "2026-07-03",
+"component": "Communication (Matrix, Slack, IRC)"
+},
+"trac-8353": {
+"truth": "yes",
+"outcome": "accepted",
+"deciders": [
+"jorbin"
+],
+"closed": "2026-07-09",
+"component": "API"
+},
+"trac-8354": {
+"truth": "yes",
+"outcome": "accepted",
+"deciders": [],
+"closed": "2026-11-19",
+"component": "Profiles"
+},
+"trac-8358": {
+"truth": "no",
+"outcome": "declined",
+"deciders": [
+"obenland"
+],
+"closed": "2026-11-04",
+"component": "Events API"
+},
+"trac-8367": {
+"truth": "yes",
+"outcome": "accepted",
+"deciders": [
+"obenland"
+],
+"closed": "2026-07-24",
+"component": "General"
+},
+"trac-8374": {
+"truth": "no",
+"outcome": "declined",
+"deciders": [
+"barry",
+"sterndata"
+],
+"closed": "2026-07-21",
+"component": "General"
+},
+"trac-8377": {
+"truth": "yes",
+"outcome": "accepted-modified",
+"deciders": [
+"obenland"
+],
+"closed": "2026-07-24",
+"component": "Trac"
+},
+"trac-8396": {
+"truth": "no",
+"outcome": "declined",
+"deciders": [
+"ocean90"
+],
+"closed": "2026-08-11",
+"component": "Translate Site & Plugins"
+},
+"trac-8397": {
+"truth": "no",
+"outcome": "declined",
+"deciders": [
+"ocean90"
+],
+"closed": "2026-08-11",
+"component": "Translate Site & Plugins"
+},
+"trac-8399": {
+"truth": "yes",
+"outcome": "accepted",
+"deciders": [],
+"closed": "2026-08-13",
+"component": "API"
+},
+"trac-8404": {
+"truth": "yes",
+"outcome": "accepted",
+"deciders": [
+"coffee2code"
+],
+"closed": "2026-08-18",
+"component": "Photo Directory"
+},
+"trac-8422": {
+"truth": "no",
+"outcome": "declined",
+"deciders": [
+"obenland"
+],
+"closed": "2026-10-19",
+"component": "Profiles"
+},
+"trac-8438": {
+"truth": "yes",
+"outcome": "accepted",
+"deciders": [
+"paulkevan"
+],
+"closed": "2026-09-18",
+"component": "API"
+},
+"trac-8439": {
+"truth": "yes",
+"outcome": "accepted",
+"deciders": [
+"obenland"
+],
+"closed": "2026-09-28",
+"component": "Make (Get Involved) / P2"
+},
+"trac-8466": {
+"truth": "no",
+"outcome": "declined",
+"deciders": [
+"Otto42"
+],
+"closed": "2026-10-22",
+"component": "Plugin Directory"
+},
+"trac-8478": {
+"truth": "yes",
+"outcome": "accepted",
+"deciders": [
+"obenland"
+],
+"closed": "2026-10-30",
+"component": "Handbooks"
+},
+"trac-8486": {
+"truth": "yes",
+"outcome": "accepted",
+"deciders": [],
+"closed": "2026-11-03",
+"component": "Profiles"
+},
+"trac-8487": {
+"truth": "yes",
+"outcome": "accepted",
+"deciders": [
+"obenland"
+],
+"closed": "2026-11-19",
+"component": "General"
+},
+"trac-8489": {
+"truth": "yes",
+"outcome": "accepted",
+"deciders": [
+"coffee2code"
+],
+"closed": "2026-11-23",
+"component": "Profiles"
+},
+"trac-8494": {
+"truth": "yes",
+"outcome": "accepted-modified",
+"deciders": [
+"obenland",
+"ocean90",
+"akirk",
+"tobifjellner"
+],
+"closed": "2026-12-03",
+"component": "Translate Site & Plugins"
+},
+"trac-8508": {
+"truth": "yes",
+"outcome": "accepted-modified",
+"deciders": [
+"coffee2code",
+"nilovelez"
+],
+"closed": "2026-12-11",
+"component": "Photo Directory"
+},
+"trac-8513": {
+"truth": "yes",
+"outcome": "accepted",
+"deciders": [
+"obenland"
+],
+"closed": "2026-11-30",
+"component": "Profiles"
+},
+"trac-8515": {
+"truth": "yes",
+"outcome": "accepted",
+"deciders": [
+"obenland"
+],
+"closed": "2026-12-16",
+"component": "Translate Site & Plugins"
+},
+"trac-8516": {
+"truth": "no",
+"outcome": "declined",
+"deciders": [
+"obenland"
+],
+"closed": "2026-12-02",
+"component": "API"
+}
+}

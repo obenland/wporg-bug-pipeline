@@ -1,0 +1,8 @@
+{
+  "id": 7957,
+  "title": "Inconsistent display of Jetpack Like button across Make Team blogs",
+  "component": "Make (Get Involved) / P2",
+  "type": "enhancement",
+  "reporter": "kimjiwoon",
+  "description": "The Jetpack Like button appears only on individual posts of the Meta Team blog and not in the feed view. On other Make Team blogs, the Like button does not appear even on individual post pages.\n<a href=\"https://make.wordpress.org/meta/2024/12/12/make-wordpress-gets-a-refresh/\">https://make.wordpress.org/meta/2024/12/12/make-wordpress-gets-a-refresh/</a>\n\nThis seems to be a configuration or MU plugin scope issue, and I’d like to understand how it is enabled on the Meta blog but not elsewhere.\n\nUltimately, my goal is to implement features like the Jetpack Like button, social sharing icons, and Gravatar hovercards on a Rosetta site. Investigating this discrepancy is an important step toward achieving that.\n\nWould appreciate any insights into how these features are enabled selectively across the network. Thanks!"
+}

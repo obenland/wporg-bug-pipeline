@@ -1,0 +1,8 @@
+{
+  "id": 7910,
+  "title": "Show excerpt only on Planet feeds",
+  "component": "Planet (planet.wordpress.org)",
+  "type": "enhancement",
+  "reporter": "dmsnell",
+  "description": "Some very long feeds dominate the page at planet.wordpress.org, such as transcripts from interviews. Although sites in the feed can use excerpts and a more tag to limit the preview, the feed itself could summarize items in the blogroll by using an excerpt if one is available, and creating a default excerpt as a truncation of the item content if one isn’t provided.\n\nThis would be a good use-case for the HTML API as well, which can truncate HTML at certain content lengths while retaining the HTML formatting from the original."
+}

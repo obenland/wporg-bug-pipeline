@@ -1,0 +1,8 @@
+{
+ "id": 7844,
+ "title": "Update Plugin's Advanced Options heading to add ID",
+ "component": "Plugin Directory",
+ "type": "enhancement",
+ "reporter": "Harmonic_Design",
+ "description": "Having an ID attached to the Advanced Options heading would be very useful for linking directly to the \"Advanced Options\" section of the plugin page.\n\nA useful enhancement to allow plugin developers to more easily direct users on how to downgrade to a previous version if required, while maintaining the credibility of being the public wordpress.org page for that plugin."
+}

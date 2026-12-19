@@ -1,0 +1,8 @@
+{
+  "id": 8108,
+  "title": "Readying for Mardkown Importer in Test Handbook",
+  "component": "Handbooks",
+  "type": "enhancement",
+  "reporter": "SirLouen",
+  "description": "We are 95% about to finish moving the Test Handbook and reviewing each single page, so probably this weekend we will get to an end.\n\nIn a similar fashion to <a href=\"https://meta.trac.wordpress.org/ticket/6411\">#6411</a>, I would like to see with @dd32 if we can schedule one day and coordinate this protocol.\n\nPlease ping me on Slack whenever this can be done so I can try to plan this on my agenda whenever its best for you."
+}

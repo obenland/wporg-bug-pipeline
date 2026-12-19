@@ -1,0 +1,8 @@
+{
+  "id": 8249,
+  "title": "Reporting a broken link in \"How to Contribute to the Global Community Team\" (Oct 2019)",
+  "component": "Make (Get Involved) / P2",
+  "type": "defect (bug)",
+  "reporter": "mayankmajeji",
+  "description": "Summary\n\nThere is a broken link in the following post on make.wordpress.org/community/:\n\n<a href=\"https://make.wordpress.org/community/2019/10/04/how-to-contribute-to-the-global-community-team/\">https://make.wordpress.org/community/2019/10/04/how-to-contribute-to-the-global-community-team/</a>\n\nBroken link\n- Anchor text: [Global Community Team as a deputy here]\n\n- Target URL: <a href=\"https://make.wordpress.org/community/handbook/community-deputy/the-deputy-program/join-the-deputy-program/\">https://make.wordpress.org/community/handbook/community-deputy/the-deputy-program/join-the-deputy-program/</a>\n\n- Status: [404 - Page not found]\n\nWhere it appears\n\n[3rd bullet point in the main list, last second paragraph]\n\nSteps to reproduce\n- Open the post URL above.\n\n- Scroll to the 3rd bullet point in the main list.\n\n- Click the link with anchor text [Global Community Team as a deputy here].\n\n- Observe [404 - Page not found].\n\nSuggested fix\n\n[Replacement URL if you found one, or a note that the link should be removed because the destination no longer exists.]\n\nNotes\n\nThis is a content edit on a Community P2 post. If Meta is not the right queue, happy to redirect to the Community Team via comment on the post or #community-team on Slack. Filing here so it is tracked."
+}

@@ -1,0 +1,8 @@
+{
+  "id": 8127,
+  "title": "Incorrect hyperlink in the “Sponsored” section on the Edit Profile page",
+  "component": "Profiles",
+  "type": "enhancement",
+  "reporter": "praful2111",
+  "description": "Description\n\nOn the Edit Profile page under the Sponsored section, the entire sentence is hyperlinked instead of just the Make.WordPress.org text.\n\nSteps to Reproduce\n\nGo to <a href=\"https://profiles.wordpress.org/praful2111/profile/edit/group/5/\">Edit Profile → Sponsored section</a>\n\nScroll to the Sponsored section.\n\nNotice the full sentence is linked instead of only Make.WordPress.org.\n\nCurrent Markup\n\n<p> Sponsored by <a href=\"https://make.wordpress.org/\">a Make.WordPress.org team</a> </p>\n\nExpected Markup\n\n<p> Sponsored by <a href=\"https://make.wordpress.org/\">Make.WordPress.org</a> team </p>\n\nExpected Result\n\nOnly Make.WordPress.org should be linked to <a href=\"https://make.wordpress.org/\">make.wordpress.org</a>."
+}

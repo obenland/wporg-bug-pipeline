@@ -1,0 +1,8 @@
+{
+ "id": 7883,
+ "title": "Disable membership requests",
+ "component": "Profiles",
+ "type": "enhancement",
+ "reporter": "dd32",
+ "description": "Some teams badges are automatically applied based on various activity, but it's somewhat common for people to manually request a badge through pages such as  <a href=\"https://profiles.wordpress.org/associations/meta-contributor/\">https://profiles.wordpress.org/associations/meta-contributor/</a>\n\nFor the majority of teams, this is not wanted, and those requests will never be actioned, as no team-reps are admins of the badge groups (<a href=\"https://meta.trac.wordpress.org/ticket/3043\">#3043</a> / <a href=\"https://meta.trac.wordpress.org/ticket/3026\">#3026</a>). It's also almost never the correct way to earn a badge.\n\nIn the case of the meta-contributor group above, requests for the last 8 years have simply never been approved.\n\nThe request form should just be disabled for teams whose badges are automated."
+}

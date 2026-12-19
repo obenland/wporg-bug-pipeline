@@ -1,0 +1,8 @@
+{
+  "id": 8516,
+  "title": "Stats for PHP versions paired with WP versions",
+  "component": "API",
+  "type": "enhancement",
+  "reporter": "greenshady",
+  "description": "Currently, we have public stats that show the percentage of users on specific PHP versions and specific WP versions separately:\n\n- <a href=\"https://api.wordpress.org/stats/php/1.0/\">https://api.wordpress.org/stats/php/1.0/</a>\n\n- <a href=\"https://api.wordpress.org/stats/wordpress/1.0/\">https://api.wordpress.org/stats/wordpress/1.0/</a>\n\nHowever, as far as I'm aware, there is nothing that tells us how those two numbers correlate. For example, what versions of PHP are people running WordPress 7.2 on? Are the people on older WordPress versions also more likely to be running older versions of PHP?\n\nAs we continue moving forward and trying to stay up to date with more modern versions of PHP, this number would allow us to make more informed decisions about the minimum PHP version that WordPress itself should support. It would also help plugin/theme authors also make such informed decisions.\n\nIt'd be nice to have a better breakdown that looked like:\n\n- WP 7.2 => PHP versions\n\n- WP 7.1 => PHP versions\n\n- And so on...\n\nRelated discussion: <a href=\"https://make.wordpress.org/core/2026/11/20/php-wordpress-chat-nov-2026/#comment-49779\">https://make.wordpress.org/core/2026/11/20/php-wordpress-chat-nov-2026/#comment-49779</a>"
+}

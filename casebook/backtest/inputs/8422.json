@@ -1,0 +1,8 @@
+{
+  "id": 8422,
+  "title": "Give props on WP.org user profile pages for contributions to Automattic's repositories",
+  "component": "Profiles",
+  "type": "enhancement",
+  "reporter": "flexseth",
+  "description": "I recently found a bug in My Jetpack involving inactive status and permissions for the Stats module.\n\nRelevant issue: <a href=\"https://github.com/Automattic/jetpack/issues/51590\">https://github.com/Automattic/jetpack/issues/51590</a>\n\nIt would be dandy to have this, now closed (with PR/fix) issue, reflected on my <a href=\"https://wp.org/@flexseth\">https://wp.org/@flexseth</a> user profile for visibility.\n\nTrying to get a job ya'll!\n\nps: There are probably other .org adjacent repositories to consider.\n\nExample: WP-CLI <a href=\"https://github.com/wp-cli\">https://github.com/wp-cli</a>"
+}

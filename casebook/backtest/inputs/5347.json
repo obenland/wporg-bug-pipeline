@@ -1,0 +1,8 @@
+{
+ "id": 5347,
+ "title": "Add a robots.txt file to lists.wordpress.org",
+ "component": "Mailing Lists",
+ "type": "defect (bug)",
+ "reporter": "jonoaldersonwp",
+ "description": "The site at lists.wordpress.org should have a robots.txt file, with the following content:\n\nUser-agent: *\nDisallow:"
+}

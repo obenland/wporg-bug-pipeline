@@ -1,0 +1,8 @@
+{
+  "id": 8301,
+  "title": "Make translation contributor lists use full width in #content-translations",
+  "component": "Profiles",
+  "type": "enhancement",
+  "reporter": "Marc4",
+  "description": "In user profiles, the list of translated projects does not take up the full width of the page, leaving a large empty space on the right and unnecessarily lengthening the page."
+}

@@ -1,0 +1,8 @@
+{
+ "id": 6642,
+ "title": "Add rel-me to profile links",
+ "component": "Profiles",
+ "type": "enhancement",
+ "reporter": "pfefferle",
+ "description": "Add <a href=\"https://microformats.org/wiki/rel-me\">https://microformats.org/wiki/rel-me</a> (XFN) to \"Website URL\", \"GitHub URL\" and \" Find me on:\" Links.\n\nWith this it is possible to easier use the WordPress Profile page with several IndieWeb (<a href=\"https://indieweb.org/\">https://indieweb.org</a>) services and to verify the Profile on Mastodon: <a href=\"https://docs.joinmastodon.org/user/profile/#verification\">https://docs.joinmastodon.org/user/profile/#verification</a>"
+}

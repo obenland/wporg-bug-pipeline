@@ -1,0 +1,8 @@
+{
+ "id": 7789,
+ "title": "Need to avoid extra white space and arrange content properly",
+ "component": "General",
+ "type": "defect (bug)",
+ "reporter": "multidots1896",
+ "description": "In documentation categories page like\n<a href=\"https://wordpress.org/documentation/category/block-editor/\">https://wordpress.org/documentation/category/block-editor/</a>\n<a href=\"https://wordpress.org/documentation/category/design-blocks/\">https://wordpress.org/documentation/category/design-blocks/</a>\n\nAs per user experience, there seems to be extra space and it looks like there is an empty div on the right side."
+}

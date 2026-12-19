@@ -1,0 +1,8 @@
+{
+  "id": 8290,
+  "title": "wp-trac mailing list has stalled",
+  "component": "Mailing Lists",
+  "type": "defect (bug)",
+  "reporter": "johnbillion",
+  "description": "The wp-trac mailing list has stalled. The last message was on June 5th.\n\nSee <a href=\"https://lists.wordpress.org/pipermail/wp-trac/2026-June/date.html\">https://lists.wordpress.org/pipermail/wp-trac/2026-June/date.html</a>"
+}

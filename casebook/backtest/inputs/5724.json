@@ -1,0 +1,8 @@
+{
+ "id": 5724,
+ "title": "Slack: /here command strips out hyperlinked text",
+ "component": "Communication (Matrix, Slack, IRC)",
+ "type": "defect (bug)",
+ "reporter": "annezazu",
+ "description": "If you use the /here command, any hyperlinked text will be stripped of the link. However, if you simply list out the URL rather than hyperlinking text, the link remains in tact. You can see an example of this breaking here (each item originally as hyperlinked in the list):\n\n<a href=\"https://wordpress.slack.com/archives/C015GUFFC00/p1619802042277900\">https://wordpress.slack.com/archives/C015GUFFC00/p1619802042277900</a>\n\nYou can see an example of the command working by listing out the URL here:\n\n<a href=\"https://wordpress.slack.com/archives/C015GUFFC00/p1619131110195500\">https://wordpress.slack.com/archives/C015GUFFC00/p1619131110195500</a>"
+}

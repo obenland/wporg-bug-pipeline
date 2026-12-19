@@ -1,0 +1,8 @@
+{
+  "id": 8374,
+  "title": "IRC logger stopped logging on June 11",
+  "component": "General",
+  "type": "defect (bug)",
+  "reporter": "sterndata",
+  "description": "For years, traffic on the WordPress IRC channels has been logged.  It appears the logging stopped, for the still active #wordpress IRC channel, on June 11, 2026.\n\nIf IRC is to be continued, we need logs to properly moderate its activity.\n\nSee <a href=\"https://irclogs.wordpress.org/chanlog.php?channel=wordpress\">https://irclogs.wordpress.org/chanlog.php?channel=wordpress</a>"
+}

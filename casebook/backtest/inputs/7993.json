@@ -1,0 +1,8 @@
+{
+  "id": 7993,
+  "title": "Core AI meta updates",
+  "component": "Make (Get Involved) / P2",
+  "type": "enhancement",
+  "reporter": "JeffPaul",
+  "description": "Please setup/enable Jetpack on make/AI so we can add the email subscription block to the make/ai sidebar as well as utilize stats, social, and other Jetpack components.  A similar config as exists on make/core would be great.\n\nPlease subscribe the core-ai channel in Slack to posts published on make/ai."
+}

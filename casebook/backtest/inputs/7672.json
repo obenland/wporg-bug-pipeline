@@ -1,0 +1,8 @@
+{
+ "id": 7672,
+ "title": "Alter sensitive data replacement mechanism",
+ "component": "Support Forums",
+ "type": "defect (bug)",
+ "reporter": "jonoaldersonwp",
+ "description": "When users submit forum threads with sensitive data (system filepaths, etc), I believe that we automatically detect and replace those strings with 'xxx' and similar.\n\nE.g.,\n\n- <a href=\"https://wordpress.org/support/topic/google-parameter-vedxxxxx/\">https://wordpress.org/support/topic/google-parameter-vedxxxxx/</a>\n\n- <a href=\"https://wordpress.org/support/topic/fatal-error-2-3-0/\">https://wordpress.org/support/topic/fatal-error-2-3-0/</a>\n\n- <a href=\"https://wordpress.org/support/topic/firefox-cookie-xxx-has-been-rejected-for-invalid-domain/\">https://wordpress.org/support/topic/firefox-cookie-xxx-has-been-rejected-for-invalid-domain/</a>\n\n- <a href=\"https://wordpress.org/support/topic/fatal-error-uncaught-valueerror-unknown-format-specifier-w/\">https://wordpress.org/support/topic/fatal-error-uncaught-valueerror-unknown-format-specifier-w/</a>\n\nThis has the unfortunate side-effect of making the wordpress.org rank highly in Google for variations of 'xxx'; in the last month we got ~80,000 clicks for such terms.\n\nThis is problematic, as there's an obvious mismatch in intent, which might lead Google to believe that our site provides a poor user experience, which could negatively impact performance domain-wide.\n\nTo address this, I suggest that we:\n\n- Entirely remove (rather than replace) sensitive string in URLs\n\n- Replace sensitive strings in titles and body with [REDACTED] (rather than xxx and similar)\n\n- Retrospectively apply 2 (but not 1, to avoid breaking URLs) to existing forum threads."
+}

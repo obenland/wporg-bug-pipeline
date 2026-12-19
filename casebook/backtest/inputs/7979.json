@@ -1,0 +1,8 @@
+{
+  "id": 7979,
+  "title": "Plugins API: Fields filtering doesn't remove all fields.",
+  "component": "Plugin Directory",
+  "type": "defect (bug)",
+  "reporter": "SirLouen",
+  "description": "This is a follow-up for <a href=\"https://core.trac.wordpress.org/ticket/60783\">#60783</a>\n\nExecuting a query towards the Plugins Directory API http://api.wordpress.org/plugins/info/1.2/\n\nHeaders: User.Agent = \"WordPress/6.9-alpha-60093-src; http://localhost:8889/\"\nParams:\n\n{\n\"action\": \"plugin_information\",\n\"request[slug]\": \"secupress\",\n\"request[fields][contributors]\": \"0\",\n\"request[fields][author]\": \"0\",\n\"request[fields][support_threads]\": \"0\",\n\"request[locale]\": \"en_US\",\n\"request[wp_version]\": \"6.9\"\n}\n\nDespite explicitly asking to not include, resulting response is including:\n\n- Author\n\n- Support Threads\n\nAlso <a href=\"https://meta.trac.wordpress.org/browser/sites/trunk/wordpress.org/public_html/wp-content/plugins/plugin-directory/standalone/class-plugins-info-api-request.php\">according to docs</a>, some of those fields like:\n\n- author\n\n- author_profile\n\n- support_threads\n\n- support_threads_resolved\n\n- upgrade_notice\n\n- requires_plugin\n\nAre not even being handled there, so it's impossible to decide to filter them out even manually."
+}

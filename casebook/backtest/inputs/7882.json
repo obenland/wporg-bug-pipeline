@@ -1,0 +1,8 @@
+{
+ "id": 7882,
+ "title": "Users Can Unknowingly Subscribe to Plugin Developer Updates",
+ "component": "Plugin Directory",
+ "type": "enhancement",
+ "reporter": "generosus",
+ "description": "Good Day,\n\nPlease refer to this <a href=\"https://wordpress.org/support/topic/remove-me-from-trac-wordpress-org-3/\">topic (issue).</a>\n\nI experienced the same issue with another plugin until today. The solution provided by Samuel Wood (Otto) (@otto42) <a href=\"https://wordpress.org/support/topic/remove-me-from-trac-wordpress-org-3/#post-16789960\">in this post</a> helped me solve it.\n\nIn short, this is to request that a special note be added to all plugins' Development section as noted <a href=\"https://prnt.sc/uEtOj0a75WmH\">here</a>.\n\nAdding the special note will save countless hours of frustration trying to find out how to unsubscribe from a plugin developer's code changes and updates.\n\nThank you!"
+}

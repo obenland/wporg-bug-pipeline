@@ -1,0 +1,8 @@
+{
+ "id": 6086,
+ "title": "Allow ZIP Uploads for plugin updates",
+ "component": "Plugin Directory",
+ "type": "feature request",
+ "reporter": "dd32",
+ "description": "Not all plugin authors are comfortable with SVN, it would be beneficial if we could provide the ability for plugin updates to be uploaded through a form and/or an API.\n\nAny uploads would be committed to SVN as trunk, tagged, and the existing release process would then occur."
+}

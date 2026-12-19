@@ -1,0 +1,8 @@
+{
+  "id": 8487,
+  "title": "Add to user's account notes when their reply, topic or review goes to the pending queue",
+  "component": "General",
+  "type": "enhancement",
+  "reporter": "jdembowski",
+  "description": "Can we log in a user's account when their reply hits the pending queue for any reason?\n\nWe have an edge case where a user posts a topic, reply or review and they include one of the words in the text and those words are in the \"Comment Moderation\" word list.\n\nWhen that happens, if a note can be added to the user's account for that banned word.\n\nFor example, if the word \"peculiar\" (just an example) and a user replied or posted, when that is a match, their notes would say\n\nUser used \"peculiar\" on 11/3/2026 12:29PM\n\nSame when a user's reply is judged by Akismet to be made pending. Not spam, I don't want to log spam that way. We get lots of spam.\n\nThe reason is that sometimes someone replies on way, gets made pending and they edit their reply. Sometimes that's nefarious and I'd like a log so it can be dealt with or the pending reply, topic, review can be approved and published."
+}

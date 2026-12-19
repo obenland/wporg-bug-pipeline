@@ -1,0 +1,8 @@
+{
+  "id": 8358,
+  "title": "CTA section layout is unbalanced with excessive whitespace between content blocks",
+  "component": "Events API",
+  "type": "defect (bug)",
+  "reporter": "ravichudasama01",
+  "description": "The call-to-action section above the footer has an unbalanced layout. The informational content and Meetup button are placed on the far left, while the large heading is positioned toward the center/right, leaving a significant amount of unused horizontal space between the two sections.\n\nThis makes the section appear disconnected and unfinished instead of presenting a cohesive two-column layout.\n\nSteps to Reproduce\nVisit <a href=\"https://events.wordpress.org/valencia/2026/wpday-ai/programa/\">https://events.wordpress.org/valencia/2026/wpday-ai/programa/</a>\nScroll to the CTA section above the footer.\nObserve the spacing and alignment between the left content block and the heading.\n\nActual Result\nLarge empty space exists between the left content and the main CTA heading.\nThe two content blocks appear visually disconnected.\nThe layout lacks proper balance and alignment on desktop screens.\n\nExpected Result\nThe CTA content should be aligned within a balanced layout.\nHorizontal spacing should be reduced to create a cohesive visual relationship between the left informational block and the main heading.\nThe section should utilize the available width effectively without leaving excessive unused space.\n\nKindly refer below screenshot:-\n<a href=\"https://prnt.sc/06uadsn0B_WW\">https://prnt.sc/06uadsn0B_WW</a>"
+}

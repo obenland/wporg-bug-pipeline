@@ -1,0 +1,8 @@
+{
+ "id": 6912,
+ "title": "Simplify the navigation menu",
+ "component": "Photo Directory",
+ "type": "feature request",
+ "reporter": "vbaimas",
+ "description": "Not sure if other contributors would find this useful or have ever thought of it, but I think we need to include the main categories <a href=\"https://wordpress.org/photos/c/\">https://wordpress.org/photos/c/</a> in a second navigation menu. This will help users to select and find a photo based on the main categories and will improve the overall navigation."
+}

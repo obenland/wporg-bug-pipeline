@@ -1,0 +1,8 @@
+{
+ "id": 7499,
+ "title": "Show Photo Directory contribution in Activity stream",
+ "component": "Profiles",
+ "type": "enhancement",
+ "reporter": "JeffPaul",
+ "description": "Akin to showing a Learn course completion or core commit prop in the activity stream, it would be great to similarly show an accepted Photo Directory contribution in that activity stream.  Perhaps something formatted like:\n\n<li class=\"wporgactivity wporgactivity-photos wporgactivity-photo_submission>\n::before\n<p>\nContributed a photo\n<em>\n<a href=\"https://wordpress.org/photos/photo/36065b56b7/\">Sidewalk sign with the text \"Leadership is the capacity to translate vision to reality\"</a>\n</em>\non wordpress.org/photos\n</p>"
+}

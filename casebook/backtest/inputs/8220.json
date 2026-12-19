@@ -1,0 +1,8 @@
+{
+  "id": 8220,
+  "title": "Improve review link label to reflect both add and edit states",
+  "component": "Plugin Directory",
+  "type": "enhancement",
+  "reporter": "bor0",
+  "description": "The current link text “Add my review” is misleading when a user has already submitted a review, as it actually leads to editing the existing one.\n\nProposed change updates the label to “Your review”, which better reflects both states (creating a new review and editing an existing one) without adding complexity."
+}

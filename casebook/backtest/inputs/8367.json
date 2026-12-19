@@ -1,0 +1,8 @@
+{
+  "id": 8367,
+  "title": "Introduce (more) README.md / AGENTS.md documentation to the repository.",
+  "component": "General",
+  "type": "enhancement",
+  "reporter": "georgestephanis",
+  "description": "Right now, the wordpress.org meta repository is a bit of a black box for anyone trying to build on top of it — or orient themselves for the first time. We've got a lot of moving parts (endpoints, directories, forums, Rosetta localized portals, and shared packages) but very little high-level guidance mapping out how these systems tie together.\n\nTo make it easier for developers (and AI coding assistants) to propose enhancements without accidentally breaking things, I'd love to see a set of repository-relative markdown guides directly in the codebase.\n\nWhy this could help:\n\n- Faster developer velocity: New contributors don't have to guess where plugins or configs live or how to seed a local Docker setup.\n\n- Safer enhancements: Clear guidelines on dynamically deployed files (like the untracked wp-init-ondemand.php) prevent developers and agents from writing broken imports.\n\n- Portability: All links inside the documentation use repository-relative paths, meaning they render perfectly right on GitHub or in any standard viewer."
+}

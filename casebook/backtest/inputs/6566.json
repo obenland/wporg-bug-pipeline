@@ -1,0 +1,8 @@
+{
+ "id": 6566,
+ "title": "Reverse the order of the WordPress Versions page",
+ "component": "HelpHub (wordpress.org/documentation)",
+ "type": "enhancement",
+ "reporter": "tellyworth",
+ "description": "The list of WP versions on <a href=\"https://wordpress.org/support/article/wordpress-versions/\">https://wordpress.org/support/article/wordpress-versions/</a> has the newest releases at the bottom. It seems like it would be more useful in reverse chronological order.\n\nI'd suggest writing a one-time script to reverse it."
+}

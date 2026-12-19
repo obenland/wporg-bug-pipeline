@@ -1,0 +1,8 @@
+{
+  "id": 8160,
+  "title": "Release coordination assistance for AI Experiments plugin",
+  "component": "Plugin Directory",
+  "type": "enhancement",
+  "reporter": "JeffPaul",
+  "description": "As I'm unable to administer the AI Experiments plugin, will you please help with the following:\n\n- Add to Committers (so they can review the <a href=\"https://wordpress.org/plugins/developers/releases/\">Release Confirmations</a>): dkotter, isotropic, flixos90, swissspidy.\n\n- Update the SVN_USERNAME and SVN_PASSWORD <a href=\"https://github.com/WordPress/ai/settings/secrets/actions\">repository secrets in the GitHub repo</a> to either wordpressdotorg or wordpressorg or whatever WPORG user should be used by project-owned canonical plugins."
+}

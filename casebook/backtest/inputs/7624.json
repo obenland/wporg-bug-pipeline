@@ -1,0 +1,8 @@
+{
+ "id": 7624,
+ "title": "In support forum , Page navigation issue",
+ "component": "Support Forums",
+ "type": "defect (bug)",
+ "reporter": "pranitdugad",
+ "description": "In support forums , when clicked on last page , for example <a href=\"https://wordpress.org/support/forum/multisite/page/700/\">https://wordpress.org/support/forum/multisite/page/700/</a> in this page, when clicked on page 764 or 763 or 762 there no content. so last page should end of listing content instead of showing empty pages with massage.\n\nvideo: <a href=\"https://jmp.sh/pIplMAtz\">https://jmp.sh/pIplMAtz</a>"
+}

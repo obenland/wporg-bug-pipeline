@@ -1,0 +1,8 @@
+{
+  "id": 8073,
+  "title": "Add a trailing slash to username links in trac tickets.",
+  "component": "Trac",
+  "type": "enhancement",
+  "reporter": "whyisjake",
+  "description": "If I click on a username/photo in Trac lik this here: <a href=\"https://core.trac.wordpress.org/ticket/53323#comment:77\">https://core.trac.wordpress.org/ticket/53323#comment:77</a>\n\nI get directed to a page like this: <a href=\"https://profiles.wordpress.org/whyisjake\">https://profiles.wordpress.org/whyisjake</a>\nWhich redirects to a page like this: <a href=\"https://profiles.wordpress.org/whyisjake/\">https://profiles.wordpress.org/whyisjake/</a>\n\nLet's skip the hop and add the slash."
+}

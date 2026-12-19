@@ -1,0 +1,8 @@
+{
+ "id": 2207,
+ "title": "GTEs should be able to mark PTE requests as resolved",
+ "component": "Make (Get Involved) / P2",
+ "type": "enhancement",
+ "reporter": "SergeyBiryukov",
+ "description": "At the moment, GTEs can resolve PTE requests, but cannot mark them as resolved.\n\nThe checkboxes in <a href=\"https://make.wordpress.org/polyglots/handbook/rosetta/theme-plugin-directories/#sample-post\">PTE requests</a> are only clickable for editors on make/polyglots blog, which means someone needs to track comments for all requests and click the corresponding checkbox once a GTE replies with \"Done\", etc.\n\nTo make the whole process more user-friendly, GTEs should be able to mark PTE requests for their locale as resolved themselves.\n\nBrief Slack discussion: <a href=\"https://wordpress.slack.com/archives/polyglots/p1478195767000374\">https://wordpress.slack.com/archives/polyglots/p1478195767000374</a>"
+}

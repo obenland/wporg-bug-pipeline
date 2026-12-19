@@ -1,0 +1,8 @@
+{
+  "id": 8177,
+  "title": "Swap login logo color",
+  "component": "Login & Authentication",
+  "type": "enhancement",
+  "reporter": "courane01",
+  "description": "On <a href=\"https://login.wordpress.org/wp-login.php\">https://login.wordpress.org/wp-login.php</a>, Can the WP logo have the same color styling as the login button?"
+}

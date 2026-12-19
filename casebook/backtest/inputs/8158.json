@@ -1,0 +1,8 @@
+{
+  "id": 8158,
+  "title": "Download_nav - source with gettext context",
+  "component": "International Sites (Rosetta)",
+  "type": "enhancement",
+  "reporter": "timse201",
+  "description": "The abbreviation “Source” can be misinterpreted in other languages. By adding an _x function here, translators are given context and, if the website is modified later, a string that is only used for this context.\n\nDownload nav:\nReleases Nightly Counter Source"
+}

@@ -1,0 +1,8 @@
+{
+ "id": 7423,
+ "title": "Trac headers congested / small",
+ "component": "Trac",
+ "type": "defect (bug)",
+ "reporter": "pitamdey",
+ "description": "URL : <a href=\"https://meta.trac.wordpress.org/report?action=clear\">https://meta.trac.wordpress.org/report?action=clear</a>\nJust for an Suggestion\nThe highlighted content given in the screenshot is looking congestive/messy, Can we just give a proper space there and in some places the font size is very small in desktop view so can we just increase it so that it will look good"
+}

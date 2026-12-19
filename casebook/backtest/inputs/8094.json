@@ -1,0 +1,8 @@
+{
+  "id": 8094,
+  "title": "Test Team Handbook Github",
+  "component": "Handbooks",
+  "type": "enhancement",
+  "reporter": "SirLouen",
+  "description": "Today we have raised this in the Test Team meeting\n\nThere is the repo\n<a href=\"https://github.com/WordPress/test-handbook/\">https://github.com/WordPress/test-handbook/</a>\n\nThat has been unattended for a while. I'm going to be resurrecting it a bit, as one of the Test Team members.\n\nChecking the people that currently had access, no one has been active for the last year minimum\n\nCan anyone with Github permissions give me access to the Team that can manage this repository? (My user name in GH is the same, SirLouen)\n\nThanks"
+}

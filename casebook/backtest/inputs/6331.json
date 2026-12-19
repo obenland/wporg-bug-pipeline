@@ -1,0 +1,8 @@
+{
+ "id": 6331,
+ "title": "Sevral typo in \"debugging a WordPress Network\"",
+ "component": "HelpHub (wordpress.org/documentation)",
+ "type": "enhancement",
+ "reporter": "sebastienserre",
+ "description": "Hello,\n\nBy chance I have some trouble with a database connection on a network and I think I've found some typo/mistake in the page <a href=\"https://wordpress.org/support/article/debugging-a-wordpress-network/\">https://wordpress.org/support/article/debugging-a-wordpress-network/</a>\n\n1/ the list of table name listed on the docs is different than in the WordPress screen.\n<a href=\"https://wordpress.org/support/article/debugging-a-wordpress-network/#check-the-database\">https://wordpress.org/support/article/debugging-a-wordpress-network/#check-the-database</a>\n<a href=\"https://i.imgur.com/bRkcnz8.png\"></a>\n\n2/<a href=\"https://i.imgur.com/bRkcnz8.png\">https://i.imgur.com/bRkcnz8.png</a> there's a typo: databse io database"
+}

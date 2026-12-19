@@ -1,0 +1,8 @@
+{
+ "id": 929,
+ "title": "Automate badge for training team",
+ "component": "Profiles",
+ "type": "enhancement",
+ "reporter": "samuelsidler",
+ "description": "The training team would like to automate their profile badge. (Note that at this time their badge is not being displayed. See <a href=\"https://meta.trac.wordpress.org/ticket/918\">#918</a>.)\n\nThey want any edit to a post on make.wordpress.org/training or learn.wordpress.org to automatically give a badge to that user. Given that we already track posts and comments across make.wordpress.org, it shouldn't be hard to set this up, but it's no hurry. We'll also need to track edits on learn.wordpress.org."
+}

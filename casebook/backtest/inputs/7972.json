@@ -1,0 +1,8 @@
+{
+  "id": 7972,
+  "title": "External links in Trac tickets should open in a new tab",
+  "component": "Trac",
+  "type": "enhancement",
+  "reporter": "jdahir0789",
+  "description": "When contributors include external reference links in Trac tickets (e.g., links to GitHub, Stack Overflow, or WordPress.org pages), clicking them currently opens the link in the same browser tab. This causes contributors and reviewers to lose their place in the ticket they're viewing or editing.\n\nProposed Enhancement:\n\nUpdate the behavior so that any external links included in ticket descriptions or comments open in a new browser tab (target=\"_blank\"). This improves workflow and preserves context, especially for contributors navigating between multiple resources.\n\nBenefits:\n- Improved usability for contributors and reviewers\n\n- Prevents accidental navigation away from Trac\n\n- Aligns with modern UX practices\n\nSteps to Reproduce:\n- Go to any existing Trac ticket (e.g., <a href=\"https://meta.trac.wordpress.org/ticket/5190\">https://meta.trac.wordpress.org/ticket/5190</a>)\n\n- Click on an external link in the ticket description or comments\n\n- The link opens in the same tab, navigating away from the ticket\n\nSuggested Solution:\n- Use JavaScript or modify the HTML rendering layer to detect external links and apply target=\"_blank\""
+}

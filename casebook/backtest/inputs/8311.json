@@ -1,0 +1,8 @@
+{
+  "id": 8311,
+  "title": "Unable to edit my post even it is several minutes from its submission",
+  "component": "Support Forums",
+  "type": "defect (bug)",
+  "reporter": "postcd",
+  "description": "Hello, after posting a topic, i have figured (in around 30 seconds) that i\nhave explained it wrongly, spent around 2 minutes rewriting it and submit.\nResult: \"Error: You do not have permission to edit that topic.\" (maybe moderator approval of the post came into play for editing limit)\n\nSo this stupid system wasted 2 minutes of my time and also time of the\nreaders who read wrong data and then potentially reading my second message\nwhere i paste same content, just fixed, wasting also disk space and more\ntime of the readers.\n\nI would like to ask you to stop wasting our time and allow reasonable\nediting time-frame, maybe 24-72 hours. Also i do not understand why this\nsystem waste moderators time sending almost all of my posts for a review\ndespite i am years old user with tens of reviewed posts."
+}

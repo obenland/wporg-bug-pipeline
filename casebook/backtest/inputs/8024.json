@@ -1,0 +1,8 @@
+{
+  "id": 8024,
+  "title": "WordPress.TV Video lists not responsive",
+  "component": "WordPress.tv",
+  "type": "defect (bug)",
+  "reporter": "viralsampat",
+  "description": "Hello Team,\n\nI have reviewed the WordPress.tv Meetup page and noticed an issue with the \"Latest Videos\" section on mobile devices. There is excessive white space that affects the visual layout and makes the section appear awkward.\n\nI believe this should be addressed to enhance the mobile user experience.\n\nTo better illustrate the issue, I have attached a video demonstrating the problem.\n\nPlease have a look and let me know your thoughts.\n\nThanks,"
+}

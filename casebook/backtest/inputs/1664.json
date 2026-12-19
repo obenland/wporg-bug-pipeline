@@ -1,0 +1,8 @@
+{
+ "id": 1664,
+ "title": "Display translated projects in WP.org profiles",
+ "component": "Profiles",
+ "type": "enhancement",
+ "reporter": "SergeyBiryukov",
+ "description": "Currently, the Activity tab in WP.org profiles lists Trac tickets, make.w.org P2 posts and comments, plugin and theme commits, forum topics and replies (English only, see <a href=\"https://meta.trac.wordpress.org/ticket/129\">#129</a>).\n\nI think it should also display strings translated on translate.wordpress.org. Maybe not for each string, but a summary like \"Translated X strings for Y project\" once a day. See a potential use case in <a href=\"https://meta.trac.wordpress.org/ticket/1908\">#1908</a>.\n\nThere should also be a list of all projects the translator has contributed to."
+}

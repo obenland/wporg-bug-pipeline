@@ -1,0 +1,8 @@
+{
+ "id": 6733,
+ "title": "Notifications channel for Community team on Slack (for Github and other updates)",
+ "component": "Communication (Matrix, Slack, IRC)",
+ "type": "enhancement",
+ "reporter": "leogopal",
+ "description": "I am starting the documentation for onboarding community team to using Github for project management.\n\nIn the meantime I’ve spoken with Team Reps from Learn team and they have a #training-notifications channel which I hope you can help me create a community-notifications channel to keep the regular discussion channels clean as there will be a lot happening there over the next few weeks."
+}

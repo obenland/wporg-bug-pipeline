@@ -1,0 +1,8 @@
+{
+ "id": 4301,
+ "title": "Coding standards: Need to use numeric values instead of keywords in CSS.",
+ "component": "WordPress.tv",
+ "type": "defect (bug)",
+ "reporter": "jankimoradiya",
+ "description": "I have noticed that, there are lots of occurrences of font-weight: bold; or font-weight: normal; in wordpress.tv.\n\nAs per the CSS Coding Standards:\n\nFont weights should be defined using numeric values (e.g. 400 instead of normal, 700 instead of bold)."
+}

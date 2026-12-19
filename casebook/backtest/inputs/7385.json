@@ -1,0 +1,8 @@
+{
+ "id": 7385,
+ "title": "Review: Append some information to the ZIP urls",
+ "component": "Plugin Directory",
+ "type": "enhancement",
+ "reporter": "dd32",
+ "description": "When a plugin is in review state, reviewers often copy the download URL and pass that to a script to help run their reviews.\n\nIt would be helpful to the reviewers if there was an easy way to infer extra details about the plugin while performing the review.\n\nSo far the only thing requested has been the slug of the plugin in the ZIP, but I expect that it would be helpful to know the ID of the in-review plugin post and possibly other items in the future.\n\nIt seems the simplest way right now to provide scripts with extra details is just to append to the ZIP URL, ie https://wordpress.org/plugins/.....dsplugin.zip?slug=d-test-plugin&post_id=12345&....=....\n\ncc @frantorres @davidperez"
+}

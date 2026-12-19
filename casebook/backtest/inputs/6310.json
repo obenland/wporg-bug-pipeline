@@ -1,0 +1,8 @@
+{
+ "id": 6310,
+ "title": "Add gp-translation-helpers for the Reject with Feedback Feature",
+ "component": "Translate Site & Plugins",
+ "type": "enhancement",
+ "reporter": "akirk",
+ "description": "In order to introduce the <a href=\"https://make.wordpress.org/polyglots/2022/02/08/agenda-weekly-polyglots-chat-feb-9-2022-0700-utc/\">Reject with Feedback</a> to translate.wordpress.org, we'll add the <a href=\"https://github.com/GlotPress/gp-translation-helpers/\">GlotPress/gp-translation-helpers plugin</a> to the meta repository.\n\nDevelopment mostly happens in the <a href=\"https://github.com/GlotPress/gp-translation-helpers/\">git repository</a>, we'll sync it to svn on a \"nightly\" basis.\n\nThe feature and plugin is being regularly discussed in the <a href=\"https://make.wordpress.org/polyglots/tag/weekly-meetings/\">weekly polyglots meetings</a>.\n\ncc @amieiro @spiraltee"
+}

@@ -1,0 +1,8 @@
+{
+  "id": 8069,
+  "title": "Create Core AI Contributor group / association",
+  "component": "Profiles",
+  "type": "enhancement",
+  "reporter": "JeffPaul",
+  "description": "There's already a <a href=\"https://profiles.wordpress.org/associations/core-ai-team/\">Core AI Team group/association</a>, but would like to get a similar <a href=\"https://profiles.wordpress.org/associations/core-ai-contributor/\">Core AI Contributor group/association</a> created so we can grant each/either to folks who've contributed to get a profile badge."
+}

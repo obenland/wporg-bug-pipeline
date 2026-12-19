@@ -1,0 +1,8 @@
+{
+ "id": 6369,
+ "title": "Make the pattern strings easier to translate by making each pattern a \"plugin\"",
+ "component": "Translate Site & Plugins",
+ "type": "feature request",
+ "reporter": "NekoJonez",
+ "description": "Currently, to translate patterns it's one huge table with all the patterns in it.\n\n<a href=\"https://translate.wordpress.org/projects/patterns/core/\">https://translate.wordpress.org/projects/patterns/core/</a>\n\nYet, I have been thinking that this could be in another way.\n\nI think it would be great if it's easier to see if you translated all strings of a certain pattern.\nAlso, I think it would be nice if you were able to assign a PTE to a pattern. E.g. if somebody from your locale created a pattern... So, they can translate it easier.\n\nMaybe this could work by making each pattern as a \"\"plugin\"\" (intentional quotes here)\nLike each pattern can be displayed like plugin/theme translations are displayed?\n\nI'm creating this ticket mostly to create some discussion about this, since I want to hear other people's thoughts about this (and also, I think this won't be an easy thing to create on a technical level)"
+}

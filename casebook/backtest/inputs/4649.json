@@ -1,0 +1,8 @@
+{
+ "id": 4649,
+ "title": "Remove content hiding mechanism on make.wordpress.org",
+ "component": "Make (Get Involved) / P2",
+ "type": "defect (bug)",
+ "reporter": "jonoaldersonwp",
+ "description": "On pages like <a href=\"https://make.wordpress.org/community/2018/02/15/potential-addition-of-a-new-onboarding-team/\">https://make.wordpress.org/community/2018/02/15/potential-addition-of-a-new-onboarding-team/</a>, the #content container loads with a display: none attribute. This is removed by JS when the page is loaded.\n\nThis functionality should be removed, as it's harmful for SEO."
+}

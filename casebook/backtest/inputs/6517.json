@@ -1,0 +1,8 @@
+{
+ "id": 6517,
+ "title": "Change HelpHub header to say Documentation",
+ "component": "HelpHub (wordpress.org/documentation)",
+ "type": "enhancement",
+ "reporter": "Kenshino",
+ "description": "We have as a Docs Team discussed and done some research that the word \"Support\" on a pure documentation page is misleading.\n\nWe'd love for this to change to Documentation."
+}

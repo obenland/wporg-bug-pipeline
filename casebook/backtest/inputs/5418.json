@@ -1,0 +1,8 @@
+{
+ "id": 5418,
+ "title": "Remove link to \"About Cookies\" from Cookie Policy Page",
+ "component": "General",
+ "type": "defect (bug)",
+ "reporter": "Ipstenu",
+ "description": "From an email report:\n\n<a href=\"https://wordpress.org/about/privacy/cookies/\">https://wordpress.org/about/privacy/cookies/</a>\n\nThere is a link on the cookie policy to the website aboutcookies.org, this website is no longer updated, not mobile-friendly and have no plans to change anything as they have now removed the website from search engines (using noindex tags)\n\nI suggest replacing it with knowcookies.com and for reasons you can read here: <a href=\"https://knowcookies.com/#reasons\">https://knowcookies.com/#reasons</a>\n\nI'm including a patch."
+}

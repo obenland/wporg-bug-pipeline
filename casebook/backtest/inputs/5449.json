@@ -1,0 +1,8 @@
+{
+ "id": 5449,
+ "title": "Add a favicon to https://plugins.trac.wordpress.org/",
+ "component": "Trac",
+ "type": "defect (bug)",
+ "reporter": "jonoaldersonwp",
+ "description": "Requests to <a href=\"https://plugins.trac.wordpress.org/\">https://plugins.trac.wordpress.org/</a> by most browsers request a favicon. The lack of one causes an (expensive) 404.\n\nAdding a generic WP favicon to <a href=\"https://plugins.trac.wordpress.org/favicon.ico\">https://plugins.trac.wordpress.org/favicon.ico</a> would benefit performance."
+}

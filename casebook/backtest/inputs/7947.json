@@ -1,0 +1,8 @@
+{
+  "id": 7947,
+  "title": "Remove the \"remove\" link if only one committers",
+  "component": "Plugin Directory",
+  "type": "enhancement",
+  "reporter": "sebastienserre",
+  "description": "Hello,\n\nOn the advanced plugin page, we can manage the committers to the plugin.\nOn this plugin (one of mine) <a href=\"https://wordpress.org/plugins/connect-your-nuki-smartlock/advanced/\">https://wordpress.org/plugins/connect-your-nuki-smartlock/advanced/</a>, I'm the only one committer and I wonder if it is not a danger to have the availability to delete the only committer?"
+}

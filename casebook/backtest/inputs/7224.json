@@ -1,0 +1,8 @@
+{
+ "id": 7224,
+ "title": "Show Component Maintainer / Team Rep status on profile",
+ "component": "Profiles",
+ "type": "enhancement",
+ "reporter": "dd32",
+ "description": "It'd be cool to show the Component Maintainer and Team Rep status / badges on a profile.\n\nThe main use I have for this is two fold:\n\n- When requests come to Meta, it's hard to know if someone is the person to make the request; being a Component Maintainer or Team Rep is a good way to determine that, but currently requires finding the Team reps page or Component listing pages.\n\n- When reading a comment on trac/p2/etc sometimes you want to know the background of the author, being able to know they're a maintainer of the component they're talking about is helpful.\n\nCurrently we show the Component Maintainer on core.trac (For tickets in that component), but otherwise don't list it anywhere other than component pages on make.w.org."
+}

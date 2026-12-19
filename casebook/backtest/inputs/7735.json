@@ -1,0 +1,8 @@
+{
+ "id": 7735,
+ "title": "wrong content type in error response on api.wordpress.org",
+ "component": "API",
+ "type": "defect (bug)",
+ "reporter": "hadmut",
+ "description": "curl -D /dev/stdout <a href=\"https://api.wordpress.org/plugins/update-check/1.1/\">https://api.wordpress.org/plugins/update-check/1.1/</a>\n\nproduces – of course – an error message, because the api call is wrong.\n\nBut it's header says\n\nContent-Type: application/json; charset=utf-8\n\nwhile the body is just\n\nerror\n\nwhich is not json and thus breaks REST Clients. Either return json, or do not claim the content type is json."
+}

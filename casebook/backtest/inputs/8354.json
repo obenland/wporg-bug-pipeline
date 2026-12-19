@@ -1,0 +1,8 @@
+{
+  "id": 8354,
+  "title": "AI team profile tracking",
+  "component": "Profiles",
+  "type": "enhancement",
+  "reporter": "JeffPaul",
+  "description": "After discussing with the AI team over in <a href=\"https://wordpress.slack.com/archives/C08TJ8BPULS\">#core-ai</a> we have the following as desired to track for folks on the <a href=\"https://make.wordpress.org/ai/pledges/\">AI pledges page</a> (akin to what's done for Core, ensuring that these items below don't also flow into the Core pledges):\n\n- GitHub repos: <a href=\"https://github.com/orgs/WordPress/teams/ai/repositories\">https://github.com/orgs/WordPress/teams/ai/repositories</a>\n\n- Posts and pages published to <a href=\"https://make.wordpress.org/ai/\">https://make.wordpress.org/ai/</a> (as well as props from those posts)\n\n- Posts and updates to handbook pages on <a href=\"https://make.wordpress.org/ai/handbook/\">https://make.wordpress.org/ai/handbook/</a>\n\n- Contributions within Core Trac/SVN/wordpress-develop specific to the component <a href=\"https://core.trac.wordpress.org/component/AI\">https://core.trac.wordpress.org/component/AI</a> (this might be hard to separate out from Core)"
+}

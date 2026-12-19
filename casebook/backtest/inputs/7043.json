@@ -1,0 +1,8 @@
+{
+ "id": 7043,
+ "title": "Logged In as {userid} is sticked to menu",
+ "component": "Trac",
+ "type": "defect (bug)",
+ "reporter": "nayanchamp7",
+ "description": "Issue: Top right Menu has an anchor called \"logged in as {userid}\" and also \"Logout\" button is there. Both of them are sticked to the menu.\n\nFixing: Need to have more space before and after the links. Or need to reposition it in a different way at the topbar.\n\n<a href=\"https://drive.google.com/file/d/1OJFd_daCBbV8u8CSRXsBHT-RVBTF96fZ/view?usp=sharing\"></a>"
+}

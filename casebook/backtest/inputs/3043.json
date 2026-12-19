@@ -1,0 +1,8 @@
+{
+ "id": 3043,
+ "title": "Allow team reps to assign contributor badges",
+ "component": "Profiles",
+ "type": "enhancement",
+ "reporter": "hlashbrooke",
+ "description": "As per the discussion here:  <a href=\"https://meta.trac.wordpress.org/ticket/3036#comment:4\">https://meta.trac.wordpress.org/ticket/3036#comment:4</a>\n\nCurrently it seems that only Network Administrators can assign badges to contributors (i.e. add them to the badge groups). It would be great if we could extend this to allow selected individuals (the team reps most likely) to do this as well.\n\nWhile some badges are assigned automatically, there are certain contribution paths that are not able to have automated badges due to the nature of the contributions. In those cases, the contributors need to be manually added to the relevant group(s) and it would be a whole lot simpler if team reps could do this themselves at their discretion.\n\nLet me know if you need any further info from me about the requirements here, but it's pretty straight forward as an idea (although I'm not sure how simple it would be to implement)."
+}

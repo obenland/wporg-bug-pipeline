@@ -1,0 +1,8 @@
+{
+  "id": 8157,
+  "title": "Slack Command to subscribe to certain Core Workflow Keyword?",
+  "component": "Communication (Matrix, Slack, IRC)",
+  "type": "enhancement",
+  "reporter": "SirLouen",
+  "description": "Is there a /github command in slack to subscribe to a Core Trac Workflow keyword?\n\nI would like to receive in the #core-test channel a link to all the tickets that receive the needs-testing keyword both on ticket creation or ticket comments.\n\nWe already have this integration with Gutenberg and since now we are working with Core, it would be important to have the same because it's facilitating a lot to the contributors to target tickets quickly.\n\nI've seen that certain channels like #core-performance, have this but for focuses, so I assume that there should be a way to do the same with specific workflow keywords."
+}
