@@ -205,4 +205,11 @@ Since about 2020, most work on the newer WordPress.org sites happens in their ow
    - **likely no**: one or more principles clearly apply. Draft a close comment for a person to post, citing the principle in plain words and one precedent.
    - **needs a decision**: the principles pull both ways, it is a policy question for the owning team (5), or there is no close precedent. State the one question to decide and the precedents on each side.
 4. Unless the answer is a clear yes as asked, suggest **the version that would be accepted**: the reshape from "Paths to yes" that fits, made concrete for this ticket (what to keep, what to drop or split, what limit or guardrail), and the precedent it follows. For a likely no, also say what would change the answer: upstream, the owning team, evidence of need, or the redesign.
-5. Never close, comment on, or change a ticket. A person posts the decision.
+5. Check before you call it. A second pass over the first triage found that about a third of "close" calls and "likely no" calls didn't hold. The usual mistakes:
+   - a cited precedent that is about something else, or was accepted rather than declined: open it and confirm it says what you claim;
+   - treating a committer's hesitation, a question, or "not now" as a decline, when someone with say-so leaned yes, asked for a patch, or kept the ticket open on purpose;
+   - calling a ticket done when only part of it shipped: close only if the rest was declined or split into a ticket that exists;
+   - routing upstream without checking: translate.wordpress.org overrides many GlotPress templates (see `CURRENT.md`).
+6. Duplicates: close the newer ticket in favour of the older one. The exception is a newer ticket that already has the fix; then the older one closes as its duplicate. When the newer ticket holds the live discussion, ask rather than move it.
+7. Draft comments: two sentences at most, outcome first, one pointer that backs it. Write GitHub references as full links (`[https://github.com/WordPress/wordcamp.org/issues/550 wordcamp.org#550]`), since Trac links `repo#N` to its own tickets. Only point to a next step someone will take: a ticket or issue that exists, or a place the reporter can go, never "this could be a new ticket".
+8. Never close, comment on, or change a ticket. A person posts the decision.

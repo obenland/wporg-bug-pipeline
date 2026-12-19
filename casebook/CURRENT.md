@@ -8,24 +8,41 @@ What a triage agent needs to know that no single ticket says. As of December 202
 - **Swag store (mercantile.wordpress.org):** closed, development ceased (trac-7684).
 - **Pages still on pre-redesign themes:** migrate them to the new theme instead of patching the old one (gh-wporg-main-2022-472).
 - **Matrix:** paused (post-meta-29991-1). *(confirm current status)*
+- **Tide:** the Plugin Directory stopped sending plugins to Tide in [14410] (April 2025). Don't route performance or compatibility scoring through it; Plugin Check is where automated checks live.
+- **HelpScout:** mailboxes are moving to FreeScout, which maps contacts to WordPress.org accounts (trac-8051). Don't build new HelpScout integrations.
 
 ## Recently rebuilt: report against the new version
 
 - **WordCamp and meetups → WordPress Groups on GatherPress** (2026): recurring events, reminders and member tools are built on GatherPress (gh-wordcamp.org-1081, gh-wordcamp.org-2479). *(confirm scope and timeline)*
 - **Redesigned in 2022–24:** home and main pages, News, Developer Hub, Showcase, Theme Directory, Pattern Directory, Photo Directory (refresh December 2024), Plugin Directory, Make (wporg-make-2024), and HelpHub at /documentation, with advanced content moved to the Advanced Administration handbook.
-- **In progress or next: none** (confirmed December 2026). No site is being redesigned or retired, so "wait for the redesign" (principle 4) doesn't apply right now: judge requests against the current sites.
+- **Trac 1.6** (July 2026, [14961]): new notification code; the template filter that added `rel="nofollow"` server-side was dropped, so wp-trac.js now adds it client-side (trac-4950, open).
+- **Slack sign-in** goes through WordPress.org SSO (trac-8057).
+
+## In progress: don't polish what's being replaced
+
+- **WordPress.tv:** a new theme, wptv-27, has been in the repository since November 2026, with a curated Featured videos section, and will replace wptv2. It isn't live yet. Layout and display requests on the old theme fall under principle 4 (found during triage, December 2026).
+- Nothing else is being redesigned or retired as far as the tickets show.
+
+## Where a decision is already being made
+
+Point related requests here instead of deciding them again.
+
+- **Plugin stats for authors:** trac-6511 (project lead commented July 2026). trac-2565 is the older ticket for the same request.
+- **Editing and threading reviews:** trac-7064 (high priority; trac-3505 and trac-6865 closed into it).
+- **Plugin search scoring:** trac-8225 and trac-8298, under the Improved Search milestone.
 
 ## Whose code is it
 
 | Area | WordPress.org code (Meta) | Upstream: report there |
 | --- | --- | --- |
-| translate.wordpress.org | wporg-gp-* plugins and the translate theme | GlotPress core: generic editor, warnings, import behavior (trac-8514, trac-6441) |
+| translate.wordpress.org | wporg-gp-* plugins and the translate theme. wporg-gp-customizations replaces many GlotPress templates and the editor JS, so check there before calling something upstream (trac-6006: the editor-only Discard link is WordPress.org's template) | GlotPress core: generic editor, warnings, import behavior (trac-8514, trac-6441) |
 | Support Forums | support theme and forum plugins | bbPress: capabilities, canonical redirects, counting at scale (trac-7612, trac-7624, trac-5322) |
 | Make / P2 | Make theme, wporg-make plugins | o2 (trac-6602, trac-3743, trac-3445) |
 | Trac | WordPress.org templates, Trac Watcher, Slack routing | Trac itself (trac-7461, trac-6564) |
 | Blocks on any site | wporg-mu-plugins blocks, site themes | Gutenberg and core blocks (gh-wporg-mu-plugins-598) |
 | Pattern Directory, wordcamp.org, wporg-* sites | their GitHub repositories: file issues there (trac-7949) | |
-| Meetings calendar, Openverse stats | | their plugin or repo (trac-6867, trac-8167) |
+| Meetings calendar | | WordPress/meeting-calendar on GitHub (trac-5140) |
+| Openverse stats | | their repo (trac-8167) |
 | APIs | api.wordpress.org | core decides what core needs (trac-2909) |
 
 Some fixes land in the private dotorg repository and leave no public commit.
