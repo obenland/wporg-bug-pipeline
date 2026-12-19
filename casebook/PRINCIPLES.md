@@ -107,6 +107,31 @@ Ideas blocked on missing infrastructure or missing contributors are closed witho
 - trac-36: dependent on ElasticSearch; "not because we're rejecting the idea."
 - trac-1324: "a good idea, but with no code or traction".
 
+## Paths to yes
+
+About one accepted request in three was done in a different shape from the one asked for (407 of 1,218 before 2025). How requests were reshaped repeats. When a request runs into a principle above, the usual way through is one of these:
+
+| Reshape | What it looks like | Precedents |
+| --- | --- | --- |
+| **Ship the first slice** | Do the core of it now; split the rest into follow-up tickets. The most common reshape. | trac-53, trac-252, trac-621, trac-1569, trac-4637, trac-5352, trac-7405 |
+| **Use what exists** | A term in an existing taxonomy, a sortable existing column, the existing alert style, an FAQ entry, or a link to existing docs instead of new structure. | trac-1762, trac-7147, trac-4454, trac-7065, trac-3632, trac-5221, trac-1396 |
+| **Solve it for everyone** | A general mechanism instead of a special case; a global style instead of one site's; an editable widget area instead of a hardcoded link. | trac-5412, trac-1503, trac-1532, trac-6338 |
+| **Make it opt-in** | Available but not on by default: per site, per article, or per author. | trac-3064, trac-5352, trac-1571, trac-4915 |
+| **Turn the dial down** | A smaller limit, a shorter window, a lower cap than asked. | trac-6524, trac-2386, trac-4594, trac-7664 |
+| **Add a guardrail** | Allow the action with limits: self-close instead of delete, transfer only to an existing committer, a page that is unlinked or noindexed. | trac-1560, trac-5131, trac-3923, trac-2627, trac-2631, trac-7534 |
+| **Moderate it** | Contributions from the public go through moderation or require login. | trac-180, trac-3572, trac-4915 |
+| **Fix the cause, not the asked-for symptom** | The real bug behind the request, or removing the broken thing instead of building its replacement. | trac-7854, trac-2827, trac-6537, trac-380, trac-578 |
+| **Static over dynamic** | Generated files or constants instead of a live endpoint or lookup. | trac-3192, trac-3870, trac-4009 |
+| **Data here, UI in core** | WordPress.org exposes the data; core or upstream builds the interface. | trac-4637, trac-5221, trac-4707 |
+| **Match the house pattern** | Adopt the convention another WordPress.org site already uses instead of new wording or styling. | trac-808, trac-2696, trac-3965 |
+
+And the usual ways a declined request could have gone instead:
+
+- **Upstream it**: file it against GlotPress, bbPress, Trac, or core, with the WordPress.org case as the motivating example (3).
+- **Take it to the owning team first**: get the decision at their meeting or on their P2, then ask Meta to build it (5).
+- **Bring evidence of need**: how many people hit it, from support threads, stats, or reviewer workload. Several declines rest on the problem being rare or minor (trac-7140, trac-7198, trac-5399) (1).
+- **Wait for, or fold into, the redesign**: comment on the redesign's tracking ticket instead of polishing the current page (4).
+
 ## By component
 
 Base rate is the share of decided tickets (accepted or declined) that were accepted, before 2025. Names are the people whose comments most often carried decisions in the casebook; treat them as history, not as the current owners.
@@ -139,4 +164,5 @@ Base rate is the share of decided tickets (accepted or declined) that were accep
    - **likely yes**: small, safe, clear benefit, nothing above against it. Hand it to the worker pipeline if it is bounded.
    - **likely no**: one or more principles clearly apply. Draft a close comment for a person to post, citing the principle in plain words and one precedent.
    - **needs a decision**: the principles pull both ways, it is a policy question for the owning team (5), or there is no close precedent. State the one question to decide and the precedents on each side.
-4. Never close, comment on, or change a ticket. A person posts the decision.
+4. Unless the answer is a clear yes as asked, suggest **the version that would be accepted**: the reshape from "Paths to yes" that fits, made concrete for this ticket (what to keep, what to drop or split, what limit or guardrail), and the precedent it follows. For a likely no, also say what would change the answer: upstream, the owning team, evidence of need, or the redesign.
+5. Never close, comment on, or change a ticket. A person posts the decision.
