@@ -2,8 +2,7 @@
   "repo": null,
   "status": "skip",
   "summary": "Improvements to plugin review and release confirmation workflows",
-  "path": "",
-  "reason": "out of scope",
-  "ticket_updated": "2026-12-17T20:34:05Z",
-  "updated": "2026-12-18T01:52:55Z"
+  "reason": "closed",
+  "pr": "https://meta.trac.wordpress.org/ticket/8540",
+  "updated": "2026-12-19T19:52:00Z"
 }
