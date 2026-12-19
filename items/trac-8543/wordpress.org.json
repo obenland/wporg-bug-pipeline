@@ -1,0 +1,6 @@
+{
+  "status": "needs-decision",
+  "reason": "Closing a plugin already deactivates its translate project (Status_Transitions::set_translation_status) and locale lists only show active projects, so the seven listed plugins are projects whose deactivation job never landed; resyncing them is an ops step (wp wporg-translate update-plugin-project-status on translate), and the rest of the ticket asks product questions. Separately, bin/email-bulk-security-vulnerabilities.php closes plugins from the CLI without calling set_translation_status, unlike bin/bounced-emails.php.",
+  "question": "Beyond resyncing the stuck projects, should a closed plugin's translate project show a \"closed\" notice and/or refuse new suggestions, and should the reconciler run on a schedule?",
+  "updated": "2026-12-19T14:13:04Z"
+}
