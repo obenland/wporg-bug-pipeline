@@ -66,3 +66,18 @@ The four predictor agents named what the principles were missing when they neede
 - Many decisions in both sets were made by the same few people. The principles describe how they decided, not necessarily how a newer group of maintainers would.
 
 Run `backtest/score.py` to reproduce the tables from `backtest/predictions/`.
+
+## Reshape suggestions
+
+A second blind test, after "Paths to yes" was added to `PRINCIPLES.md` (from pre-2025 cases only). For the 36 held-out tickets that were accepted in a modified form, a predictor saw only the ticket as filed and suggested the version the team would ship. Each suggestion was then compared with what was actually built (judged by Claude with the outcomes visible, so treat it as indicative).
+
+| Judgement | Tickets |
+| --- | --- |
+| Matches what shipped | 19 |
+| Right direction, different details | 10 |
+| Miss | 5 |
+| Outcome too vague to judge | 2 |
+
+So 29 of 34 judgeable suggestions pointed the right way, and 19 named the shipped shape: a GlotPress warning instead of rejecting imports (trac-6441), a central badge tool for team reps instead of per-team admin rights (trac-3026, trac-3043), explaining that social links come from Gravatar instead of building an editor (trac-8286), fixing only the footer bug from a bundled ticket and splitting the rest (trac-8035).
+
+The misses were design calls the ticket gave no hint of: a two-column layout the predictor talked itself out of (trac-8110), a grey logo instead of a recolored blue one (trac-8177), a private review API instead of query arguments (trac-7385), a dedicated local environment instead of a shared fallback (trac-5759), and a new badge the predictor expected to be refused, following trac-6938 (trac-8318). The last is the same gap as above: badge policy changed after the training cutoff.

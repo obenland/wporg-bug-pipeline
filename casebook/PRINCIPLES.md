@@ -1,6 +1,8 @@
 # How the Meta team decides
 
-Distilled from 2,232 closed Meta Trac tickets (enhancements, feature requests, and wontfix bugs) closed before 2025, in `casebook.jsonl`. Each principle cites the tickets it rests on; read them before leaning on a principle. Tickets closed in 2025 and later are held out for the backtest in `BACKTEST.md`, so nothing here cites them.
+Distilled from the decisions in `casebook.jsonl`: closed Meta Trac enhancements, feature requests and bugs, closed GitHub issues in the WordPress.org site repositories, make.wordpress.org posts, and the commits that shipped each accepted ticket. Each principle cites the cases it rests on; read them before leaning on a principle.
+
+Principles 1–15, "Paths to yes" and the Meta Trac table were written from tickets closed before 2025 and are what `BACKTEST.md` tested blind. Principles 16–18 and the GitHub table were added afterwards from the full casebook, including 2025–26, so they have not been backtested yet.
 
 This file informs recommendations. It does not make decisions: a person on the owning team does. Precedent older than a few years reflects the staffing, tools, and designs of its time; say so when you lean on it.
 
@@ -107,6 +109,24 @@ Ideas blocked on missing infrastructure or missing contributors are closed witho
 - trac-36: dependent on ElasticSearch; "not because we're rejecting the idea."
 - trac-1324: "a good idea, but with no code or traction".
 
+### 16. Routine requests from the owning team get done, often with access they already have
+Channel setup, announce rights, committer access, P2 roles and similar requests from a team for its own space are granted almost without exception (86% in Communication before 2025). Often the answer is that the access already exists or the team can grant it itself.
+- trac-7988, trac-7909: announce rights are inherited from the parent #core channel.
+- trac-8080: the P2's own admins can grant the role, "and then you don't have to wait for the Meta team."
+
+### 17. Report it where the code lives
+Meta Trac is for WordPress.org's own code. Sites built in a GitHub repository take issues there; core behavior goes to core Trac; content goes to the team that owns it; a typo is a message in that team's channel.
+- trac-6343, trac-6522: pattern directory and doaction.org issues belong in their own trackers.
+- trac-4024: "We probably don't need meta tickets for typos."
+- trac-2909, trac-1550: core-driven APIs and core screens start on core Trac.
+
+### 18. Bugs get fixed, though not always the way the report suggests
+Of bug reports closed as fixed or wontfix, 94% were fixed, and about a quarter of those were fixed differently from what the reporter proposed. Bugs closed as invalid, worksforme or duplicate (about 1,600) are not in the casebook yet, so the real rate is lower. The usual exceptions:
+- Behavior that is intended (trac-6178: "The current behaviour is expected").
+- Cosmetic spacing that hides nothing (trac-6232: spacing issues "don't generate errors, hide or obscure pertinent information").
+- A page that a redesign is about to replace (4).
+- Patches should change existing rules rather than add new ones (trac-6412).
+
 ## Paths to yes
 
 About one accepted request in three was done in a different shape from the one asked for (407 of 1,218 before 2025). How requests were reshaped repeats. When a request runs into a principle above, the usual way through is one of these:
@@ -155,6 +175,24 @@ Base rate is the share of decided tickets (accepted or declined) that were accep
 | Handbooks, HelpHub | 55 | 96% | Content fixes are just done. |
 | Codex | 14 | 43% | Deprecated; only content and redirects (4). |
 | Swag Store | 7 | 0% | Closed; development has ceased (trac-7684). |
+
+## GitHub repositories
+
+Since about 2020, most work on the newer WordPress.org sites happens in their own GitHub repositories. Acceptance there is high, partly because many issues are task lists the team filed itself during a redesign, so treat these base rates as an upper bound for outside requests.
+
+| Repository | Decided | Accepted | What tips it |
+| --- | --- | --- | --- |
+| wordcamp.org | 740 | 94% | Existing features first (2); tooling the event organizers rely on. |
+| pattern-directory | 405 | 90% | Curation avoids near-duplicates, overly complex, and theme-specific patterns (gh-pattern-directory-173, gh-pattern-directory-149, gh-pattern-directory-146). The Pattern Creator "needs to stick with the functionality of the core editor" (gh-pattern-directory-466); the code view was left out on purpose "as a guardrail" (gh-pattern-directory-429). |
+| wporg-mu-plugins | 270 | 95% | Global header and footer changes affect every site (8). |
+| wporg-news-2021 | 220 | 91% | Gutenberg limitations and workarounds (3). |
+| wporg-main-2022 | 217 | 96% | Design intent of the redesign (9). |
+| wporg-developer | 202 | 97% | High acceptance during the redesign. |
+| five-for-the-future | 181 | 93% | Abuse potential (gh-five-for-the-future-92: "ripe for abuse"); the simpler build when time is short (gh-five-for-the-future-24). |
+| wordpress.org | 161 | 89% | Core problems go to core Trac (17). |
+| wporg-showcase-2022 | 144 | 93% | |
+| wporg-two-factor | 125 | 96% | |
+| wporg-theme-directory | 104 | 91% | Scope and redesign (4). |
 
 ## Using this to triage a ticket
 
