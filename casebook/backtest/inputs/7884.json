@@ -1,0 +1,8 @@
+{
+ "id": 7884,
+ "title": "Break structure on hover on \"ticket #1885\"",
+ "component": "Make (Get Involved) / P2",
+ "type": "defect (bug)",
+ "reporter": "jdahir0789",
+ "description": "When you hover the text (\"<a href=\"https://make.wordpress.org/meta/handbook/getting-started/contribute-with-code/#find-a-bug-to-fix\">ticket #1885</a>\") then text misbehave"
+}

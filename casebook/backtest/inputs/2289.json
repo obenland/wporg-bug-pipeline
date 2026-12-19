@@ -1,0 +1,8 @@
+{
+ "id": 2289,
+ "title": "Allow cmd/ctrl-enter to submit the comment form in Trac",
+ "component": "Trac",
+ "type": "enhancement",
+ "reporter": "helen",
+ "description": "Trac is very jumpy when composing comments and the preview loads. It's very easy to lose track of the submit button or even misclick. I'd like for cmd/ctrl-enter to submit that form, as it's a very common paradigm and particularly helpful when you're quickly leaving comments on Trac."
+}

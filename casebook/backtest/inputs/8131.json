@@ -1,0 +1,8 @@
+{
+  "id": 8131,
+  "title": "Post content excerpt has damaged the post list view in P2 backend",
+  "component": "Make (Get Involved) / P2",
+  "type": "enhancement",
+  "reporter": "tobifjellner",
+  "description": "The back-end list of blog posts in our P2 (make/polyglots) also includes a long excerpt (often the full text) of the post content in the \"Title\" column.\n\nCurrently in <a href=\"https://make.wordpress.org/polyglots/wp-admin/edit.php\">https://make.wordpress.org/polyglots/wp-admin/edit.php</a> (and probably in other \"Make\" sites, too, this disrupts the layout. All columns are quite narrow, due to Categories, Tags, and now also Revision notes being shown. As a result, some posts may occupy more than one page vertically.\n\nIt's super useful to see at least some of the post content directly in the post list. But could we either\n\n- limit the excerpt to some 200 characters, or\n\n- (better) place the post content in a second row, spanning all columns, for each post?"
+}

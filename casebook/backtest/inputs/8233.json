@@ -1,0 +1,8 @@
+{
+  "id": 8233,
+  "title": "Global Header: Reorder top items and consolidate dropdowns",
+  "component": "WordPress.org Site",
+  "type": "enhancement",
+  "reporter": "richtabor",
+  "description": "The global header currently has eight top-level items and three conceptual dropdowns (Extend, Learn, Community). \"Extend\" in particular isn't language that appears anywhere in core or wp-admin. It sits between the visitor, and what they came for.\n\nWe've essentially buried some of the most critical parts of WordPress: Plugins and Themes.\n\nFrom Matt in Making WordPress Slack:\n<a href=\"https://wordpress.slack.com/archives/C18723MQ8/p1776034303785159\">https://wordpress.slack.com/archives/C18723MQ8/p1776034303785159</a>\n\npeople who make core, to get to plugins, themes, blocks, or patterns on\nour homepage you have to click on extend, now pretend you are a wp-admin\nuser coming to .org to find those things... is there anywhere we say\nextend as nav or even naming in core?\n\nProposed change: collapse Extend, Learn, and Community into two clearer umbrellas — Resources and About — while keeping every destination reachable. Move Showcase, Plugins, and Themes as the first three items in the global navigation.\n\nNo menu items are dropped. This is an information architecture change.\n\nSee GitHub for the patch and full before/after:\n\n- PR: <a href=\"https://github.com/WordPress/wporg-mu-plugins/pull/739\">https://github.com/WordPress/wporg-mu-plugins/pull/739</a>\n\n- Previous discussion (2022): <a href=\"https://make.wordpress.org/meta/2022/08/18/navigation/\">https://make.wordpress.org/meta/2022/08/18/navigation/</a>"
+}

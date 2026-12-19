@@ -1,0 +1,8 @@
+{
+  "id": 8466,
+  "title": "Search Repo results prioritise incorrect plugins",
+  "component": "Plugin Directory",
+  "type": "enhancement",
+  "reporter": "StuartCole",
+  "description": "Hi\nIf you enter the keyword \"Website Analytics\" into the repo search from a site you get 1.5 pages of correct plugins, but from then on other non-analytics plugins are listed.\nFor example, maintenance, remote management, and newsletter plugins.\n\nI have a plugin in this field called \"JG Website Analytics\", it doesn't have many users or stars, but it is up to date and is a good analytics plugin.\nIt sits on page 5.\n\nMy plugin is not the only one. It would be better if the results were of analytics plugins.\n\nStuart"
+}

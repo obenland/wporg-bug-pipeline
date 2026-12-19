@@ -1,0 +1,8 @@
+{
+  "id": 8221,
+  "title": "Remove irrelevant “tags” field from support forum review forms",
+  "component": "Support Forums",
+  "type": "enhancement",
+  "reporter": "bor0",
+  "description": "The review form currently includes a “tags” field inherited from bbPress topic functionality, which is not relevant in the context of reviews and leads to confusing UX."
+}

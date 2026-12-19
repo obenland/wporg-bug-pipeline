@@ -1,0 +1,8 @@
+{
+ "id": 6680,
+ "title": "Add alt-s for id wp-admin-bar-user-info",
+ "component": "WordPress.org Site",
+ "type": "defect (bug)",
+ "reporter": "blackstar1991",
+ "description": "Could you please add into alt's description name of current user nickename ?\nclass=\"avatar avatar-26 photo\" and ‘class=”avatar avatar-64 photo”‘\n<a href=\"https://i.ibb.co/fHC7BXJ/Fixing-Word-Press-Word-Press-org-Google-Chrome.jpg\"></a>"
+}

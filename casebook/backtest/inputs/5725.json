@@ -1,0 +1,8 @@
+{
+ "id": 5725,
+ "title": "Create a query to report newly added plugins or themes, once a day so the date of addition can be used",
+ "component": "Translate Site & Plugins",
+ "type": "enhancement",
+ "reporter": "psmits1567",
+ "description": "Currently there is a list of top 400 plugins and themes. But those are not everywhere used. Recently we get a lot of requests to translate those projects, probably because nothing happens. As it is not the intention to use the polyglots channel to ask for translation, it would be very welcome if there is a notice when a new plugin or theme is added to the repository in the polyglots warning or polyglots events channel. In that way people that are willing to help translate can follow this channel to see if an interesting project is added. It also helps people making aware of the fact that a possible interesting project is added."
+}

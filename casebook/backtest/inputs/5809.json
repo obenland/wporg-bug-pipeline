@@ -1,0 +1,8 @@
+{
+ "id": 5809,
+ "title": "Remove resolved/unresolved links from individual Make tags",
+ "component": "Make (Get Involved) / P2",
+ "type": "defect (bug)",
+ "reporter": "jonoaldersonwp",
+ "description": "As per <a href=\"https://meta.trac.wordpress.org/ticket/5397\">#5397</a>, we should remove the 'To do' and 'done' links from the sidebar of *tag* templates, like <a href=\"https://make.wordpress.org/marketing/tag/lean-wp/\">https://make.wordpress.org/marketing/tag/lean-wp/</a>"
+}

@@ -1,0 +1,8 @@
+{
+ "id": 6890,
+ "title": "PTE access if assigned is not active for CLPTE's",
+ "component": "Translate Site & Plugins",
+ "type": "enhancement",
+ "reporter": "fierevere",
+ "description": "If existing CLPTE is assigned PTE under some locale, their PTE role is not active and account is still has CLPTE restrictions.\n\nPTE role access rights are to be checked first, then CLPTE.\n\nreported for @amlocteam and wpforms-lite plugin"
+}

@@ -1,0 +1,8 @@
+{
+ "id": 7898,
+ "title": "When the WordCamp date has passed, remove it from here.",
+ "component": "WordCamp Site & Plugins",
+ "type": "enhancement",
+ "reporter": "dhrumilk",
+ "description": "I see that WordCamp Pune, India, which took place on February 2, 2025, is still displayed here. We need to update it and ensure that past WordCamp events are removed once their date has passed."
+}

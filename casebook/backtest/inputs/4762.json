@@ -1,0 +1,8 @@
+{
+ "id": 4762,
+ "title": "HelpHub role change made by HH Manager shows no visual change on front-end",
+ "component": "HelpHub (wordpress.org/documentation)",
+ "type": "enhancement",
+ "reporter": "Nao",
+ "description": "HelpHub Managers can't see other users' assigned HelpHub roles, unless the Manager has access to /support/wp-admin/users.php as a site admin/keymaster, etc.\n\nSteps to reproduce\n\n- Log in as a HelpHub Manager.\n\n- Go to someone else's profile page (wordpress.org/support/users/<username>).\n\n- Update the user's role.\n\n- The \"HelpHub role\" dropdown will stay as \"No role for this site\" regardless of the current status of the user. If you go to https://XX.wordpress.org/support/wp-admin/users.php and check, the assignment shows up correctly."
+}

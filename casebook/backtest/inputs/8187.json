@@ -1,0 +1,8 @@
+{
+  "id": 8187,
+  "title": "Ensure Slack references of Core Trac tickets in core-ai channel appear in Trac",
+  "component": "Communication (Matrix, Slack, IRC)",
+  "type": "enhancement",
+  "reporter": "JeffPaul",
+  "description": "When a Trac ticket is referenced in #core, it shows as an entry on the related Trac ticket (see attached screenshot from <a href=\"https://core.trac.wordpress.org/ticket/64684\">https://core.trac.wordpress.org/ticket/64684</a>).  However, the same does not appear when a Trac ticket is referenced in the #core-ai channel (<a href=\"https://wordpress.slack.com/archives/C08TJ8BPULS/p1772480630936339\">example</a>).  Can we get things set up such that Trac ticket references in the #core-ai channel appear on the respective Trac tickets?"
+}

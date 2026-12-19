@@ -1,0 +1,8 @@
+{
+ "id": 5381,
+ "title": "Prevent broken internal links in plugin readme content",
+ "component": "Plugin Directory",
+ "type": "defect (bug)",
+ "reporter": "jonoaldersonwp",
+ "description": "Plugin authors occasionally include broken/malformed links to wordpress.org URLs in their readme content.\n\nThis harms our UX and SEO.\n\nWe can (partially) prevent this by checking for the presence of broken 'internal' links when a plugin is updated.\n\nSpecifically, on plugin update we should:\n\n- Make a request to each link in the text which has a hostname matching wordpress.org or a wordpress.org subdomain.\n\n- If it returns a 404, transform the <a> to a <s> (maintaining tag attributes and content).\n\n- Notify the plugin author (details/mechanism TBD)."
+}

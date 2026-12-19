@@ -1,0 +1,8 @@
+{
+ "id": 7639,
+ "title": "plugin name can break support forum search",
+ "component": "Support Forums",
+ "type": "enhancement",
+ "reporter": "willemb2",
+ "description": "The 'Support Threads' for plugins and themes have a search box above the list of topics. This box constructs a search URL on the entire wordpress.org forum filtering on the name of the plugin. Plugin publishers sometimes manage to choose names that break this search function. Sometimes you get no results at all, sometimes you get results from other plugins.\n\nI'm using WPCode as example here, but I've seen similar issues with other plugins. Stepls to reproduce:\n\n- go to <a href=\"https://wordpress.org/support/plugin/insert-headers-and-footers/\">https://wordpress.org/support/plugin/insert-headers-and-footers/</a>\n\n- pick a word from an existing topic\n\n- paste that in the 'Search this forum' box\n\n- press Enter or click the search icon\n\nExpected result: at least 1 hit\nActual result: none\n\nMy guess is that in this case the '+' character in the plugin name brakes the search.\n\nI do not have the knowledge to suggest a technical solution. Another approach would be to document the limitations of the search function and advise the plugin publishers which characters and strings not to use in their plugin name."
+}

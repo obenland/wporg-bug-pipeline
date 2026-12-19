@@ -1,0 +1,8 @@
+{
+  "id": 8277,
+  "title": "Update credits api on historical versions",
+  "component": "Profiles",
+  "type": "enhancement",
+  "reporter": "JeffPaul",
+  "description": "With the changes from <a href=\"https://meta.trac.wordpress.org/ticket/5456\">#5456</a> coming in via <a href=\"https://wordpress.slack.com/archives/C0ATCQF2PMM/p1780412773841729\">https://wordpress.slack.com/archives/C0ATCQF2PMM/p1780412773841729</a>, my historical release credits from @jbpaul17 don't properly show on my @jeffpaul account.  So I'm hoping the release credits as shown on <a href=\"https://profiles.wordpress.org/jbpaul17/\">https://profiles.wordpress.org/jbpaul17/</a> for 5.0, 4.8, and 4.7 can be updated to the @jeffpaul account and then appear on <a href=\"https://profiles.wordpress.org/jeffpaul/\">https://profiles.wordpress.org/jeffpaul/</a>."
+}

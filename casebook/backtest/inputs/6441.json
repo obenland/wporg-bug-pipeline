@@ -1,0 +1,8 @@
+{
+ "id": 6441,
+ "title": "If an import contains a blank at te beginning or end while the original does not have that, the line is accepted",
+ "component": "Translate Site & Plugins",
+ "type": "enhancement",
+ "reporter": "psmits1567",
+ "description": "When an import is performed with a suggestion that contains a blank at the beginning or at the end of the line, it will be imported. That will lead to fuzzed records after a while.\nSo this could be improved by doing the following, check the record when importing against the original\nThen the following options could be created:\n\n- Reject the imported record as it is invalid\n\n- Mark the imported record as fuzzy, so the person that does the import knows it is wrong"
+}

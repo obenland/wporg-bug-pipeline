@@ -1,0 +1,8 @@
+{
+  "id": 8000,
+  "title": "Accessibility: Event category on video container failing on contrast ratio",
+  "component": "WordPress.tv",
+  "type": "enhancement",
+  "reporter": "rollybueno",
+  "description": "I have run the accessibility check using Lighthouse and it flags the contrast issue: Background and foreground colors do not have a sufficient contrast ratio. on the event span of the video under the heading 3, which is the title.\n\nI have to double check just to make sure that the Lighthouse is not a false report, I have checked the video container and the event span contrast which has:\n\n- 2f2f2f background color of the .main-video\n\n- 8e8e8e color of the .wptv-hero .main-video .video-event a\n\nUsing <a href=\"https://webaim.org/resources/contrastchecker/\">https://webaim.org/resources/contrastchecker/</a>, this combination only works on the large text and graphical objects, but failed on the normal text due to contrast ration score of just 4.08:1.\n\nYou can confirm this if you go to the <a href=\"https://wordpress.tv/\">https://wordpress.tv/</a> and it's bit hard to see that text.\n\nSolution is simple. We can use d0d0d0 text folor of the .video-event of the anchor to increase the ration score to 8.68:1 which passes WCAG.\n\nLighthouse scan result:\n<a href=\"https://i.imgur.com/okomyyq.png\"></a>\n\nWCAG result\n<a href=\"https://i.imgur.com/G6HoSnY.png\"></a>"
+}

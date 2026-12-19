@@ -1,0 +1,8 @@
+{
+  "id": 8087,
+  "title": "Reduce workflow keyword options when opening new tickets",
+  "component": "Trac",
+  "type": "enhancement",
+  "reporter": "sabernhardt",
+  "description": "Either removing or disabling options in the Workflow Keywords <select> can reduce clutter and avoid some confusion on the Create New Ticket page.\n\nSome people open tickets on (Core) Trac with the 'reporter-feedback' or 'changes-requested' keywords, referring to their feedback or their request for changes.\n\nSeveral other keywords do not fit for new tickets either, such as 'needs-refresh' and 'close'.\n\nMost of the 'needs-' keywords are good, but it would be too early to assign most 'has-' keywords. I have added 'has-patch' and 'has-screenshots' when attaching files to new tickets, and 'has-unit-tests' might fit just as well as the other two.\n\nApart from 'good-first-bug', the gardenerKeywordList is usually unnecessary for new tickets. For the rare occasion that a gardener knows a ticket needs 'early' consideration before it is open, the manual entry field is still available."
+}

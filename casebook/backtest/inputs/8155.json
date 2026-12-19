@@ -1,0 +1,8 @@
+{
+  "id": 8155,
+  "title": "Add announce for Campus Connect mentors",
+  "component": "Communication (Matrix, Slack, IRC)",
+  "type": "enhancement",
+  "reporter": "psykro",
+  "description": "The following Campus Connect mentors will be hosting regular office hours, and need announce privs for the #campusconnect channel in Slack\n\nevarlese\nwebtechpooja\nanandau14\ndevmuhib\nmosescursor"
+}

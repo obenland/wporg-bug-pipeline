@@ -1,0 +1,8 @@
+{
+ "id": 7487,
+ "title": "Feature to help plugin developers create blueprints for previews",
+ "component": "Plugin Directory",
+ "type": "enhancement",
+ "reporter": "tellyworth",
+ "description": "We should encourage plugin developers to create blueprint files for their plugins, so as to enable the Live Preview button (see <a href=\"https://meta.trac.wordpress.org/ticket/7251\">#7251</a>).\n\nA simple starting point for this would be to create a tool that will automatically generate a blueprint.json file. The plugin developer can then download the json file, make any necessary changes, and commit it to the assets folder (as described in <a href=\"https://make.wordpress.org/meta/2023/11/22/plugin-directory-preview-button-revisited/\">https://make.wordpress.org/meta/2023/11/22/plugin-directory-preview-button-revisited/</a>).\n\nFurther improvements on this are easy to imagine, but I would propose starting simply and then iterating."
+}

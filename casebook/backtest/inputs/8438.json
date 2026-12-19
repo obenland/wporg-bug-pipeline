@@ -1,0 +1,8 @@
+{
+  "id": 8438,
+  "title": "Update credits for WordPress 7.1.1",
+  "component": "API",
+  "type": "enhancement",
+  "reporter": "jorbin",
+  "description": "Please add the folks who contributed to WordPress 7.1.1 to the 7.1 api response."
+}

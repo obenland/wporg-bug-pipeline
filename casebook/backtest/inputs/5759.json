@@ -1,0 +1,8 @@
+{
+ "id": 5759,
+ "title": "Support Forums: Improve local environment support",
+ "component": "Support Forums",
+ "type": "enhancement",
+ "reporter": "Clorith",
+ "description": "Currently the foums theme (and many other meta elements really), rely on the global header and footer fetched via a call to require WPORGPATH . 'header.php and require WPORGPATH . 'footer.php' respectively.\n\nThe global header is not open sourced, so to be able to replicate the environment locally, one would need to do something like define( 'WPORGPATH', 'https://wordpress.org/' ) and enable allow_url_fopen in PHP.\n\nThis works, but the header is then not aware of any enqueued assets or other scripts in the local environment that may need to trigger.\n\nThe attached patch adds a check if the header or footer actions have been ran in the support theme after requiring these global files, and will call wp_head() and wp_footer() if not."
+}

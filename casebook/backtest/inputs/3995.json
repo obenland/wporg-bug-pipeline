@@ -1,0 +1,8 @@
+{
+ "id": 3995,
+ "title": "W3C CSS validator patchs for all sites in meta",
+ "component": "General",
+ "type": "defect (bug)",
+ "reporter": "man4toman",
+ "description": "I search around all folders in meta sites, and start to check all CSS files(specially in themes folders) in W3C CSS validator, I fix important errors and create a patch for all file.\n\nPlease let me know if this validations is good and I can continue this task to have better code standards :)"
+}

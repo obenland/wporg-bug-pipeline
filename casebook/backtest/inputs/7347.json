@@ -1,0 +1,8 @@
+{
+ "id": 7347,
+ "title": "Upgrade the es_ES (es.wordpress.org) sites - database character encoding",
+ "component": "International Sites (Rosetta)",
+ "type": "enhancement",
+ "reporter": "JavierCasares",
+ "description": "During the recent Community Summit and WordCamp US, we were revising ticket <a href=\"https://meta.trac.wordpress.org/ticket/6714\">#6714</a> and encountered a blocking issue. The content synchronizer, which is responsible for transferring data from GitHub to WordPress, is failing to insert data into the Handbook for Spain.\n\nIt appears that this issue is due to a character encoding discrepancy; specifically, the database tables for the three es.wordpress.org sites are set to \"latin1\" rather than \"utf8\". This is preventing us from completing the final steps necessary for the pilot and is hindering further progress.\n\nTo resolve this and move forward with the implementation, it seems essential to adjust the database tables to \"utf8\". We are requesting assistance to address this encoding issue, which will allow the content synchronizer to function correctly and enable us to continue with the pilot as planned."
+}

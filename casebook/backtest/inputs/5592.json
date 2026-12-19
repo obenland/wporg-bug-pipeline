@@ -1,0 +1,8 @@
+{
+ "id": 5592,
+ "title": "PR's/patches on Trac or Github doesn't make your profile \"public\"",
+ "component": "Profiles",
+ "type": "enhancement",
+ "reporter": "rolfsiebers",
+ "description": "A lot of people who only made a PR on Github, commented on a Trac ticket or added Patch on Trac bio's on their profile aren't visible yet because they haven't met the requirements yet for a public bio.\n\nIs this something we also would like to add for the requirements? Any thoughts on this?"
+}

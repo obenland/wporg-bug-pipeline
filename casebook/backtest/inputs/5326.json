@@ -1,0 +1,8 @@
+{
+ "id": 5326,
+ "title": "Adding a tag Free / Freemium",
+ "component": "Plugin Directory",
+ "type": "feature request",
+ "reporter": "sebastienserre",
+ "description": "Hello,\n\nThis ticket follow a discussion hold in the French WP Slack about completely free and freemium plugins.\n\nSeveral folks think we should know before installing a plugin if it's a free plugin or a freemium plugin.\n\nFor some people it's a search criteria to not have paying features in the plugin they will install.\n\nWe think about a tag in the header which add an icon in the Plugin directory and in the WP Backend.\n\nWhat do you think about this idea?"
+}

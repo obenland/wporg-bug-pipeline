@@ -1,0 +1,8 @@
+{
+  "id": 8100,
+  "title": "Use number_format_i18n() for plugin review counts on Plugin Directory",
+  "component": "Plugin Directory",
+  "type": "enhancement",
+  "reporter": "4thhubbard",
+  "description": "The star rating counts displayed on plugin pages (e.g., 3821, 189, 101) are currently unformatted, which affects readability.\n\nWe should apply number_format_i18n() to these numbers to improve clarity and better support localization. For example:\n\n- 3821 → 3,821 (in en_US)\n\n- 3821 → 3.821 (in de_DE)\n\nThis affects all plugin pages on wordpress.org."
+}

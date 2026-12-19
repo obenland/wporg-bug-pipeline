@@ -1,0 +1,8 @@
+{
+  "id": 8002,
+  "title": "Add \"WordCamp Volunteer\" badge to the Profile Badges list",
+  "component": "Handbooks",
+  "type": "enhancement",
+  "reporter": "ravigadhiyawp",
+  "description": "The newly announced WordCamp Volunteer badge should be added to the <a href=\"https://make.wordpress.org/meta/handbook/tutorials-guides/profile-badges/\">Profile Badges page</a>, alongside other community-related badges.\n\nThis ensures consistency and provides visibility for contributors who volunteer at WordCamps.\n\nReferences:\n\n- <a href=\"https://make.wordpress.org/meta/handbook/tutorials-guides/profile-badges/\">Profile Badges</a>\n\n- <a href=\"https://make.wordpress.org/community/2025/04/02/announcing-wordcamp-volunteer-badges-on-wordpress-org-profiles/\">Announcing WordCamp Volunteer Badges on WordPress.org Profiles</a>\n\n- <a href=\"https://make.wordpress.org/community/handbook/community-deputy/resources-and-tools/community-profile-badges/\">Community Profile Badges</a>\n\nScreenshot: <a href=\"https://prnt.sc/syjN3x87MC7r\">https://prnt.sc/syjN3x87MC7r</a>"
+}

@@ -1,0 +1,8 @@
+{
+  "id": 8439,
+  "title": "Onboard New Test Team Reps for 2026–2027",
+  "component": "Make (Get Involved) / P2",
+  "type": "enhancement",
+  "reporter": "nikunj8866",
+  "description": "The Test Team has new team reps for the 2026-2027 term. We need to make the corresponding updates across the WordPress.org Meta sites and permissions.\n\n- Add @r1k0 and @huzaifaalmesbah as authors who can author posts in the Updates P2.\n\n- Update the page <a href=\"https://make.wordpress.org/updates/team-reps/\">https://make.wordpress.org/updates/team-reps/</a> with @r1k0 and @huzaifaalmesbah for Test Team Reps.\n\n- Ensure the new Test Team Reps have the required permissions to manage meetings at: <a href=\"https://make.wordpress.org/wp-admin/edit.php?post_type=meeting\">https://make.wordpress.org/wp-admin/edit.php?post_type=meeting</a>\n\nAnnouncement for new reps:\n<a href=\"https://make.wordpress.org/test/2026/09/17/introducing-test-team-reps-for-2026-2027/\">https://make.wordpress.org/test/2026/09/17/introducing-test-team-reps-for-2026-2027/</a>\n\nPrevious onboarding ticket:\n<a href=\"https://meta.trac.wordpress.org/ticket/8096\">https://meta.trac.wordpress.org/ticket/8096</a>"
+}

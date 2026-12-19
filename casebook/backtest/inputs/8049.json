@@ -1,0 +1,8 @@
+{
+  "id": 8049,
+  "title": "api.wordpress.org: page accessed in request differs to response",
+  "component": "API",
+  "type": "defect (bug)",
+  "reporter": "yenedemet",
+  "description": "When submitting a <a href=\"https://api.wordpress.org/plugins/info/1.2/?action=query_plugins&request%5Bpage%5D=1000&request%5Bper_page%5D=10\">request</a> to api.wordpress.org with the page set to 1000, the returned response in the below image shows plugins from page 999. This also happens when the page is set to a value above 1000. Why does the request page value differ to the response?\n\n<a href=\"https://i.postimg.cc/W4VhSgbt/Screenshot-2025-08-05-121330.png\"></a>"
+}

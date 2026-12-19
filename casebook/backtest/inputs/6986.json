@@ -1,0 +1,8 @@
+{
+ "id": 6986,
+ "title": "In Responsive the Latest Video and Popular Video Section not looks Proper",
+ "component": "WordPress.tv",
+ "type": "defect (bug)",
+ "reporter": "pitamdey",
+ "description": "URL : <a href=\"https://wordpress.tv/\">https://wordpress.tv/</a>\nThe responsive design does not look proper in the Latest and Popular Video sections. It should have a proper column gap and it should be at the centre in the lower screen size."
+}

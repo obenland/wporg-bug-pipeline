@@ -1,0 +1,8 @@
+{
+ "id": 5773,
+ "title": "Change search algorithm in themes page",
+ "component": "Theme Directory",
+ "type": "defect (bug)",
+ "reporter": "kafleg",
+ "description": "Some of the theme authors are mentioning other popular themes name in their description. Because of that, when user search the name of other popular theme, their theme will appear on the search page.\nExample: <a href=\"https://wordpress.org/themes/search/astra/\">https://wordpress.org/themes/search/astra/</a> Here, theme Astra is searched but some theme with text astra in the description appear.\n\nAlso, you can see how authors are doing tricks and write popular theme name in their description. <a href=\"https://wordpress.org/themes/coin-market/\">https://wordpress.org/themes/coin-market/</a>"
+}

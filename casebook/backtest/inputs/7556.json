@@ -1,0 +1,8 @@
+{
+ "id": 7556,
+ "title": "Run PCP function to test plugin in plugin submission process",
+ "component": "Plugin Directory",
+ "type": "enhancement",
+ "reporter": "barrykooij",
+ "description": "When a user submits a new plugin to the directory, we want to run a function within PCP which checks if the new submission passes a collection of automated checks. If not, we want to block the submission and inform the user why.\n\nThe first version within PCP would be a set of PHPCS rules that are always blocking. Later we can expand on this with for example a readme parser. We are discussing what PHPCS rules should be included on Github: <a href=\"https://github.com/WordPress/plugin-check/issues/440\">https://github.com/WordPress/plugin-check/issues/440</a>\n\nThis trac ticket is to talk about if this is possible and how we can do this."
+}

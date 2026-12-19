@@ -1,0 +1,8 @@
+{
+ "id": 5687,
+ "title": "WP.org Base Theme: Register navigation JS for use in child themes",
+ "component": "WordPress.org Site",
+ "type": "defect (bug)",
+ "reporter": "ryelle",
+ "description": "As of <a href=\"https://meta.trac.wordpress.org/changeset/6068\">r6068</a>, the navigation.js file has been commented out of the wporg parent theme, which means the child themes need to re-enqueue it from scratch (and if it's changed, the versions need to be bumped across all instances).\n\nInstead, we could use wp_register_script in the parent theme to set up the file & information, and let child themes opt in to using it with wp_enqueue_script( 'wporg-navigation' ).\n\nExample of a child theme re-enqueuing the file: <a href=\"https://meta.trac.wordpress.org/browser/sites/trunk/wordpress.org/public_html/wp-content/themes/pub/wporg-main/functions.php#L121\">https://meta.trac.wordpress.org/browser/sites/trunk/wordpress.org/public_html/wp-content/themes/pub/wporg-main/functions.php#L121</a>"
+}

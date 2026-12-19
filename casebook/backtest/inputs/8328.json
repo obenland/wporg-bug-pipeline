@@ -1,0 +1,8 @@
+{
+  "id": 8328,
+  "title": "Search on User's \"Topics Created\" page does not return results for keywords inside square brackets",
+  "component": "Support Forums",
+  "type": "defect (bug)",
+  "reporter": "ravichudasama01",
+  "description": "URL:\n\nwordpress.org/support/users/<username>/topics/\n\nSteps to Reproduce:\n\n1.Navigate to a user's Topics Created page:\n\nwordpress.org/support/users/<username>/topics/\n\n2.Locate a topic with a title containing text inside square brackets, for example:\n3.[Plugin Name] Need help with migration\n4.In the search box, enter a keyword that exists only within the bracketed text (e.g., Plugin Name).\n5.Click Search.\n\nExpected Result:\nThe topic should be returned in the search results because the searched keyword exists in the topic title.\n\nActual Result:\nNo results are returned when searching for text contained within square brackets ([])."
+}

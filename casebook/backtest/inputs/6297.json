@@ -1,0 +1,8 @@
+{
+ "id": 6297,
+ "title": "Video upload content Cutting Off in small viewport size",
+ "component": "WordPress.tv",
+ "type": "enhancement",
+ "reporter": "umesh84",
+ "description": "Video upload content Cutting Off in small viewport size \n\nURL: <a href=\"https://wordpress.tv/subtitle/?video=72128\">https://wordpress.tv/subtitle/?video=72128</a>"
+}

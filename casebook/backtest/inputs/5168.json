@@ -1,0 +1,8 @@
+{
+ "id": 5168,
+ "title": "Noindex stale plugin peripherals",
+ "component": "Support Forums",
+ "type": "defect (bug)",
+ "reporter": "jonoaldersonwp",
+ "description": "We have rules in place to automatically apply a meta robots _noindex_ directive to 'stale' plugins (those which exceed a recency/support threshold, and those which are intentionally closed).\n\nHowever, peripheral support content relating to these plugins is _not_ currently noindex'd, which leads to significant bloat. We should make the behaviour of these pages consistent with the 'parent' plugin page, using the same criteria and thresholds.\n\nExample; in the case of this plugin - <a href=\"https://wordpress.org/plugins/wc-multi-tiered-shipping/\">https://wordpress.org/plugins/wc-multi-tiered-shipping/</a> - the following (non-exhaustive list of) URLs should also be noindex'd:\n\n-  <a href=\"https://wordpress.org/support/plugin/wc-multi-tiered-shipping/reviews/\">https://wordpress.org/support/plugin/wc-multi-tiered-shipping/reviews/</a> (the reviews index)\n\n- <a href=\"https://wordpress.org/support/plugin/wc-multi-tiered-shipping/\">https://wordpress.org/support/plugin/wc-multi-tiered-shipping/</a> (the support index)\n\n- <a href=\"https://wordpress.org/support/topic/include-taxes-to-shipping-costs/\">https://wordpress.org/support/topic/include-taxes-to-shipping-costs/</a> (a specific thread)\n\n- <a href=\"https://wordpress.org/support/plugin/wc-multi-tiered-shipping/unresolved/\">https://wordpress.org/support/plugin/wc-multi-tiered-shipping/unresolved/</a> or <a href=\"https://wordpress.org/support/plugin/wc-multi-tiered-shipping/active/\">https://wordpress.org/support/plugin/wc-multi-tiered-shipping/active/</a> (support index refinements)"
+}

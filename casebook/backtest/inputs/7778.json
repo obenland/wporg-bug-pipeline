@@ -1,0 +1,8 @@
+{
+ "id": 7778,
+ "title": "Integrate Plugin Check into plugin submissions",
+ "component": "Plugin Directory",
+ "type": "enhancement",
+ "reporter": "dd32",
+ "description": "It's been long requested to automatically run plugin-check over plugin submissions automatically."
+}

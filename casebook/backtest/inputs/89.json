@@ -1,0 +1,8 @@
+{
+ "id": 89,
+ "title": "Add email notifications for new jobs on jobs.wordpress.net",
+ "component": "Jobs (jobs.wordpress.net)",
+ "type": "enhancement",
+ "reporter": "nofearinc",
+ "description": "I didn't see a way to subscribe via email to jobs on jobs.wordpress.net . There are RSS feeds available, but other resources provide an option for email subscription, so do make blogs and WordPress.com blogs and Jetpack-driven blogs."
+}

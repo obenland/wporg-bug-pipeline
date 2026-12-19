@@ -1,0 +1,8 @@
+{
+ "id": 3352,
+ "title": "Error in dashicons page",
+ "component": "Developer Hub",
+ "type": "defect (bug)",
+ "reporter": "tazotodua",
+ "description": "When I click to get the code, it shows empty field:\n\n<a href=\"https://i.imgur.com/EpCJskZ.png\">https://i.imgur.com/EpCJskZ.png</a>"
+}

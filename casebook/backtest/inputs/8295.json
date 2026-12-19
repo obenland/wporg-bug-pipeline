@@ -1,0 +1,8 @@
+{
+  "id": 8295,
+  "title": "Photos: Active tab should be visually distinguished and non-clickable",
+  "component": "Photo Directory",
+  "type": "defect (bug)",
+  "reporter": "krupajnanda",
+  "description": "The navigation allows clicking the currently active view and no meaningful navigation.\n\nCurrent Behavior:\n\n- When viewing Contributions, the \"Contributions\" button remains clickable.\n\n- When viewing Favorites, the \"Favorites\" button remains clickable.\n\n- Clicking the currently selected tab reloads or re-triggers the same view.\n\nExpected Behavior:\n\nOne of the following patterns should be used:\n\nOption A:\n\nThe active tab should not not clickable.\n\nOption B:\n\nThe active tab remains clickable but is clearly distinguished as the current view and does not trigger unnecessary page actions.\n\nVisual:\n\n<a href=\"https://acesse.one/3pyrczh\">https://acesse.one/3pyrczh</a>"
+}

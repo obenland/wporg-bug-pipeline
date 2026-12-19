@@ -1,0 +1,8 @@
+{
+  "id": 8169,
+  "title": "Update credits for WordPress 6.9.1",
+  "component": "API",
+  "type": "enhancement",
+  "reporter": "jorbin",
+  "description": "Some folks contributed to 6.9.1 that didn't contribut to 6.9.0!  Let's recognize them."
+}

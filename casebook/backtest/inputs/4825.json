@@ -1,0 +1,8 @@
+{
+ "id": 4825,
+ "title": "Add Enterprise content to wordpress.org",
+ "component": "General",
+ "type": "enhancement",
+ "reporter": "chanthaboune",
+ "description": "The Enterprise Growth council has been working on content geared toward enterprise decision-makers as a companion to the content the Growth Council created in 2018.\n\nThis is essentially a microsite that will live at wordpress.org/enterprise. All the content and designs required for this is here:\n<a href=\"https://drive.google.com/open?id=1lRpTt88b5bcdbiClPNZwmVP6w1q1QGFJ\">https://drive.google.com/open?id=1lRpTt88b5bcdbiClPNZwmVP6w1q1QGFJ</a>\n\nand here: <a href=\"https://docs.google.com/spreadsheets/d/1uPa6m2hVb4Oz-qOvTEDn2FUC1-uBRVoDvohc7YNmYRY/edit#gid=0\">https://docs.google.com/spreadsheets/d/1uPa6m2hVb4Oz-qOvTEDn2FUC1-uBRVoDvohc7YNmYRY/edit#gid=0</a>\n\nAny additional coordination with the council can take place in #council-ops <a href=\"https://wordpress.slack.com/archives/C9GG77GRJ\">https://wordpress.slack.com/archives/C9GG77GRJ</a>"
+}

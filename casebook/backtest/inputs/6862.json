@@ -1,0 +1,8 @@
+{
+ "id": 6862,
+ "title": "Add support for component Slack channels",
+ "component": "Make (Get Involved) / P2",
+ "type": "enhancement",
+ "reporter": "desrosj",
+ "description": "On the components pages, it would be nice to link off to Slack channels when a component has one. This would make it easier for someone to get started contributing to that component help encourage more public conversations instead of contributors DMing others listed as maintainers."
+}

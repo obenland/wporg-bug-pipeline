@@ -1,0 +1,8 @@
+{
+  "id": 8034,
+  "title": "Update 6.8 endpoint in Credits API for 6.8.2",
+  "component": "API",
+  "type": "enhancement",
+  "reporter": "audrasjb",
+  "description": "Here is the list of dotorg accounts who contributed to 6.8.2, and are not credited in 6.8 yet:\n\nczarate\nsandeepdahiya\noferlaor\nhelgatheviking\nrollybueno\nharshgajipara\ndarshitrajyaguru97\ngernberg\ndivinenephron\nSam_a\nwpsmith\nanatolbroder\nericlewis\npuggan\nguddu1315\npfefferle\nbugnumber9\ngetsyash\nbrhodes\ndustintechsmith\npaulstanos\nkraftbj\nmwillman1991\njigarpanchal\nkishanjasani\nbenjamingosset\nmindctrl\nuxl\nmayankyripathi32\n\n<a href=\"https://docs.google.com/spreadsheets/d/1dMMoQRQI023P31wYVbuG4gt-rPAYwah-nELLIqiQUpg/edit?usp=sharing\">Full 6.8.2 props list available here</a>"
+}

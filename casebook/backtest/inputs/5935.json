@@ -1,0 +1,8 @@
+{
+ "id": 5935,
+ "title": "Add Google Tag Manager to status.wordpress.org",
+ "component": "General",
+ "type": "defect (bug)",
+ "reporter": "jonoaldersonwp",
+ "description": "The site at status.wordpress.org omits our standard Google Tag Manager integration. This should be added."
+}

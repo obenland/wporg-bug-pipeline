@@ -1,0 +1,8 @@
+{
+  "id": 8251,
+  "title": "Ranked by impact, last %d days. should use _n()",
+  "component": "Make (Get Involved) / P2",
+  "type": "enhancement",
+  "reporter": "iworks",
+  "description": "File: wordpress.org/public_html/wp-content/themes/pub/wporg-breathe-2024/page-pledges.php\n\ntranslation:\n\n__( 'Ranked by impact, last %d days.', 'wporg-5ftf' ),\n\nShould use _n() instead __():\n\n_n( 'Ranked by impact, last %d day.', 'Ranked by impact, last %d days.', $window_days 'wporg-5ftf' ),"
+}

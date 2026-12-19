@@ -1,0 +1,8 @@
+{
+  "id": 7909,
+  "title": "Configure #core-build-test-tools in Core Trac",
+  "component": "Communication (Matrix, Slack, IRC)",
+  "type": "enhancement",
+  "reporter": "desrosj",
+  "description": "#core-build-test-tools has been created in Slack to serve as a home for discussions around our related tooling to bring some of these conversations out of DMs. New tickets, commits, and announce privileges need to be configured."
+}

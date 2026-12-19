@@ -1,0 +1,8 @@
+{
+  "id": 8308,
+  "title": "Counts mismatch on the wordpress.org photos directory",
+  "component": "Photo Directory",
+  "type": "enhancement",
+  "reporter": "hurairah922",
+  "description": "I recently uploaded another photo to WordPress.org Photos, and it has been published successfully.\n\nHowever, I noticed a mismatch between the photo count shown on my WordPress.org profile and the count shown in the Photos Directory.\n\nI’m attaching screenshots for reference. Could you please check why the counts are different?\n\n<a href=\"https://abuhurarrah.com/wp-content/uploads/2026/06/Screenshot-from-2026-06-16-22-04-06.png\"></a>\n<a href=\"https://abuhurarrah.com/wp-content/uploads/2026/06/Screenshot-from-2026-06-16-22-04-15.png\"></a>"
+}

@@ -1,0 +1,8 @@
+{
+  "id": 8399,
+  "title": "Update credits for 7.0.2 and 7.0.3",
+  "component": "API",
+  "type": "enhancement",
+  "reporter": "jorbin",
+  "description": "Let's celebrate the people who are contributing to WordPress Core!"
+}

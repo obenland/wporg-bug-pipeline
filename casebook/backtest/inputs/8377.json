@@ -1,0 +1,8 @@
+{
+  "id": 8377,
+  "title": "Add \"Needs Reproduction\" report to the official Core Reports page",
+  "component": "Trac",
+  "type": "enhancement",
+  "reporter": "nikunj8866",
+  "description": "The Test Team maintains a useful custom Trac report that isn't currently listed on the <a href=\"https://make.wordpress.org/core/reports/\">Core Reports page</a>:\n\nNeeds Reproduction\n- Existing report: <a href=\"https://core.trac.wordpress.org/report/69\">Report 69</a>\n\n- Lists bugs that need reproduction — tickets marked reporter-feedback, or tickets needing testing that don't yet have a patch.\n\n- Not currently listed on the Core reports page, and has no slug.\n\n- Requesting a slug such as /needs-reproduction.\n\nNote: the report previously proposed alongside this one, \"Patches Needing Testing,\" was reviewed and found already listed on the Core Reports page under Getting Started, so it's not included here.\n\nRelated GitHub issue: <a href=\"https://github.com/WordPress/test-handbook/issues/100\">test-handbook#100</a>"
+}

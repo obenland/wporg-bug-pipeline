@@ -1,0 +1,8 @@
+{
+ "id": 7881,
+ "title": "Improve Comment Reply",
+ "component": "Make (Get Involved) / P2",
+ "type": "defect (bug)",
+ "reporter": "pitamdey",
+ "description": "Url : <a href=\"https://make.wordpress.org/project/\">https://make.wordpress.org/project/</a>\n\nThere are a few points we can improve in the comment reply functionality:\n\nWhen we add a reply to a comment but don't submit it, and then open the reply section for another comment, the text from the previous reply still appears.\nWhen we add a reply text and cancel it, the text remains. Additionally, when we move to another comment to reply, the same text is still displayed.\n\nHere is the recording for better understanding :\n<a href=\"https://drive.google.com/file/d/1JDXMcU3yzfh3FYOPJFe0bA9Cp7d0ErNI/view?usp=sharing\">https://drive.google.com/file/d/1JDXMcU3yzfh3FYOPJFe0bA9Cp7d0ErNI/view?usp=sharing</a>"
+}

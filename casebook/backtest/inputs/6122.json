@@ -1,0 +1,8 @@
+{
+ "id": 6122,
+ "title": "Allow for retraction before moderation",
+ "component": "Photo Directory",
+ "type": "enhancement",
+ "reporter": "topher1kenobe",
+ "description": "In the list of unmoderated images, make a link to allow the submitter to retract (delete) it.  This would only exist for unmoderated photos."
+}

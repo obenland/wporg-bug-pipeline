@@ -1,0 +1,8 @@
+{
+ "id": 5641,
+ "title": "Add history log for themes status adjustments",
+ "component": "Theme Directory",
+ "type": "enhancement",
+ "reporter": "williampatton",
+ "description": "Creat a notes/history log in themes admin where status changes for themes are recorded.\n\nThings like initial upload date, go live date, author transfers and status changes between live/suspended/delisted etc.\n\nThis should be automated notes added when the state changes - no need for manual ability to add notes."
+}

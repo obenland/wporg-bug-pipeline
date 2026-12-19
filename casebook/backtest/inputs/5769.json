@@ -1,0 +1,8 @@
+{
+ "id": 5769,
+ "title": "Submit a new WP.org project",
+ "component": "General",
+ "type": "enhancement",
+ "reporter": "Benjamin_Zekavica",
+ "description": "Hallo I want to know how I could submit a new project for wordpress.org. I've been working on a solution online for the last few weeks. I have set up my own platform based on React.js. This is about a Gutenberg Block Online Generator. I would like to make this platform available to the community and the WordPress organisation.\n\n<a href=\"https://www.create-wp-blocks.com/\">https://www.create-wp-blocks.com/</a>\n\nPS: This is a first alpha version and still WIP."
+}

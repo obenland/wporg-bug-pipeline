@@ -1,0 +1,8 @@
+{
+ "id": 2531,
+ "title": "Broken link to mailing list on bbPress Trac",
+ "component": "Mailing Lists",
+ "type": "enhancement",
+ "reporter": "SergeyBiryukov",
+ "description": "<a href=\"https://bbpress.trac.wordpress.org/\">https://bbpress.trac.wordpress.org</a> says:\n\nThere is also an <a href=\"http://bbpress.trac.wordpress.org/timeline?daysback=90&max=50&format=rss\">RSS feed</a> and a <a href=\"http://lists.bbpress.org/mailman/listinfo/bbdev\">mailing list</a> for those interested.\n\nThe URL is <a href=\"http://lists.bbpress.org/mailman/listinfo/bbdev\">http://lists.bbpress.org/mailman/listinfo/bbdev</a>, which redirects to a 404 page: <a href=\"https://bbpress.org/mailman/listinfo/bbdev\">https://bbpress.org/mailman/listinfo/bbdev</a>.\n\nAny chance to revive that mailing list? Having an archive like that in Gmail is quite handy as a quick search tool.\n\nThere are active \"firehose\" lists for <a href=\"http://lists.wordpress.org/pipermail/wp-trac\">WordPress</a> and <a href=\"http://lists.wordpress.org/pipermail/buddypress-trac\">BuddyPress</a>, but not for bbPress. There were <a href=\"http://lists.wordpress.org/pipermail/bb-trac/\">bb-trac</a> and <a href=\"http://lists.wordpress.org/pipermail/bbdev/\">bbdev</a> in the past, but the latest activity in both is from 2009."
+}

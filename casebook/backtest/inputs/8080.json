@@ -1,0 +1,8 @@
+{
+  "id": 8080,
+  "title": "Improve permissions to manage comments",
+  "component": "Make (Get Involved) / P2",
+  "type": "enhancement",
+  "reporter": "SirLouen",
+  "description": "As per the <a href=\"https://make.wordpress.org/test/2025/09/02/test-chat-summary-august-28th-2025/\">latest biweekly meeting</a> in the Test Team (section 6.3), by unanimous decision it was concluded that users @krupajnanda, @oglekler, and @sirlouen should get enhanced permissions in the <a href=\"https://make.wordpress.org/test/\">Make Test P2 blog</a> to be able to moderate comments."
+}

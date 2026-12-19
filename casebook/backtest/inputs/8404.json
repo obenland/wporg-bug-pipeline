@@ -1,0 +1,8 @@
+{
+  "id": 8404,
+  "title": "Photo Directory: Simplify explanation to contributors for rejections due to potential copyright",
+  "component": "Photo Directory",
+  "type": "enhancement",
+  "reporter": "coffee2code",
+  "description": "The current notice to a photo contributor whose photo is rejected due to copyright is a bit over-explanatory.\n\nThe photo has been previously posted elsewhere, but due to our limited resources we are unable to verify its ownership. We require that you 'have the copyright or other legal ownership for any photo you submit'. This does not include posting photos created by others, even if their licensing is permissive in its use, since copyright is not conferred to you.\n\nIf you do have the copyright, we apologize, but hope you understand our abundance of caution. Reply to let us know and provide some verification of that fact and we can remove the block that would prevent you from resubmitting the photo.\n\nAdditionally, it directly invites the contributor to submit verification of ownership, which ultimately does not change the fate of the photo but does introduce extra work for moderators and the contributors who do so (who also occasionally submit too much verification).\n\nThe notice should be concise and conclusive.\n\nPR forthcoming to change it to:\n\nThe photo has been previously posted elsewhere so we are unable to accept it due to potential copyright and/or licensing conflicts.\n\nRequest for a change of the text originally proposed by @nilovelez."
+}

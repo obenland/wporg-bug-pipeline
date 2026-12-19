@@ -1,0 +1,8 @@
+{
+ "id": 6582,
+ "title": "Add new field in listing of projects",
+ "component": "Translate Site & Plugins",
+ "type": "enhancement",
+ "reporter": "psmits1567",
+ "description": "Currently if you open the plugin project list or one of the other listings, it does not show a field \"Changes requested\". It would be great if that field could be added in the header of a project or in the the details\nNow there is no way to see if within a project \"Changes requested\"  are present."
+}

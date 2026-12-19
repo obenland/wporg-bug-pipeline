@@ -1,0 +1,8 @@
+{
+  "id": 8192,
+  "title": "Grant @masteradhoc announce in #core-passwords",
+  "component": "Communication (Matrix, Slack, IRC)",
+  "type": "enhancement",
+  "reporter": "JeffPaul",
+  "description": "Please grant @masteradhoc access to announce /here in the #core-passwords channel as he's helping coordinate and lead meetings and efforts on the Two-Factor plugin."
+}

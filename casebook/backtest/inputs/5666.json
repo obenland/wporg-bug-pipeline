@@ -1,0 +1,8 @@
+{
+ "id": 5666,
+ "title": "Contributed Plugins/Themes security advisory news feed",
+ "component": "General",
+ "type": "defect (bug)",
+ "reporter": "sandykadam",
+ "description": "Hi There,\n\nIt would be great if we can have news feed for any security advisories or releases on security issues of plugins/themes so that it will help developers to know.\n\nThere is similar to what Drupal.org does for any user contributed modules/themes - <a href=\"https://www.drupal.org/security/contrib\">https://www.drupal.org/security/contrib</a>\n\nThanks & regards,\nSandeep"
+}

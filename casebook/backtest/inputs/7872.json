@@ -1,0 +1,8 @@
+{
+ "id": 7872,
+ "title": "Change CSS thumbnail aspect ratio to 3/2",
+ "component": "Photo Directory",
+ "type": "enhancement",
+ "reporter": "nilovelez",
+ "description": "With the new theme the aspect ratio of the thumbnails to 16:9, forcing it via CSS\n\n<figure style=\"aspect-ratio:16/9;\">\n\nThis causes a lot of images to be cropped too tight.\n\nConsidering that 3:2 is a very common aspect ratio, and it is a middle ground between 19:9 and 4:3, the proposed solution is to change the CSS aspect ratio to 3/2\n\n<figure style=\"aspect-ratio:3/2;\">"
+}

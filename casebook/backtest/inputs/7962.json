@@ -1,0 +1,8 @@
+{
+  "id": 7962,
+  "title": "Error Log Download Visibility After Theme Upload",
+  "component": "Theme Directory",
+  "type": "feature request",
+  "reporter": "nikitasolanki1812",
+  "description": "When uploading a theme at <a href=\"https://wordpress.org/themes/upload/\">https://wordpress.org/themes/upload/</a>, the system runs automated checks and generates a log file listing warnings and coding standard errors.\n\nCurrently, after the initial upload:\n\nThe error log is available via a button to download.\n\nHowever, when revisiting or refreshing the page (or reuploading the theme), the error log is not visible a second time.\n\nThis makes it difficult for users to review issues twice or download the log again if missed the first time.\n\nSuggestion: Please provide a Download button for the error log so users can download and review the log a second time. This helps theme authors double-check issues after the initial upload, especially if they missed the log the first time or accidentally closed the page."
+}

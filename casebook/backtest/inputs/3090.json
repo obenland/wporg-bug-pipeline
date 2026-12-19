@@ -1,0 +1,8 @@
+{
+ "id": 3090,
+ "title": "WordPress.org API not accessible over IPv6",
+ "component": "API",
+ "type": "enhancement",
+ "reporter": "deaky",
+ "description": "We run multiple WordPress instances on hosts which are IPv6 only. These websites are used internally where we recently transitioned to IPv6 completely and disabled IPv4 for simplicity.\nUnfortunately your <a href=\"https://codex.wordpress.org/WordPress.org_API\">API</a> at api.wordpress.org does not seem to support IPv6. At least it doesn't have any AAAA records set. Therefore we are not able to use WordPress features like auto updates or plugin installation which connect to your API.\nYou’d make maintaining our WP instances a lot easier if you added support for IPv6 to your API."
+}

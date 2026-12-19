@@ -1,0 +1,8 @@
+{
+ "id": 6628,
+ "title": "Memorialization of profiles",
+ "component": "Profiles",
+ "type": "enhancement",
+ "reporter": "tobifjellner",
+ "description": "I'd like to suggest memorialization of profiles:\n\nFrom a security perspective, this would enable us to effectively block all attempts of logging in to/abusing a deceased contributor's account, which may have been appointed various additional capabilities.\n\nFrom a community perspective, we would be able to show a \"memorialized\" status in the profile and various other places (like lists of translation editor, or with a badge next to posts/replies in the forums).\n\nThis way, we could also make sure that we block any notification emails to the contributors email."
+}

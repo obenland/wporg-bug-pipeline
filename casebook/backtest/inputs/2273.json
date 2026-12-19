@@ -1,0 +1,8 @@
+{
+ "id": 2273,
+ "title": "Screenshot UI for plugin directory",
+ "component": "Plugin Directory",
+ "type": "enhancement",
+ "reporter": "hlashbrooke",
+ "description": "The screenshot UI in the new plugin directory is good, but it could do with a couple of tweaks to make it more streamlined.\n\nI'll refer to this plugin of mine as an example as it has a lot (too many!) screenshots: <a href=\"https://wordpress.org/plugins-wp/seriously-simple-podcasting/\">https://wordpress.org/plugins-wp/seriously-simple-podcasting/</a>\n\n- The number of screenshots should be limited. I believe this has been discussed before, but a limit of 4-6 images would be best I think. Once that is done, then the thumbnail carousel images should be resized to fit exactly the maximum number of screenshots under the displayed image.\n\n- When the displayed image changes, the image height should be changed with an animated slide (even if it's a fast one) to prevent jarring UI changes when images of vastly different heights are used.\n\n- We should add a lightbox to the displayed image so people can see it more clearly in cases where the image contains small text. Something like the Featherlight lightbox library might be good as it has a very minimal UI that won't look out of place in the new directory.\n\nThose updates would make the screenshot UI a whole lot smoother and easier to use."
+}

@@ -1,0 +1,8 @@
+{
+  "id": 8242,
+  "title": "Suggestion: Improve Visibility of Sign Up / Log In Options on the Homepage",
+  "component": "General",
+  "type": "feature request",
+  "reporter": "hardik5960",
+  "description": "Hello Team,\n\nI recently noticed an area where we could potentially improve the onboarding experience for new users. Currently, when an unregistered user or a new developer visits the <a href=\"https://wordpress.org/\">https://wordpress.org/</a> homepage, there isn't a clearly visible option to sign up or log in.\n\nIf someone wants to create a new account to join the community, finding the registration path isn't as straightforward as it could be. My suggestion is to add direct navigation links for \"Sign Up\" and \"Log In\" prominently on the homepage to make the process completely seamless and welcoming."
+}

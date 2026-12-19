@@ -1,0 +1,8 @@
+{
+ "id": 4890,
+ "title": "If someone has never posted on the forums, they don't exist as a user, and thus can't be assigned as helphub editors/managers",
+ "component": "HelpHub (wordpress.org/documentation)",
+ "type": "enhancement",
+ "reporter": "cristiano.zanca",
+ "description": "The new HelpHub documentation is growing and locale WordPress are also adopting it\n\nIn the italian Helphub when we started creating new editors this situation emerged:\n\nif the wp.org user has no forum role, no helphub role could be applied\n\nshared the issue with @fierevere @nao @clorith"
+}

@@ -1,0 +1,8 @@
+{
+ "id": 6723,
+ "title": "Require source and map files for JS",
+ "component": "Plugin Directory",
+ "type": "feature request",
+ "reporter": "kkmuffme",
+ "description": "One of the core values of WP is being an open ecosystem.\n\nWith more and more plugins using WP blocks or other JS (react), the amount of plugins/themes shipped without core JS files and maps increases.\n\nThese plugins/themes are therefore a closed box - any console errors are unactionable (since it's from minified JS without a map) and the plugin can also not be extended easily (since the source code is obfuscated in the minified JS)\n\nTherefore I suggest that:\n\n- plugins/themes listed in the directory must contain .map files for minified/obfuscated JS\n\n- plugins/themes listed in the directory must contain unminified/unobfuscated source JS (or coffee/ts/...) files\n\n- plugins/themes listed in the directory must not contain obfuscated PHP (I think that's the case already now?)\n\nThis should obviously also apply for WP core."
+}

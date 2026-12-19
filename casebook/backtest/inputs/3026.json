@@ -1,0 +1,8 @@
+{
+ "id": 3026,
+ "title": "Access to WP-CLI profile badge management",
+ "component": "Profiles",
+ "type": "enhancement",
+ "reporter": "schlessera",
+ "description": "As one of the WP-CLI team reps, I'd like to be able to manage the WP-CLI profile badges for our contributors.\n\nSo far, there's no automated mechanism to add the relevant profile badges to WP-CLI contributors, as development happens on GitHub.\n\nI'm also not quite sure yet whether we can completely automate this, as account names don't always match up between wordpress.org and GitHub.\n\nFor these reasons, I'd like to have the above access, so that I can manage this manually until we've been able to discuss/implement a better solution."
+}

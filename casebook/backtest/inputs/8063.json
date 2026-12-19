@@ -1,0 +1,8 @@
+{
+  "id": 8063,
+  "title": "Remove redirect on enterprise/education page",
+  "component": "WordPress.org Site",
+  "type": "feature request",
+  "reporter": "piyopiyofox",
+  "description": "At the moment when you go to <a href=\"https://wordpress.org/education\">https://wordpress.org/education</a> it redirects you to <a href=\"https://wordpress.org/enterprise/education\">https://wordpress.org/enterprise/education</a>. We are looking to create a landing page at wordpress.org/education that will host information about all the new education initiatives going on in WordPress. Therefore, help remove the redirect to wordpress.org/enterprise/education so that we can stand up a landing page at wordpress.org/education.\n\nNote that we would like to repurpose relevant information on wordpress.org/enterprise/education, so this page should stay online for now."
+}
