@@ -2,8 +2,7 @@
   "repo": null,
   "status": "skip",
   "summary": "LLM api for llm optimized style guides/glossaries",
-  "path": "",
-  "reason": "out of scope",
-  "ticket_updated": "2026-12-18T15:38:05Z",
-  "updated": "2026-12-18T19:52:16Z"
+  "reason": "closed",
+  "pr": "https://meta.trac.wordpress.org/ticket/8541",
+  "updated": "2026-12-19T19:52:02Z"
 }
