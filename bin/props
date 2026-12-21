@@ -4,9 +4,10 @@
 #
 # Each <user> is a WordPress.org username, or gh:<login> for a GitHub account; a login linked to a
 # WordPress.org account is credited as that account. In a repo whose workflows run Props Bot
-# (`"props": "bot"` in repos.json), this waits for the bot's comment, posts one
+# (`"props": "bot"` in repos.json), this posts one
 # `@propsbot add <user>@git.wordpress.org` line per person (the suffix means the WordPress.org user,
-# never a GitHub account of the same name), and checks the bot's Props line, posting `@propsbot
+# never a GitHub account of the same name) without waiting for the bot, which cannot read Trac
+# and so may not comment until then, and checks the bot's Props line, posting `@propsbot
 # refresh` once if names are missing. Elsewhere it adds a `Props <user>, <user>.` line to the PR body.
 # Prints {"props": [...], "props_verified": true|false|null} for the claim.
 #
@@ -105,13 +106,10 @@ def main():
 		print(json.dumps({'props': names, 'props_verified': None}))
 		return
 
-	# The bot reruns on every push and comment; commands posted before its first run still count, but waiting keeps the check honest.
-	if not wait(240, lambda: bot_comment(path)):
-		print(json.dumps({'props': names, 'props_verified': False, 'reason': 'no Props Bot comment'}))
-		return
+	# Post first: Props Bot cannot read Trac, so on a ticket-only PR it comments only after these commands.
 	commands = [f"@propsbot add {n[3:]}" if n.startswith('gh:') else f'@propsbot add {n}@git.wordpress.org' for n in names]
 	gh('-X', 'POST', f'{path}/comments', '-f', 'body=' + '\n'.join([*commands, OWN]))
-	ok = wait(120, lambda: not missing(names, (bot_comment(path) or {}).get('body', '')))
+	ok = wait(240, lambda: not missing(names, (bot_comment(path) or {}).get('body', '')))
 	if not ok:
 		gh('-X', 'POST', f'{path}/comments', '-f', f'body=@propsbot refresh\n{OWN}')
 		ok = wait(120, lambda: not missing(names, (bot_comment(path) or {}).get('body', '')))
