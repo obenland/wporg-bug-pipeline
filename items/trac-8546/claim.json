@@ -1,6 +1,12 @@
 {
-  "status": "working",
+  "status": "pr-open",
   "repo": "wordpress.org",
-  "run": "cse_01YBAW4rJKT1pBiDDwWtmWjr",
-  "updated": "2026-12-21T20:15:30Z"
+  "pr": "https://github.com/WordPress/wordpress.org/pull/1484",
+  "risk": "needs-review",
+  "props": [
+    "nilovelez",
+    "Clorith"
+  ],
+  "props_verified": false,
+  "updated": "2026-12-21T20:27:39Z"
 }
