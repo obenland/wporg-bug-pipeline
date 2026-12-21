@@ -1,0 +1,9 @@
+{
+  "repo": "wordpress.org",
+  "status": "routed",
+  "summary": "Serve Happy: Update SECURE_PHP and SUPPORTED_PHP to match PHP's support dates",
+  "path": "wordpress.org/public_html/wp-content/mu-plugins/pub/servehappy-config.php",
+  "reason": "The SUPPORTED_PHP and SECURE_PHP constants are defined in this file; the ticket gives the new values.",
+  "ticket_updated": "2026-12-21T19:49:36Z",
+  "updated": "2026-12-21T19:52:18Z"
+}
