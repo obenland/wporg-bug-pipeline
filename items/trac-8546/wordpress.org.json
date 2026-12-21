@@ -1,0 +1,5 @@
+{
+  "status": "ready",
+  "reason": "servehappy-config.php still sets SECURE_PHP 8.1 and SUPPORTED_PHP 8.3, so the live API reports PHP 8.1 as secure; bump them to the values from PHP support dates.",
+  "updated": "2026-12-21T20:13:17Z"
+}
