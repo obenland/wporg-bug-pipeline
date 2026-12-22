@@ -14,7 +14,8 @@
 #
 # With the repo's `backlog` enabled in repos.json, the slots new items leave fill with open issues
 # filed before the baseline, most recently updated first. Their lines carry "backlog": <mode>. An
-# issue with one of the profile's skip_labels is recorded skip "out of scope" here, with no model run.
+# issue with one of the profile's skip_labels is recorded skip "out of scope" here, with no model run,
+# unless Matt reported or commented on it.
 # In triage mode a ready backlog item stays decided. In fix mode it comes back to be fixed while the
 # repo has fewer than max_open_prs open claude/* PRs; its line carries "pr_room", the PRs left under the cap.
 # The run's limit is the backlog's batch, or 8 without one.
@@ -138,7 +139,7 @@ def github_issues(repo, since):
 
 
 def backlog_issues(repo, since):
-	"""Open, unassigned issues filed up to the baseline, most recently updated first, each with its label names."""
+	"""Open, unassigned issues filed up to the baseline, most recently updated first, each with its label names and reporter."""
 	issues = existing_pr.gh_list(f'repos/WordPress/{repo}/issues?state=open&sort=updated&direction=desc')
 	if issues is None:
 		print(f'intake: GitHub backlog for {repo} unavailable', file=sys.stderr)
@@ -148,7 +149,7 @@ def backlog_issues(repo, since):
 		if 'pull_request' in i or i.get('assignees'):
 			continue
 		if i['created_at'] <= since:
-			yield issue(repo, i), {l['name'] for l in i.get('labels', [])}
+			yield issue(repo, i), {l['name'] for l in i.get('labels', [])}, i['user']['login']
 
 
 def routed_tickets(repo):
@@ -213,14 +214,20 @@ def backlog(repo, conf, since, slots, writes):
 		extra['pr_room'] = room
 
 	ready, fresh = [], []
-	for item, labels in backlog_issues(repo, since):
+	for item, labels, reporter in backlog_issues(repo, since):
 		key = item['key']
 		if claim_held(key, item['updated_at']):
 			continue
 		if labels & skip_labels and unanswered(item, repo):
-			if not decided_since(key, repo, item['updated_at'], fixable=False):
+			if decided_since(key, repo, item['updated_at'], fixable=False):
+				continue
+			comments = existing_pr.gh_list(f"repos/WordPress/{repo}/issues/{item['number']}/comments")
+			# Unreadable comments could hide Matt's; the next run tries again.
+			if comments is None:
+				continue
+			if 'm' not in {reporter, *(c['user']['login'] for c in comments if c['user'])}:
 				writes.append((f'items/{key}/{repo}.json', {'status': 'skip', 'reason': 'out of scope'}))
-			continue
+				continue
 		if decided_since(key, repo, item['updated_at'], fixable=room > 0):
 			continue
 		d = read(f'items/{key}/{repo}.json')
