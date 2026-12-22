@@ -20,16 +20,18 @@ guard_files='bin/(retro-guard|pre-push|preflight)'
 refuse() { echo "pre-push: refusing to push $remote_ref: $*" >&2; exit 1; }
 # Same repo, whatever the credentials, case, or .git suffix.
 norm() { local u=${1,,}; u=${u%/}; u=${u%.git}; sed -E 's#^([a-z]+://)[^/@]*@#\1#' <<<"$u"; }
-# Whether this run's list has the branch, for the repository of that name.
-is_listed() { local u=${url%/}; u=${u%.git}; grep -qxF "${u##*/} $remote_ref" "$HOME/.wporg-pipeline-branches" 2>/dev/null; }
+# Whether this run's list has the branch, for that <owner>/<repo>.
+is_listed() { grep -qxF "$(sed -E 's#/$##; s#\.git$##; s#.*[/:]([^/:]+/[^/:]+)$#\1#' <<<"$url") $remote_ref" "$HOME/.wporg-pipeline-branches" 2>/dev/null; }
 is_pipeline() { [[ -n $pipeline_remote && $(norm "$url") == "$(norm "$pipeline_remote")" ]]; }
 
 while read -r local_ref local_sha remote_ref remote_sha; do
 	[[ $local_sha =~ ^0+$ ]] && refuse "deletions are not allowed"
-	if [[ $remote_ref != refs/heads/claude/* ]]; then
-		is_listed || refuse "only claude/* branches"
+	# Listed first: an owner's PR may well be on a claude/* branch of its own.
+	if is_listed; then
 		[[ $remote_ref =~ ^refs/heads/(trunk|main|master|develop|production|build.*|deploy.*|gh-pages)$ ]] && refuse "a default or build branch"
 		git merge-base --is-ancestor "$remote_sha" "$local_sha" || refuse "an owner's branch is never force-pushed"
+	elif [[ $remote_ref != refs/heads/claude/* ]]; then
+		refuse "only claude/* branches"
 	fi
 	if [[ -e $HOME/.wporg-pipeline-retro ]]; then
 		[[ $remote_ref == refs/heads/claude/retro-* || $remote_ref == refs/heads/claude/state ]] \

@@ -93,6 +93,9 @@ def check(key, claim):
 	reviews = [r for r in gh(f'{base_path}/pulls/{n}/reviews?per_page=100') or [] if r.get('body') or r['state'] == 'CHANGES_REQUESTED']
 	inline = gh(f'{base_path}/pulls/{n}/comments?per_page=100') or []
 	comments = gh(f'{base_path}/issues/{n}/comments?per_page=100') or []
+	if own:
+		# The owner's replies and Props Bot commands ask nothing of the shepherd.
+		reviews, inline, comments = ([c for c in cs if c['user']['login'] != pr['user']['login']] for cs in (reviews, inline, comments))
 	if any(is_feedback(r, seen, False) for r in reviews + comments) or any(is_feedback(c, seen, True) for c in inline):
 		reasons.append('feedback')
 
@@ -113,7 +116,7 @@ def check(key, claim):
 	if not reasons:
 		return None
 	return {
-		'key': key, 'repo': repo, 'number': int(n), 'pr': claim['pr'], 'branch': pr['head']['ref'],
+		'key': key, 'repo': repo, 'number': int(n), 'pr': claim['pr'], 'branch': pr['head']['ref'], 'push_to': pr['head']['repo']['full_name'],
 		'head': head, 'reasons': reasons, 'since': seen,
 	}
 

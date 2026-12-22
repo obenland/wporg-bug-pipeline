@@ -16,6 +16,8 @@ BIN="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 target=${1:?Usage: preflight <repo|router|shepherd|retro> [--since <ts>]}
 now=$(date -u +%Y-%m-%dT%H:%M:%SZ)
 
+# Only a shepherd run fills this list, so a reused machine must not hand it to another run.
+rm -f "$HOME/.wporg-pipeline-branches"
 command -v jq >/dev/null || apt-get install -y -qq jq >/dev/null
 "$BIN/cloud-setup" >/dev/null
 
@@ -24,7 +26,7 @@ if [[ $target == router ]]; then
 elif [[ $target == shepherd ]]; then
 	work=$("$BIN/shepherd-intake" --limit 4)
 	# The pre-push hook reads this: the branches of the owner's own PRs on this run's list, which are not claude/*.
-	jq -r 'select(.key | startswith("pr-")) | "\(.repo) refs/heads/\(.branch)"' <<<"$work" > "$HOME/.wporg-pipeline-branches"
+	jq -r 'select(.key | startswith("pr-")) | "\(.push_to) refs/heads/\(.branch)"' <<<"$work" > "$HOME/.wporg-pipeline-branches"
 elif [[ $target == retro ]]; then
 	status=0
 	work=$("$BIN/retro-intake" "${@:2}") || status=$?
