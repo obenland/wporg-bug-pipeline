@@ -38,6 +38,8 @@ For each line preflight printed. An item whose `items/<key>/$REPO.json` already 
 - `"backlog":"triage"`: record the decision and stop. Never claim, branch, or open a PR for it. Run the second opinion (step 2.4) only for an item you record `ready`.
 - `"backlog":"fix"`: a `ready` one is fixed in step 3 like a new item, within its `pr_room`.
 
+**Answered items** carry `"answer"`: an earlier run recorded the item `needs-decision`, and the owner answered its question (the question is in `items/<key>/$REPO.json`). The answer is the owner's direction and binds like a committer's. Triage the item again with it: `ready` when the answer says to go ahead, in the shape it gives, or `skip` with the answer as the reason when it says no. Ask again only when the answer leaves the question open.
+
 **Fix requests** carry `"source":"pipeline"`, with `problem` and `fix` in place of a thread: a defect in this repository that got in an earlier run's way, queued by a worker or the retro (step 4). They come first. There is no thread, reporter, or other PR to check, so step 2.1 and the PR check in step 2.2 do not apply. Confirm the problem still happens on the default branch, reproducing it as the request says, then triage as usual: `already-fixed` when it no longer does, and `ready` when the fix holds up, in the request's shape or a better one.
 
 1. **Read the whole item.** The early thread is where committers give direction. Trac: `$P/bin/trac getTicket '{"id": N, "commentLimit": 500}'`. GitHub: `gh api repos/WordPress/$REPO/issues/N` and every comment, `gh api --paginate repos/WordPress/$REPO/issues/N/comments`.
@@ -66,7 +68,8 @@ For each line preflight printed. An item whose `items/<key>/$REPO.json` already 
 
    - `already-fixed`: the defect is gone. Add `"evidence":"<the commit, PR, or check that shows it>"`.
    - `obsolete`: the page, feature, or code it describes is gone or replaced. Add `"evidence":"<what replaced it, or where it went>"`.
-   - `needs-decision`: only a product decision blocks it. Add `"question":"<the one open question>"`.
+   - `needs-decision`: only a product decision blocks it. Add `"question":"<the one open question>"` and `"recommendation":"<the answer you would give, and why in one sentence>"`. Base it on how the team decided similar requests, from the thread and `$P/casebook/` once that is on trunk, and say so when you have nothing to base it on.
+   - Never record `answered` yourself; only the owner does, with `$P/bin/decide`.
    - A security, content, or ops item is still `skip` "out of scope", never `already-fixed` or `obsolete`.
    - These go to maintainers through `$P/bin/digest`, so write evidence and questions a maintainer can act on without the thread.
 

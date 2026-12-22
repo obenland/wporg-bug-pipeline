@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+#
+# decide <ticket or issue URL, or key> "<answer>" — answer the open question of an item that needs a decision.
+#
+# Records the owner's answer next to the question; the repository's next run takes the item up first and follows
+# it. bin/digest --decisions lists the open questions. For a person: a run never answers its own question. The
+# state is public, so the answer is too.
+#
+set -euo pipefail
+
+BIN="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+item=${1:-} answer=${2:-}
+[[ -n $item && $answer =~ [^[:space:]] && $# == 2 ]] || { echo 'Usage: decide <ticket or issue URL, or key> "<answer>"' >&2; exit 2; }
+
+case $item in
+	https://meta.trac.wordpress.org/ticket/*) key=trac-${item##*/} ;;
+	https://github.com/WordPress/*/issues/*)  key=${item#https://github.com/WordPress/}; key=gh-${key/\/issues\//-} ;;
+	*) key=$item ;;
+esac
+
+found=""
+while read -r path; do
+	[[ -n $path ]] || continue
+	decision=$("$BIN/state" get "$path")
+	[[ $(jq -r '.status // empty' <<<"$decision") == needs-decision ]] || continue
+	"$BIN/state" put "$path" "$(jq -c --arg a "$answer" '. + {status: "answered", answer: $a}' <<<"$decision")"
+	echo "decide: answered $(jq -r '.question // .reason' <<<"$decision")"
+	found=1
+done < <("$BIN/state" ls "items/$key")
+[[ -n $found ]] || { echo "decide: $key has no open question" >&2; exit 1; }

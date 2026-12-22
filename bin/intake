@@ -10,6 +10,7 @@
 # repo already decided on it and nothing changed on the item since. Label, type, milestone, and project
 # edits are not changes. One that someone else already has an open PR or patch for is recorded as
 # skipped, and comes back if that PR closes unmerged.
+# An item whose open question the owner answered (bin/decide) goes first, and its line carries the "answer".
 #
 # With the repo's `backlog` enabled in repos.json, the slots new items leave fill with open issues
 # filed before the baseline, most recently updated first. Their lines carry "backlog": <mode>. An
@@ -78,11 +79,19 @@ def decided_since(key, repo, item_updated, fixable=True):
 	# A ready item that did not fit in an earlier run's fix budget comes back until it is claimed.
 	if d.get('status') == 'ready' and fixable:
 		return False
+	if d.get('status') == 'answered':
+		return False
 	if d.get('pr') and existing_pr.pr_state(d['pr']) == 'closed':
 		return False
 	if parse_ts(d['updated']) >= parse_ts(item_updated):
 		return True
 	return key.startswith('gh-') and not changed_since(key, d['updated'])
+
+
+def answer(key, repo):
+	"""The owner's answer to the item's open question, or None."""
+	d = read(f'items/{key}/{repo}.json') or {}
+	return d.get('answer') if d.get('status') == 'answered' else None
 
 
 def changed_since(key, ts):
@@ -211,6 +220,7 @@ def backlog(repo, conf, since, slots, writes):
 		d = read(f'items/{key}/{repo}.json')
 		(ready if room > 0 and d and d.get('status') == 'ready' else fresh).append(item)
 
+	fresh.sort(key=lambda i: not answer(i['key'], repo))
 	# Items already triaged ready go first, as many as the run could fix; the rest wait for room.
 	listed = take(ready, min(room, FIXES, slots), repo, writes)
 	listed += take(fresh, slots - len(listed), repo, writes)
@@ -241,6 +251,7 @@ def main():
 			continue
 		found.append(item)
 	found.sort(key=lambda i: i['updated_at'], reverse=True)
+	found.sort(key=lambda i: not answer(i['key'], repo))
 	# A fix request is a defect that already got in a run's way, so it goes first.
 	found = [i for i in fix_requests(repo) if not claim_held(i['key'], i['updated_at']) and not decided_since(i['key'], repo, i['updated_at'])] + found
 	listed = take(found, limit, repo, writes)
@@ -254,7 +265,8 @@ def main():
 		else:
 			subprocess.run([os.path.join(BIN, 'state'), 'put-many'], input=lines, capture_output=True, text=True, check=True)
 	for item in listed:
-		print(json.dumps(item))
+		reply = answer(item['key'], repo)
+		print(json.dumps({**item, 'answer': reply} if reply else item))
 	if unavailable:
 		sys.exit(3)
 
