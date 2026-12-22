@@ -10,7 +10,8 @@
 #    standalone suites through vendor/bin/phpunit, WordPress suites through wp-env.
 # 3. A smoke request against each started environment's front page.
 # An environment whose database predates its config fails with an undefined WPORG_*_BLOGID constant;
-# it is destroyed and run once more. Exits 4 when suites were left out because Docker is not running.
+# it is destroyed and run once more. Without Docker, the suites that need it
+# are left out, and it exits 4 when everything else passed, 5 when something failed.
 #
 #   --suite <key>   run only this suite from .github/unit-tests-suites.yml (repeatable)
 #   --all           run every suite, not just the ones the branch touches
@@ -160,7 +161,7 @@ fi
 
 if (( no_docker )); then
 	warn "$no_docker suite(s) for $branch could not run without Docker; the other checks $([[ $rc == 0 ]] && echo passed || echo failed)."
-	exit 4
+	exit $(( 4 + rc ))
 elif [[ $rc == 0 && $skipped == 0 ]]; then ok "All checks passed for $branch."
 elif [[ $rc == 0 ]]; then warn "Checks passed for $branch, but $skipped suite(s) could not run."
 else warn "Checks failed for $branch; see above."; fi

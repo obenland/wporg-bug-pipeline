@@ -9,8 +9,8 @@
 # The default checkout is the sibling of this repo named <repo>.
 #
 # When a check needs Docker and the daemon is gone, it restarts dockerd through cloud-setup in the cloud (a
-# container restart); a local run starts Docker itself. Without Docker it exits 4, on wordpress.org after
-# running what doesn't need it. Before the checks it also
+# container restart); a local run starts Docker itself. Without Docker it exits 4; on wordpress.org it
+# first runs what doesn't need Docker, and exits 5 when that failed. Before the checks it also
 # starts the profile's `services`: `mariadb` runs mariadb:lts on 127.0.0.1:3306 (root/root) with its
 # `databases`. Afterwards it puts back tracked files the checks rewrote (a build's output, a lock file), so
 # they never end up in a fix's commit.

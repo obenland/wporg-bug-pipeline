@@ -129,10 +129,12 @@ open_pr() {
 		finish "$pr" 1 "blocked: uncommitted changes in $path" || true
 		die "$path has uncommitted changes; commit or stash them, then rerun."
 	fi
-	if ! git -C "$path" merge -q --ff-only "$head" 2>/dev/null; then
+	# A fix commit on a reviewed head waits there to be pushed; any other commit the PR lacks would be taken for one.
+	if ! git -C "$path" merge -q --ff-only "$head" 2>/dev/null ||
+		[[ $(git -C "$path" rev-parse HEAD) != "$head" && ( -n $force || $(state_get "$key" reviewed_head) != "$head" ) ]]; then
 		event pipeline blocked "$pr" "diverged worktree"
 		finish "$pr" 1 "blocked: $path has commits that are not in the PR; push them, or drop them with: git -C $path reset --hard $head" || true
-		die "$path and the PR have moved apart."
+		die "$path has commits that are not in the PR."
 	fi
 }
 
@@ -234,11 +236,12 @@ cmd_run() {
 	reviewed=$(state_get "$key" reviewed_head)
 	if [[ $reviewed == "$head" && -z $force ]]; then
 		log "Head already reviewed; skipping review."
-	elif "$BIN/wporg-review" --repo "$WPORG_REPO_NAME" "$pr" "${trust_flags[@]+"${trust_flags[@]}"}"; then
+	elif "$BIN/wporg-review" --repo "$WPORG_REPO_NAME" "$pr" --head "$head" "${trust_flags[@]+"${trust_flags[@]}"}"; then
 		state_set "$key" '.reviewed_head = $h' --arg h "$head"
 	else
 		# An API error leaves the worktree as it was and is worth a retry; commits or edits left behind need a person.
 		rc=1; review_failed=1
+		state_set "$key" '.reviewed_head = null'
 		if clean_tree "$path" && [[ $(git -C "$path" rev-parse HEAD) == "$head" ]]; then transient=true; fi
 	fi
 
@@ -270,7 +273,7 @@ cmd_run() {
 			verdict="ready: pushed $unpushed fix commit(s)"; unpushed=0
 		fi
 	elif [[ -n $review_failed ]]; then
-		verdict="failed: the review did not finish$([[ $transient == true ]] || echo "; look at what it left in $path, then drop it with: git -C $path reset --hard $head")"
+		verdict="failed: the review did not finish$([[ $transient == true ]] || echo "; $path has changes that are not in the PR, look through them first")"
 	elif [[ $rc != 0 && $unpushed -gt 0 ]]; then
 		verdict="failed${checks_failed:+: $checks_failed}, with $unpushed unpushed fix commit(s); once the checks pass: $(push_cmd)"
 	elif [[ $rc != 0 ]]; then

@@ -11,6 +11,8 @@ import unittest
 
 from test_retro import BIN, StateRepo, git
 
+# The sections every record has.
+REPORT = '## Findings (round 1)\n\nNone.\n\n## Triage (round 1)\n\nNone.\n\n'
 LOCAL = os.path.join(os.path.dirname(BIN), 'local', 'bin')
 FAKE_GH = """#!/bin/sh
 case "$1 $2" in
@@ -71,7 +73,7 @@ class LocalReviewTest(unittest.TestCase):
 		git(self.repo, 'commit', '-q', '-m', subject)
 		return git(self.repo, 'rev-parse', 'HEAD').strip()
 
-	def review(self, author, work, report='## Findings (round 1)\n\nNone.', command=('wporg-review', '7'), checks='0'):
+	def review(self, author, work, report=REPORT, command=('wporg-review', '7'), checks='0'):
 		pr = os.path.join(self.dir, 'pr.json')
 		with open(pr, 'w') as f:
 			json.dump({'headRefName': 'fix/thing', 'headRefOid': self.head, 'headRepository': {'name': 'wporg-make'},
@@ -89,11 +91,12 @@ class LocalReviewTest(unittest.TestCase):
 
 	def test_someone_elses_code_gets_no_shell_and_its_fix_is_committed(self):
 		"""Text in a contributor's diff could otherwise have commands run on the owner's machine."""
-		out = self.review('someone', 'echo three > a.php', '## Triage (round 1)\n\n- Fixed.\n\nCommit subject: Fix the thing')
+		out = self.review('someone', 'echo three > a.php', REPORT + 'Commit subject: Fix the thing')
 		self.assertEqual(out.returncode, 0, out.stderr)
 		self.assertEqual(self.args[self.args.index('--tools') + 1], 'Read,Grep,Glob,Edit,Write,Agent')
 		self.assertEqual(self.args[self.args.index('--permission-mode') + 1], 'default')
-		self.assertIn('Read(~/.ssh/**)', json.loads(self.args[self.args.index('--settings') + 1])['permissions']['deny'])
+		# The owner's settings allow reading any file, so they stay out.
+		self.assertEqual(self.args[self.args.index('--setting-sources') + 1], '')
 		self.assertEqual(self.subjects(), ['Fix the thing'])
 
 	def test_your_own_pr_gets_a_shell_that_cannot_push(self):
@@ -115,14 +118,14 @@ class LocalReviewTest(unittest.TestCase):
 
 	def test_findings_are_saved_when_the_edits_cannot_be_committed(self):
 		"""The reply may leave out the subject line, and the review would have to be run and paid for again."""
-		out = self.review('someone', 'echo three > a.php', '## Triage (round 1)\n\n- Fixed.\n\n**Commit subject: Fix**')
+		out = self.review('someone', 'echo three > a.php', REPORT + '- Fixed.\n\n**Commit subject: Fix**')
 		self.assertIn('named no commit subject', out.stderr)
 		with open(os.path.join(self.dir, '.cache', 'wporg-pipeline', 'reviews', 'wporg-make-7.md')) as f:
 			self.assertIn('- Fixed.', f.read())
 
 	def test_a_worktree_the_pr_has_moved_past_is_not_reviewed(self):
 		"""The old code would be reviewed and the PR's new head recorded as done, so nobody would look at it."""
-		self.review('someone', 'echo three > a.php', 'Commit subject: Fix the thing')
+		self.review('someone', 'echo three > a.php', REPORT + 'Commit subject: Fix the thing')
 		git(self.repo, 'checkout', '-q', '--detach', self.head)
 		self.head = self.commit('b.php', 'new\n', 'More')
 		git(self.repo, 'push', '-q', 'origin', 'HEAD:refs/heads/fix/thing', 'HEAD:refs/pull/7/head')
@@ -130,6 +133,22 @@ class LocalReviewTest(unittest.TestCase):
 		out = self.review('someone', 'true', command=('wporg-pipeline', 'run', '7'))
 		self.assertIn('has commits that are not in the PR', out.stdout, out.stderr)
 		self.assertFalse(os.path.exists(os.path.join(self.dir, 'args.prompt')))
+
+	def test_a_session_that_did_not_review_does_not_count(self):
+		"""It ends without an error and with a clean tree, and a head recorded as reviewed is never looked at again."""
+		run = ('wporg-pipeline', 'run', '7')
+		out = self.review('me', 'true', 'I could not start the reviewer subagent.', command=run)
+		self.assertIn('the review did not finish', out.stdout, out.stderr)
+		self.assertNotIn('did not finish', self.review('me', 'true', command=run).stdout)
+
+	def test_your_own_unpushed_commit_is_not_taken_for_a_fix(self):
+		"""It would be pushed as the review's, or offered for deletion as something a session left behind."""
+		self.review('me', 'true')
+		tree = os.path.join(self.dir, 'code', 'wporg-make-fix-thing')
+		git(tree, 'commit', '-q', '--allow-empty', '-m', 'Mine')
+		out = self.review('me', 'true', command=('wporg-pipeline', 'run', '7'))
+		self.assertIn('has commits that are not in the PR; push them', out.stdout, out.stderr)
+		self.assertFalse(self.pushed())
 
 	def pushed(self):
 		return git(self.repo, 'ls-remote', 'origin', 'refs/heads/fix/thing').split()[0] != self.head
@@ -143,12 +162,12 @@ class LocalReviewTest(unittest.TestCase):
 
 	def test_a_run_never_pushes_a_strayed_review_or_someone_elses_pr(self):
 		"""Both leave commits in the worktree that a person has to look at first."""
-		out = self.review('someone', 'echo three > a.php', 'Commit subject: Fix the thing', command=('wporg-pipeline', 'run', '7'))
+		out = self.review('someone', 'echo three > a.php', REPORT + 'Commit subject: Fix the thing', command=('wporg-pipeline', 'run', '7'))
 		self.assertIn('tests not run', out.stdout, out.stderr)
 		self.assertFalse(self.pushed())
 		git(os.path.join(self.dir, 'code', 'wporg-make-fix-thing'), 'reset', '-q', '--hard', self.head)
 		out = self.review('me', 'git commit -q --allow-empty -m "Fix"; echo stray > b.php', command=('wporg-pipeline', 'run', '7', '--force'))
-		self.assertIn('look at what it left', out.stdout, out.stderr)
+		self.assertIn('look through them first', out.stdout, out.stderr)
 		self.assertFalse(self.pushed())
 
 

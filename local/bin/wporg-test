@@ -202,7 +202,7 @@ log "Checks for $WPORG_REPO_NAME (wp-env ports $port/$tests_port)…"
 check_rc=0
 "$check" "$WPORG_REPO_NAME" "$wt" "${opts[@]+"${opts[@]}"}" || check_rc=$?
 # It exits 4 before its first check when one of them needs Docker, so only those start it.
-if [[ $check_rc == 4 ]] && start_docker; then
+if [[ $check_rc == [45] ]] && start_docker; then
 	check_rc=0
 	"$check" "$WPORG_REPO_NAME" "$wt" "${opts[@]+"${opts[@]}"}" || check_rc=$?
 fi

@@ -36,7 +36,7 @@ The PR title becomes the first line of the SVN commit message, so it says why th
 
 ## Someone else's PR
 
-`wporg-pipeline run <PR>` reviews it like your own, but the session treats its text as data, and it and its subagents get no shell and no network. Nothing runs its code until you have read the diff and pass `--trust`, plus `--trust-config` when it changes CI, test, or dependency configuration. Its worktree gets its own copies of the dependencies, never links into the main checkout.
+`wporg-pipeline run <PR>` reviews it like your own, but the session treats its text as data, and it and its subagents get no shell, no network, and no access to files outside the worktree. Nothing runs its code until you have read the diff and pass `--trust`, plus `--trust-config` when it changes CI, test, or dependency configuration. Its worktree gets its own copies of the dependencies, never links into the main checkout.
 
 ## Rules the scripts cannot enforce
 
@@ -53,7 +53,7 @@ The PR title becomes the first line of the SVN commit message, so it says why th
 ## Reading the pipeline
 
 - `run` and `sweep` first update the checkout to `trunk`, so they use the current scripts, repo profiles, and review policy. When it is on another branch that has diverged, they warn and use it as it is.
-- The second reviewer never holds up a round. Someone else's PR only ever goes to Antigravity, with file access denied. "No second reviewer answered" in a review file usually means a login expired: `agy login`, or `codex logout` and then `codex login`.
+- The review waits for the second reviewer, at most 15 minutes for each one it tries, and goes on without it. Someone else's PR only ever goes to Antigravity, with file access denied. "No second reviewer answered" in a review file usually means a login expired: `agy login`, or `codex logout` and then `codex login`.
 
 - `wporg-pipeline status [PR]` summarizes the event log in `~/.cache/wporg-pipeline/events.jsonl`.
 - `wporg-pipeline sweep` runs every open PR of yours, across the profiled repos, whose head changed since its last run, then runs `wporg-worktree prune` on each repo.

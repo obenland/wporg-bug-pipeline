@@ -8,10 +8,10 @@
 # go to the triage. The findings and what became of each are saved to ~/.cache/wporg-pipeline/reviews/<repo>-<PR>.md.
 # Nothing is pushed or posted.
 #
-# The session loads the user's settings only and no MCP servers, and gets the repo's AGENTS.md from the default
+# The session loads no MCP servers and none of the checkout's own settings, and gets the repo's AGENTS.md from the default
 # branch: the PR may change its own .claude/, CLAUDE.md, AGENTS.md, and .mcp.json. On your own PR it runs under deny
 # rules for anything that leaves the machine. On someone else's, without --trust, it and its subagents only have
-# tools to read files and to edit them inside the worktree: no shell, no network. This script commits the edits.
+# tools to read and edit files inside the worktree: no shell, no network. This script commits the edits.
 # The review is of the PR as it is on GitHub, so it stops when the worktree has commits the PR doesn't.
 #
 set -euo pipefail
@@ -22,12 +22,13 @@ REVIEW_DIR="${WPORG_REVIEW_DIR:-$HOME/.cache/wporg-pipeline/reviews}"
 
 usage() {
 	cat <<USAGE
-Usage: wporg-review [--repo <name>] <PR> [--trust]
+Usage: wporg-review [--repo <name>] <PR> [--trust] [--head <sha>]
 
   Reviews the PR in rounds, puts the must-fixes in one commit in its worktree, and saves the findings and
   what became of each to $REVIEW_DIR/<repo>-<PR>.md.
 
   --trust   Someone else's PR: give the session a shell. Read the diff first.
+  --head    The PR's head, when the caller knows it better than GitHub does right after a push.
 
 Env: WPORG_SECOND picks the second reviewer: agy, codex, none, or auto (default), the first of the two that answers.
      Codex can read files on this machine, so someone else's PR only ever goes to agy.
@@ -42,11 +43,12 @@ require claude gh jq git
 set -- "${args[@]+"${args[@]}"}"
 use_repo "$repo_name"
 
-pr=""; trusted=""
+pr=""; trusted=""; head=""
 while [[ $# -gt 0 ]]; do
 	case $1 in
 		--trust)        trusted=1 ;;
 		--trust-config) ;;
+		--head)         head=$2; shift ;;
 		-h|--help)      usage ;;
 		*)              [[ -z $pr && $1 =~ ^[0-9]+$ ]] || usage 1; pr=$1 ;;
 	esac
@@ -62,7 +64,7 @@ policy=$(review_policy)
 site=${WPORG_SITE:-the site $WPORG_GH_REPO serves}
 IFS=$'\t' read -r _ path _ _ trust <<< "$("$SKILL_DIR/bin/wporg-worktree" --repo "$WPORG_REPO_NAME" pr "$pr")"
 [[ -d $path ]] || die "No worktree for PR #$pr."
-head=$(gh pr view "$pr" --repo "$WPORG_GH_REPO" --json headRefOid --jq .headRefOid)
+[[ -n $head ]] || head=$(gh pr view "$pr" --repo "$WPORG_GH_REPO" --json headRefOid --jq .headRefOid)
 git_retry -C "$path" fetch -q origin "$WPORG_BRANCH" "refs/pull/$pr/head"
 clean_tree() { [[ -z $(git -C "$path" status --porcelain | untracked_links) ]]; }
 clean_tree || die "$path has uncommitted changes; commit or stash them, then rerun."
@@ -118,13 +120,14 @@ second_review() {
 # code comments, bot reviews), so nothing it runs may leave the machine or alter remote state.
 session_args() {
 	if locked; then
-		# An allowlist of tools, which subagents inherit: a deny list would miss the ones Claude Code adds later.
-		printf '%s\n' --tools "Read,Grep,Glob,Edit,Write,Agent" --permission-mode default --settings
-		jq -nc --arg w "${path#/}" --arg brief "${brief#/}" --argjson private "$WPORG_PRIVATE_READS" '{permissions: {
-			allow: ["Read(//\($w)/**)", "Read(//\($brief)/**)", "Edit(//\($w)/**)", "Write(//\($w)/**)"],
-			deny: (["Edit(//\($w)/.git/**)", "Write(//\($w)/.git/**)", "Edit(//\($w)/.git)", "Write(//\($w)/.git)"] + $private)}}'
+		# An allowlist of tools, which subagents inherit: a deny list would miss the ones Claude Code adds later. The
+		# user's settings stay out, since a Read permission there opens every file on the machine.
+		printf '%s\n' --setting-sources "" --strict-mcp-config --tools "Read,Grep,Glob,Edit,Write,Agent" --permission-mode default --settings
+		jq -nc --arg w "${path#/}" --arg brief "${brief#/}" '{permissions: {
+			allow: ["Read(//\($w)/**)", "Read(//\($brief)/**)", "Edit(//\($w)/**)"],
+			deny: ["Edit(//\($w)/.git/**)", "Edit(//\($w)/.git)"]}}'
 	else
-		echo --settings
+		printf '%s\n' "${WPORG_ISOLATION[@]}" --settings
 		printf 'Bash(%s:*)\n' "git push" "gh pr comment" "gh pr edit" "gh pr review" "gh pr close" "gh pr merge" "gh issue" \
 			"gh release" "gh repo" "gh api" curl wget ssh scp rsync "svn ci" "svn commit" claude agy codex "npm publish" |
 			jq -Rnc '{permissions: {deny: ([inputs] + ["WebFetch", "WebSearch"])}}'
@@ -166,7 +169,7 @@ prompt+="Your reply is the record of the review, in Markdown: for each round a '
 log "Reviewing $WPORG_GH_REPO#$pr at ${head:0:10} in $path$(locked && echo " (no shell: someone else's PR)")…"
 mapfile -t permissions < <(session_args)
 # The deny rules only match "git push" as written, so git itself is given nowhere to push to.
-out=$(cd "$path" && GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=url.push-disabled://.pushInsteadOf GIT_CONFIG_VALUE_0="" claude -p --output-format json --model "$WPORG_MODEL" --effort high "${WPORG_ISOLATION[@]}" "${permissions[@]}" \
+out=$(cd "$path" && GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=url.push-disabled://.pushInsteadOf GIT_CONFIG_VALUE_0="" claude -p --output-format json --model "$WPORG_MODEL" --effort high "${permissions[@]}" \
 	--append-system-prompt "$context"$'\n\n'"$policy" <<< "$prompt") || true
 if [[ $(jq -r '.is_error' <<< "$out" 2>/dev/null) != false ]]; then
 	jq -r '.result // empty' <<< "$out" >&2 || true
@@ -184,6 +187,10 @@ echo "  [turns=$(jq -r '.num_turns' <<< "$out") cost=\$$(jq -r '.total_cost_usd 
 	echo
 	sed '/^Commit subject: /d' <<< "$report"
 } > "$review_file"
+# A session that could not start its subagents still ends without an error.
+for section in Findings Triage; do
+	grep -qiE "^#+ *$section.*round 1" "$review_file" || die "The session's record has no '$section (round 1)' section, so the PR counts as not reviewed: $review_file"
+done
 ! locked || commit_edits "$report"
 
 # The steps are instructions, so check what they left behind before anything is tested or pushed.
