@@ -43,7 +43,9 @@ def read(path):
 def is_open(key, repo):
 	claim = read(f'items/{key}/claim.json') or {}
 	decision = read(f'items/{key}/{repo}.json') or {}
-	return claim.get('status') != 'done' and decision.get('status') not in ENDED
+	answer = read(f'items/{key}/answer.json')
+	answered = answer and decision and answer['updated'] > decision['updated']
+	return claim.get('status') != 'done' and (decision.get('status') not in ENDED or answered)
 
 
 def open_requests(repo):

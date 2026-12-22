@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 #
-# digest [<repo>] [--since <ts>] — what the pipeline decided, per repo, for the people who close issues and merge PRs.
+# digest [<repo>] [--since <ts>] [--decisions] — what the pipeline decided, per repo, for the people who close issues and merge PRs.
 #
 # For each repo with decisions or claims: the count per decision, the close candidates (already-fixed
 # and obsolete, with their evidence), the items that need a product decision, the ready items no PR
 # is open for yet and what holds them, and how the pipeline's PRs fared. With --since, the counts
 # add what changed after <ts> and the lists show only those items; a worker passes its run's start
-# time to report its delta. Read-only: it changes nothing in the state or on GitHub.
+# time to report its delta. --decisions prints only the open questions, each with the recommended answer;
+# answer one with bin/decide. Read-only: it changes nothing in the state or on GitHub.
 #
 import json
 import os
@@ -14,6 +15,7 @@ import re
 import subprocess
 import sys
 from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
 
 import existing_pr
 
@@ -44,6 +46,26 @@ def outcome(claim):
 		return 'merged'
 	# Claims from before SVN commits counted as merged say closed, so GitHub has the last word on those.
 	return existing_pr.pr_state(claim['pr']) or 'unknown'
+
+
+def questions(decisions):
+	"""One entry per item that waits on a product decision: the question, and the answer the pipeline recommends."""
+	def waits(k, d):
+		answer = read(f'items/{k}/answer.json')
+		return d.get('status') == 'needs-decision' and not (answer and answer['updated'] > d['updated'])
+
+	ask = [(k, d) for k, d in sorted(decisions.items()) if waits(k, d)]
+	# Issues get closed without the pipeline hearing of it.
+	with ThreadPoolExecutor(8) as pool:
+		closed = pool.map(existing_pr.item_closed, [k for k, _ in ask])
+	out = []
+	for (k, d), gone in zip(ask, closed):
+		if gone:
+			continue
+		out.append(f"- {url(k)}: {d.get('question') or d.get('reason', '')}")
+		if d.get('recommendation'):
+			out.append(f"  Recommended: {d['recommendation']}")
+	return out
 
 
 def held_by(repo, conf):
@@ -89,10 +111,9 @@ def digest(repo, conf, keys, since):
 		out.append('Close candidates:')
 		out += [f"- {url(k)} {d['status']}: {d.get('evidence') or d.get('reason', '')}" for k, d in sorted(close)]
 
-	ask = [(k, d) for k, d in decisions.items() if d.get('status') == 'needs-decision' and changed(d)]
+	ask = questions({k: d for k, d in decisions.items() if changed(d)})
 	if ask:
-		out.append('Needs a decision:')
-		out += [f"- {url(k)}: {d.get('question') or d.get('reason', '')}" for k, d in sorted(ask)]
+		out += ['Needs a decision (answer with bin/decide):', *ask]
 
 	ready = [(k, d) for k, d in decisions.items()
 		if d.get('status') == 'ready' and changed(d) and claims.get(k, {}).get('status') not in ('working', 'pr-open', 'done', 'merged')]
@@ -115,6 +136,11 @@ def main():
 	items = os.path.join(STATE_DIR, 'items')
 	keys = sorted(os.listdir(items)) if os.path.isdir(items) else []
 
+	if '--decisions' in args:
+		sections = [f'## {r}\n' + '\n'.join(q) for r in (repos or profiles)
+			if (q := questions({k: d for k in keys if (d := read(f'items/{k}/{r}.json'))}))]
+		print('\n\n'.join(sections) if sections else 'No open questions.')
+		return
 	sections = [s for r in (repos or profiles) if (s := digest(r, profiles[r], keys, since))]
 	print('\n\n'.join(sections) if sections else 'Nothing decided yet.')
 

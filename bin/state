@@ -15,7 +15,9 @@
 #   runs/<repo>.json                  {"last_run": ts}
 #   items/<key>/route.json            the router's decision for a Trac ticket: target repo, reason
 #   items/<key>/<repo>.json           a worker's triage decision for the item in that repo: status, reason,
-#                                     and evidence (already-fixed, obsolete) or question (needs-decision)
+#                                     and evidence (already-fixed, obsolete), or question and
+#                                     recommendation (needs-decision)
+#   items/<key>/answer.json           the owner's answer to that question; only bin/decide writes it
 #   items/<key>/claim.json            who is fixing it, and the PR once there is one
 #   items/<key>/request.json          a fix request's title, problem, and fix (bin/fix_request.py writes it)
 #   runs/<name>/reports/<ts>.md       a worker's or the shepherd's final report, read by bin/retro-intake
@@ -174,5 +176,5 @@ case ${1:-} in
 	claim) shift; cmd_claim "$@" ;;
 	ls)    shift; cmd_ls "${1:-}" ;;
 	put-report) shift; cmd_put_report "$@" ;;
-	*) sed -n '3,24p' "$0"; exit 1 ;;
+	*) sed -n '3,26p' "$0"; exit 1 ;;
 esac
