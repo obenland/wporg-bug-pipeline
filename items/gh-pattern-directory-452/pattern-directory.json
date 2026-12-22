@@ -2,5 +2,6 @@
   "status": "needs-decision",
   "reason": "Unpublished patterns keep their strings in GlotPress; the issue itself leaves the expected behavior open.",
   "question": "When a translated pattern is unpublished, should its unique strings be removed from GlotPress immediately, or after a grace period (and how long)?",
-  "updated": "2026-11-16T04:27:12Z"
+  "updated": "2026-12-22T02:22:46Z",
+  "recommendation": "Keep the current behavior, without a grace period: the twice-daily import retires strings no published pattern uses. Translations are kept and normally return if the pattern is republished, so translators rarely lose work."
 }

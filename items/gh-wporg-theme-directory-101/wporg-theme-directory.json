@@ -2,5 +2,6 @@
   "status": "needs-decision",
   "reason": "The design is still under discussion; the preview author asked to wait for wider feedback before collapsing the list.",
   "question": "Should the theme page collapse its translations list into a See all N link in the meta details, as the plugin directory does?",
-  "updated": "2026-11-16T02:16:59Z"
+  "updated": "2026-12-22T02:22:48Z",
+  "recommendation": "Yes, move it into the meta details with a “See all” link, as the plugin directory does. Maintainers agreed in the thread and asked for exactly this in the review of pull request 185."
 }

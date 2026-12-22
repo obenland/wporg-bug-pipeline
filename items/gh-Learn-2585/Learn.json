@@ -2,5 +2,6 @@
   "status": "needs-decision",
   "reason": "The proposal needs a rule for which content counts as old before anything can be noindexed.",
   "question": "What age or relevancy threshold (or manual flag) should mark a Learn post noindex?",
-  "updated": "2026-11-22T08:31:50Z"
+  "updated": "2026-12-22T02:22:46Z",
+  "recommendation": "Use a manual flag, set during content reviews, rather than an age threshold. Age suits plugins (trac-1010), but older lessons can still be accurate; support topics were likewise left indexed at first because some are “eternal” (trac-2265)."
 }

@@ -2,5 +2,6 @@
   "status": "needs-decision",
   "reason": "Proposal for kid-focused event fields with no settled spec.",
   "question": "Should the WordCamp post type get a simple 'content for kids' checkbox, or richer fields, and where should it be filterable?",
-  "updated": "2026-11-23T07:29:18Z"
+  "updated": "2026-12-22T02:22:47Z",
+  "recommendation": "Use a simple checkbox, filterable on the Central schedule. The proposal itself says a checkbox could be enough, and shipping the smallest useful version first is the usual approach (trac-6059); add detail fields if organizers ask."
 }

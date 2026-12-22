@@ -2,5 +2,6 @@
   "status": "needs-decision",
   "reason": "New attendee data (check-in timestamps) across four write paths in camptix and camptix-attendance, with the reporter asking maintainers how much to store.",
   "question": "Should CampTix store when each attendee checked in (one tix_attended_at value, or a history of check-ins and undos), and include it in the attendee export and the scanner message?",
-  "updated": "2026-12-13T07:44:03Z"
+  "updated": "2026-12-22T02:22:47Z",
+  "recommendation": "Yes, store one tix_attended_at value, clear it on undo, and show it in the export and scanner message. Ship the small version first; CampTix’s log already records most check-in changes, so a separate history isn’t needed."
 }

@@ -2,5 +2,6 @@
   "status": "needs-decision",
   "reason": "The thread asks whether the form should call out submitting or reviewing patterns, and a participant argued results should stay limited to official teams; no maintainer settled it.",
   "question": "Should the orientation form point people to submitting patterns (wordpress.org/patterns/new-pattern) or reviewing them, or should that stay on the Themes team Get Involved page with results limited to official teams?",
-  "updated": "2026-11-15T18:49:10Z"
+  "updated": "2026-12-22T02:22:47Z",
+  "recommendation": "No, leave patterns on the Themes team’s Get Involved page and keep the form’s results to official teams. A maintainer said so in the thread, to avoid subjective calls about what else to list."
 }

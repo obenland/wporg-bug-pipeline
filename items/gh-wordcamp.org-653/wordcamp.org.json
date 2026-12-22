@@ -2,5 +2,6 @@
   "status": "needs-decision",
   "reason": "Committers disagreed on back-compat of the markup change and later suggested reusing the Sessions block instead; no approach was settled.",
   "question": "Should speaker pages show richer session details by changing the wc-post-types markup (keeping the ul wrapper) or by rendering the Sessions block?",
-  "updated": "2026-11-23T07:29:18Z"
+  "updated": "2026-12-22T02:22:47Z",
+  "recommendation": "Use the blocks and leave the old markup alone. New block-theme sites already get Speaker templates built from WordCamp blocks (#854), and maintainers didn’t want to break styling on existing sites; #858 covers richer session lists."
 }

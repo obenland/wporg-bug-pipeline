@@ -2,5 +2,6 @@
   "status": "needs-decision",
   "reason": "Thread split between linking author names to the on-site author archive and keeping the WordPress.org profile link used by other wporg blogs.",
   "question": "Should post author names on the Developer Blog link to the on-site author archive (/news/author/<user>/) instead of the WordPress.org profile?",
-  "updated": "2026-11-15T17:50:30Z"
+  "updated": "2026-12-22T02:22:47Z",
+  "recommendation": "No, keep linking names to WordPress.org profiles, which matches the other WordPress.org blogs and the blog’s original proposal, as a maintainer noted. The author archives already exist, so a separate “More posts by this author” link could cover the need."
 }

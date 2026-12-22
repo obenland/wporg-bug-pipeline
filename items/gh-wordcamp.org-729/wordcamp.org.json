@@ -2,5 +2,6 @@
   "status": "needs-decision",
   "reason": "The thread offers three approaches to avoid false profile activity on import and picks none.",
   "question": "On speaker/organizer import, should the WordPress.org username be dropped, notifications be suppressed, or posts be imported as drafts?",
-  "updated": "2026-11-21T07:29:46Z"
+  "updated": "2026-12-22T02:22:47Z",
+  "recommendation": "Import them as drafts, as a maintainer suggested. Profile activity is only sent for published posts, so nobody is credited by mistake, usernames are kept, and confirmed speakers get their credit when organizers publish them."
 }

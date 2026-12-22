@@ -2,5 +2,6 @@
   "status": "needs-decision",
   "reason": "Headings inside user-edited More Information content can outsize the section heading; the thread raised the type scale and parameter definition lists without settling on sizes.",
   "question": "Should headings inside More Information be scaled down relative to the section heading (and definition lists set to body size), and to what sizes?",
-  "updated": "2026-11-17T00:19:12Z"
+  "updated": "2026-12-22T02:22:47Z",
+  "recommendation": "Leave the heading scale alone and set definition list terms to body size (16px) in bold, as a designer advised in the thread. Headings there are now 20px and 18px, no larger than the 20px section heading."
 }

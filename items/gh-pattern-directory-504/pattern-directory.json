@@ -2,5 +2,6 @@
   "status": "needs-decision",
   "reason": "Showing every optional block support panel by default is a product choice about the creator UI, not a defect.",
   "question": "Should the pattern creator show all optional block settings (typography, dimensions, spacing) by default for every block?",
-  "updated": "2026-11-16T04:27:29Z"
+  "updated": "2026-12-22T02:22:46Z",
+  "recommendation": "No, keep the block editor’s defaults. A maintainer said the Pattern Creator “needs to stick with the functionality of the core editor” (pattern-directory#466), so changing which settings show by default belongs in Gutenberg."
 }

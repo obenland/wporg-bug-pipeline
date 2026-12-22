@@ -2,5 +2,6 @@
   "status": "needs-decision",
   "reason": "Thread is on hold over where the language banner belongs and its wording.",
   "question": "Should the locale banner move to directly below the global header (above any featured banner), and should its text say \"WordPress.org is also available in ...\"?",
-  "updated": "2026-11-15T23:14:49Z"
+  "updated": "2026-12-22T02:22:47Z",
+  "recommendation": "Yes to both. The design proposal called the top position simplest, even with a featured banner, and a maintainer suggested “WordPress.org” because the banner points to localized sites, not to downloads."
 }

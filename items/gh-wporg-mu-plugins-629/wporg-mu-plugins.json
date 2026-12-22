@@ -2,5 +2,6 @@
   "status": "needs-decision",
   "reason": "The bar is fetched client-side because pages and the REST endpoint are cached differently, so avoiding the shift means trading space or prominence.",
   "question": "Should pages reserve space for the language bar for every visitor (an empty gap for those who get none), or should the bar overlay the page or move to fewer pages?",
-  "updated": "2026-11-15T22:24:08Z"
+  "updated": "2026-12-22T02:22:48Z",
+  "recommendation": "Reserve the space, and speed up loading the bar. A maintainer suggested this in the thread; an overlay collides with content on small screens, and limiting the bar to landing pages was already declined in wordpress.org issue 293."
 }

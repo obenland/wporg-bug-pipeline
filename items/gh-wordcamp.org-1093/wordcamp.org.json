@@ -2,5 +2,6 @@
   "status": "needs-decision",
   "reason": "The reporter asks to rename the CampTix Invoices and sponsor invoices tools but has no names in mind.",
   "question": "What should the CampTix ticket Invoices tool and the Budget sponsor invoices tool be renamed to?",
-  "updated": "2026-11-24T07:30:11Z"
+  "updated": "2026-12-22T02:22:46Z",
+  "recommendation": "Rename the CampTix tool to “Ticket Invoices” and keep “Sponsor Invoices” for the Budget tool. No precedent; naming each after what it bills removes the ambiguity, and “Sponsor Invoices” is already used in the network dashboard and reports."
 }

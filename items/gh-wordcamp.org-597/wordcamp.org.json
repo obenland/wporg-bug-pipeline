@@ -2,5 +2,6 @@
   "status": "needs-decision",
   "reason": "Automating Central schedule thumbnails/about text needs approval-flow and permission decisions raised in the thread and never answered.",
   "question": "Should organizer-submitted image and about text auto-publish to the Central WordCamp post, and which site roles may submit it?",
-  "updated": "2026-11-23T07:29:18Z"
+  "updated": "2026-12-22T02:22:47Z",
+  "recommendation": "No direct precedent; hold submissions for quick approval on Central, since someone there adds them by hand today. Let any administrator of the WordCamp site submit and resubmit, so lead organizers can delegate it."
 }

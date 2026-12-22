@@ -2,5 +2,6 @@
   "status": "needs-decision",
   "reason": "The code change is small, but the localized-image workflow is still waiting on design.",
   "question": "Should Rosetta og:images be translator-uploaded localized images (URL as a translatable string), or should the text move out of the image into a language-neutral design?",
-  "updated": "2026-11-15T22:24:06Z"
+  "updated": "2026-12-22T02:22:48Z",
+  "recommendation": "Use localized images with a translatable URL, optional per locale and falling back to the English image. That is the maintainer’s plan in the issue, a Figma template has been shared, and no locale team is forced to make images."
 }

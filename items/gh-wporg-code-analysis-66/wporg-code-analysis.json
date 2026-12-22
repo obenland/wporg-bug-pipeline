@@ -2,5 +2,6 @@
   "status": "needs-decision",
   "reason": "The thread lists several alert-format ideas, and maintainers disagree on whether trunk commits should alert the channel.",
   "question": "Which Slack alert changes should ship first: a per-sniff count summary with a link, and should trunk commits alert the channel or only the author?",
-  "updated": "2026-11-15T16:46:34Z"
+  "updated": "2026-12-22T02:22:47Z",
+  "recommendation": "Alert only the author for trunk commits, and both author and channel for releases, as a maintainer proposed. The per-sniff summary with a link already shipped in #67. Turn on author emails first, since they are currently disabled."
 }

@@ -2,5 +2,6 @@
   "status": "needs-decision",
   "reason": "Maintainers disagree on removing the locale suggestion banner versus keeping it or adding a not-yet-translated notice.",
   "question": "Should Learn keep showing the locale suggestion banner while most course content is untranslated, remove it, or change it to say content is not yet translated?",
-  "updated": "2026-11-22T08:31:48Z"
+  "updated": "2026-12-22T02:22:46Z",
+  "recommendation": "Keep the banner, but say when course content isn’t translated yet and invite help. A maintainer notes it is consistent across redesigned sites and the interface is translated; the Plugin Directory banner made the same wording change (trac-3110, trac-2922)."
 }

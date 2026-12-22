@@ -2,5 +2,6 @@
   "status": "needs-decision",
   "reason": "No PHPCompatibility policy exists to implement; the issue asks what the rules should be.",
   "question": "What PHP version policy should the scanner enforce, e.g. require a Requires PHP header when a plugin uses newer syntax?",
-  "updated": "2026-11-15T16:47:01Z"
+  "updated": "2026-12-22T02:22:47Z",
+  "recommendation": "Don’t set a minimum PHP version; warn when a plugin uses syntax newer than its Requires PHP header, or has no header. Build it in Plugin Check, where adding PHPCompatibility was deferred until its version 10 (plugin-check#763)."
 }

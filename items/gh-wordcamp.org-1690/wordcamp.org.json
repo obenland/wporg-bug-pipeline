@@ -2,5 +2,6 @@
   "status": "needs-decision",
   "reason": "Maintainers said event-local time is intentional and the schedule block already has a visitor-time setting; dd32 and ryelle like an accessible hover/focus tooltip with the visitor time, but where it applies is open.",
   "question": "Should the visitor-local-time tooltip go on the schedule block only, or also on session pages (and free-text tables, which hold no machine-readable time)?",
-  "updated": "2026-11-19T07:28:52Z"
+  "updated": "2026-12-22T02:22:46Z",
+  "recommendation": "Add it to both the schedule block and session pages, since both have a stored session time, and leave free-text tables out. Two maintainers liked the hover idea, provided it also works with keyboard focus and screen readers."
 }

@@ -2,5 +2,6 @@
   "status": "needs-decision",
   "reason": "A maintainer objected to exposing attendee data more easily because of scraping; a later comment proposed admin-only access.",
   "question": "Should a CampTix attendees REST endpoint exist at all, and if so, limited to site administrators (including private attendees) or public with private attendees excluded?",
-  "updated": "2026-11-23T07:29:18Z"
+  "updated": "2026-12-22T02:22:47Z",
+  "recommendation": "Yes, but only for site administrators, with private attendees included, so event tools can use it for check-in. Don’t offer a public version: contributors raised scraping concerns, and the team reveals as little about people as possible."
 }

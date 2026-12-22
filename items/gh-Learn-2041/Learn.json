@@ -2,5 +2,6 @@
   "status": "needs-decision",
   "reason": "Akismet already runs on the Learn forms; maintainers were split on whether a captcha would help or hinder legitimate submitters.",
   "question": "Should the Learn feedback and application forms add an (invisible) captcha on top of Akismet, and if so which service?",
-  "updated": "2026-11-20T08:31:06Z"
+  "updated": "2026-12-22T02:22:46Z",
+  "recommendation": "No, keep Akismet and reject empty submissions instead. A maintainer in the thread prefers avoiding captchas, and reCAPTCHA on profile pages was declined because it scored most spam as legitimate while Akismet was catching much of it (trac-4881)."
 }

@@ -2,5 +2,6 @@
   "status": "needs-decision",
   "reason": "The sentence in camptix-tweaks/addons/health-advisory.php is not a typo: sticker refers to the mask-request stickers the Community Team used to hand out.",
   "question": "Does the Community Team still hand out mask-request stickers; if not, should the line be reworded or the health advisory notice removed?",
-  "updated": "2026-11-25T07:31:48Z"
+  "updated": "2026-12-22T02:22:46Z",
+  "recommendation": "Keep the notice but drop the sticker: ask attendees to wear a mask or keep their distance when someone nearby requests it. The Community Team said the guidance still applied in 2023, and this wording works with or without stickers."
 }

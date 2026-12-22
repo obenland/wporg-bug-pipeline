@@ -2,5 +2,6 @@
   "status": "needs-decision",
   "reason": "A double-prepare warning is a new rule, and whether it is wanted is an open question.",
   "question": "Should the DirectDB sniff warn when a prepare() result is interpolated into another prepare() query?",
-  "updated": "2026-11-15T16:47:07Z"
+  "updated": "2026-12-22T02:22:47Z",
+  "recommendation": "Yes, but only as a warning, never an error. The maintainer who opened the issue said so in the thread, because plenty of existing secure code, including Core, prepares twice."
 }

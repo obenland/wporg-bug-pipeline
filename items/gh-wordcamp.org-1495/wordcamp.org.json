@@ -2,5 +2,6 @@
   "status": "needs-decision",
   "reason": "The do_action application form lives on make.wordpress.org; dd32 said it must move to a WordCamp-network domain first and proposed a page, with no answer yet.",
   "question": "Should the do_action application form move to events.wordpress.org/organize-an-event/doaction/ (dd32 proposal) or to central.wordcamp.org?",
-  "updated": "2026-11-19T07:28:53Z"
+  "updated": "2026-12-22T02:22:46Z",
+  "recommendation": "Use events.wordpress.org/organize-an-event/doaction/, as a maintainer proposed in the thread without objection. The Campus Connect form also stayed on events.wordpress.org and creates its tracker entry from there (#1489)."
 }

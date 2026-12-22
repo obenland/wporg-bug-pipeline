@@ -2,5 +2,6 @@
   "status": "needs-decision",
   "reason": "On the Polylang test site the course archive shows both the Polylang header switcher and the theme's course language filter, and the filter returns no courses.",
   "question": "When Polylang drives the site language, should the course archive's own language filter be removed, or kept and made to work with Polylang?",
-  "updated": "2026-11-19T08:30:28Z"
+  "updated": "2026-12-22T02:22:46Z",
+  "recommendation": "Remove it from every archive once Polylang is live. The team’s Polylang requirements say a selected language applies globally (Learn#2284), so a second selector only conflicts. Until then the filter is still useful, so time Learn#3801 with the launch."
 }

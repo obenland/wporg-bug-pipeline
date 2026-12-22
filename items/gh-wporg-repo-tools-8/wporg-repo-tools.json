@@ -2,5 +2,6 @@
   "status": "needs-decision",
   "reason": "The template env script could start wp-env with Xdebug develop mode, but that slows every request in every consumer environment.",
   "question": "Should templates/package.json.template start wp-env with --xdebug=develop by default, and should it also ship env:debug/env:profile scripts?",
-  "updated": "2026-11-15T21:56:45Z"
+  "updated": "2026-12-22T02:22:48Z",
+  "recommendation": "No, keep Xdebug off by default and skip the extra scripts. No precedent; wp-env already accepts an --xdebug flag when someone needs it, and Xdebug slows down every environment it runs in."
 }

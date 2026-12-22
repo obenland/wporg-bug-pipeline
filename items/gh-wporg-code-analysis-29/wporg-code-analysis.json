@@ -2,5 +2,6 @@
   "status": "needs-decision",
   "reason": "bin/check-plugin-by-slug.php still exports to a fresh random temp directory each run; caching by slug and tag needs a choice on invalidation, since trunk changes between runs.",
   "question": "Should exports be cached in /tmp/{slug}-{tag} and reused, and how should trunk exports be refreshed?",
-  "updated": "2026-11-15T16:47:14Z"
+  "updated": "2026-12-22T02:22:47Z",
+  "recommendation": "Yes, cache exports, but add the last-changed SVN revision to the folder name. Trunk and edited tags then refresh only when they change. No precedent; keying a cache by revision is the conventional choice."
 }

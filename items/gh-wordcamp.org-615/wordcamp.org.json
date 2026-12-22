@@ -2,5 +2,6 @@
   "status": "needs-decision",
   "reason": "The favorite-sessions share UI in wc-post-types favorite-schedule-shortcode.php still uses an icon-only javascript: link and div tab links with no dialog semantics; the issue carries Needs Design.",
   "question": "Is converting the trigger and tabs to real buttons with ARIA tab roles and an accessible name enough, or should a designed accessible dialog and new star color come first?",
-  "updated": "2026-11-26T07:30:05Z"
+  "updated": "2026-12-22T02:22:47Z",
+  "recommendation": "Yes, real buttons, keyboard-accessible tabs and accessible names are enough for a first fix, because they make the feature usable now. Keep the accessible dialog and star contrast, which a maintainer marked as needing design, as a follow-up."
 }

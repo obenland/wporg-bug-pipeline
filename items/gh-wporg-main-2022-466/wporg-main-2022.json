@@ -2,5 +2,6 @@
   "status": "needs-decision",
   "reason": "Sharing previews publicly is a policy choice about who may see unpublished pages.",
   "question": "Should unpublished page previews be viewable by logged-out visitors (e.g. via the Public Post Preview plugin), or only by logged-in WordPress.org users?",
-  "updated": "2026-11-15T23:14:49Z"
+  "updated": "2026-12-22T02:22:48Z",
+  "recommendation": "Yes, let logged-out visitors view them, through a preview link that an editor turns on per page. The maintainer who opened the issue wants other teams, such as accessibility, to give feedback before launch without needing an account."
 }

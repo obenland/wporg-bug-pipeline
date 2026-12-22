@@ -2,5 +2,6 @@
   "status": "needs-decision",
   "reason": "Exposing a user's favorites by username is a product and privacy choice.",
   "question": "Should any user's favorite patterns be publicly listable through the Patterns API by username?",
-  "updated": "2026-11-15T04:23:58Z"
+  "updated": "2026-12-22T02:22:46Z",
+  "recommendation": "Yes, return published patterns only. A maintainer requested it, and the plugins API already lists any user’s favorites by username, so patterns would match. Mention on the Favorites page that the list is public."
 }

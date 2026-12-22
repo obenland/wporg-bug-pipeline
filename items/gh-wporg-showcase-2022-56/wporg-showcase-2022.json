@@ -2,5 +2,6 @@
   "status": "needs-decision",
   "reason": "The thread endorsed redirecting ?s=term to /search/term/, but the SEO feedback in #234 asks for the ?s= format instead, and the filter forms submit s alongside tag[]/cat[] to /archives/; nothing new in the thread since.",
   "question": "Should search canonicalize to /search/term/ (redirecting ?s=, and what happens to combined filters) or stay on ?s=term?",
-  "updated": "2026-12-02T20:52:19Z"
+  "updated": "2026-12-22T02:22:48Z",
+  "recommendation": "Redirect to /search/term/ and carry any filters along as query parameters. A maintainer agreed to this for consistency, the canonical tag already uses that URL, and the plugin and theme directories redirect the same way."
 }

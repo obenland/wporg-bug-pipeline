@@ -2,5 +2,6 @@
   "status": "needs-decision",
   "reason": "The role set is still being debated in the thread, and roles decide who may do what.",
   "question": "Which custom roles and capabilities should Learn have (the streamlined Author/Editor/Tutorial Reviewer set, or the original five-role proposal)?",
-  "updated": "2026-11-25T08:31:28Z"
+  "updated": "2026-12-22T02:22:46Z",
+  "recommendation": "Use the streamlined set: Author, Editor, Tutorial Reviewer and Administrator. Team members backed it in the thread because more roles cause confusion, and most of it exists already; what remains is dropping Lesson Plan Editor, which duplicates Editor."
 }

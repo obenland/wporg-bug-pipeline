@@ -2,5 +2,6 @@
   "status": "needs-decision",
   "reason": "Labeled Needs Design Feedback; adding a favorite control to grid cards is a design choice nobody has specified.",
   "question": "Should theme cards in result grids get a favorite (heart) button, and where should it sit on the card?",
-  "updated": "2026-11-16T02:17:03Z"
+  "updated": "2026-12-22T02:22:48Z",
+  "recommendation": "Yes, add the small heart button on the same row as the theme name, aligned to the opposite edge. The Pattern Directory’s cards already work this way, so both directories would match."
 }

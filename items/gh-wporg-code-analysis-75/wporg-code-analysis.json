@@ -2,5 +2,6 @@
   "status": "needs-decision",
   "reason": "The nonce sniff flags wp_verify_nonce() inside a ternary assignment; allowing it is easy, but the thread leans toward discouraging the pattern anyway.",
   "question": "Should UnsafeVerifyNonceStatement accept wp_verify_nonce() used in a ternary assignment (e.g. $ok = wp_verify_nonce(...) ? true : false), or keep warning to discourage that pattern?",
-  "updated": "2026-11-15T16:46:30Z"
+  "updated": "2026-12-22T02:22:47Z",
+  "recommendation": "Yes, accept it. The sniff already allows ternary assignments in ordinary functions; the reported case is flagged because the code sits in a closure passed to add_action(), where even a plain assignment is flagged. Fix the closure handling."
 }

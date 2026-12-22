@@ -2,5 +2,6 @@
   "status": "needs-decision",
   "reason": "Proposed as something to consider, with no decision in the thread.",
   "question": "Should breadcrumbs (and titles) shorten '{Name} Handbook' to '{Name}'?",
-  "updated": "2026-11-16T00:18:37Z"
+  "updated": "2026-12-22T02:22:47Z",
+  "recommendation": "Yes for breadcrumbs, no for page titles. The front page already links to handbooks without the word, and the Pattern Directory shortened its breadcrumb the same way (pattern-directory#640). Titles need “Handbook” for context in search results and browser tabs."
 }

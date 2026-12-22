@@ -2,5 +2,6 @@
   "status": "needs-decision",
   "reason": "Adding previous and next links to the pattern page needs a choice of what sequence they follow.",
   "question": "Should previous/next on a pattern page follow publish date across all patterns, or stay within the pattern's category or author?",
-  "updated": "2026-11-16T04:27:30Z"
+  "updated": "2026-12-22T02:22:46Z",
+  "recommendation": "Follow publish date across all patterns, if the links are added at all. The Theme Directory works that way, and following the visitor’s search or filter was declined there (wporg-theme-directory#88); a maintainer preferred related items over previous/next links."
 }

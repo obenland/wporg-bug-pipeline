@@ -2,5 +2,6 @@
   "status": "needs-decision",
   "reason": "The issue asks which fields should stop being required for the extra attendees in a multi-ticket purchase; only first name, last name and email are optional today.",
   "question": "Should every attendee question become optional for the additional tickets in a multi-ticket purchase, or only some (and which)?",
-  "updated": "2026-11-20T07:47:25Z"
+  "updated": "2026-12-22T02:22:46Z",
+  "recommendation": "Yes, all of them. Checkout already skips the event’s questions for additional tickets, because attendees answer them when they confirm; the phone field some payment gateways add should follow the same rule."
 }

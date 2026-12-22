@@ -2,5 +2,6 @@
   "status": "needs-decision",
   "reason": "Only the camptix_max_tickets_per_order filter limits tickets per order today; the thread proposes a setting at several levels without settling on one.",
   "question": "Where should the per-transaction ticket limit be set: per ticket type, per coupon/reservation, per event, or several of these?",
-  "updated": "2026-11-20T07:47:27Z"
+  "updated": "2026-12-22T02:22:46Z",
+  "recommendation": "Set it per ticket type first, as suggested in the thread; that covers speaker, micro-sponsor and one-per-person events. Skip a coupon limit for now, since Meta Trac #3832 declined one and coupons only raise the limit today (#740)."
 }

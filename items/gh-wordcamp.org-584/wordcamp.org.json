@@ -2,5 +2,6 @@
   "status": "needs-decision",
   "reason": "Committers want to add vetted font services rather than arbitrary URLs, for security, but never chose which.",
   "question": "Which additional free font services (e.g. Font Squirrel, League of Movable Type, Bunny Fonts) should wc-fonts allow?",
-  "updated": "2026-11-23T07:29:18Z"
+  "updated": "2026-12-22T02:22:47Z",
+  "recommendation": "None for now. Block-theme sites can upload any font through core’s Font Library (#1306), Font Squirrel is download-only, and maintainers declined open CDNs in trac-1443. Put the effort into serving Google Fonts locally (#739)."
 }

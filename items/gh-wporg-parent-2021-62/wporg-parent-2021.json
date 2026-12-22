@@ -2,5 +2,6 @@
   "status": "needs-decision",
   "reason": "Fixing the double announcement means changing the shared search field pattern across sites, which is labeled Needs Design Feedback.",
   "question": "Should the shared search fields show a visible label and drop the placeholder, as Learn did, or keep the placeholder and drop the hidden label text?",
-  "updated": "2026-11-15T03:26:56Z"
+  "updated": "2026-12-22T02:22:48Z",
+  "recommendation": "Show a visible label and drop the placeholder. The accessibility feedback in the thread asked for exactly that, and a placeholder used as the only visible label disappears once someone starts typing."
 }
