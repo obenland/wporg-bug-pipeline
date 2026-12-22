@@ -71,7 +71,7 @@ def check(key, claim):
 	if not pr:
 		return None
 	if pr['state'] == 'closed':
-		put(f'items/{key}/claim.json', {**claim, 'status': 'done', 'outcome': 'merged' if pr.get('merged_at') else 'closed'})
+		put(f'items/{key}/claim.json', {**claim, 'status': 'done', 'outcome': 'merged' if existing_pr.pr_state(claim['pr']) == 'merged' else 'closed'})
 		return None
 	rec = read(f'items/{key}/shepherd.json') or {}
 	if rec.get('pushes', 0) >= MAX_PUSHES:

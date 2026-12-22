@@ -39,11 +39,10 @@ def url(key):
 
 
 def outcome(claim):
-	"""merged, closed, or open for a claim's PR, from the claim when the shepherd recorded it, else from GitHub."""
+	"""merged, closed, or open for a claim's PR, from the claim when the shepherd recorded a merge, else from GitHub."""
 	if claim.get('status') == 'merged' or claim.get('outcome') == 'merged':
 		return 'merged'
-	if claim.get('outcome') == 'closed':
-		return 'closed'
+	# Claims from before SVN commits counted as merged say closed, so GitHub has the last word on those.
 	return existing_pr.pr_state(claim['pr']) or 'unknown'
 
 
