@@ -87,7 +87,8 @@ def digest(repo, conf, keys, since):
 		if (d := read(f'items/{key}/{repo}.json')):
 			decisions[key] = d
 		c = read(f'items/{key}/claim.json')
-		if c and c.get('repo') == repo:
+		# The owner's own PRs are followed, not fixed, by the pipeline, so they are not part of how it fared.
+		if c and c.get('repo') == repo and not key.startswith('pr-'):
 			claims[key] = c
 	if not decisions and not claims:
 		return None

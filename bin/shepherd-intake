@@ -9,6 +9,8 @@
 # retried that yet, or its issue or ticket was closed and no pass has reported that yet.
 # Bot summaries and the pipeline's own replies do not count. A merged or
 # closed PR moves its claim to done. A PR the pipeline pushed to MAX_PUSHES times is left to people.
+# A PR its owner opened by hand (key pr-<repo>-<n>, from bin/follow-pr) is listed for feedback and failed checks only,
+# once nothing has happened on it for QUIET, so a pass never works on a branch someone is working on.
 # Prints nothing when there is nothing to do.
 #
 import json
@@ -16,7 +18,7 @@ import os
 import re
 import subprocess
 import sys
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 import existing_pr
 
@@ -25,6 +27,7 @@ STATE_DIR = os.environ.get('WPORG_STATE_DIR', os.path.expanduser('~/.wporg-state
 MARKER = '<!-- wporg-bug-pipeline -->'
 PROPS_BOT = '<!-- props-bot -->'
 MAX_PUSHES = 3
+QUIET = timedelta(hours=2)
 FAILED = {'failure', 'timed_out', 'action_required', 'startup_failure'}
 PR_URL = re.compile(r'https://github\.com/WordPress/([\w.-]+)/pull/(\d+)$')
 
@@ -79,6 +82,9 @@ def check(key, claim):
 	rec = read(f'items/{key}/shepherd.json') or {}
 	if rec.get('pushes', 0) >= MAX_PUSHES:
 		return None
+	own = key.startswith('pr-')
+	if own and datetime.now(timezone.utc) - datetime.fromisoformat(pr['updated_at'].replace('Z', '+00:00')) < QUIET:
+		return None
 	seen = rec.get('seen') or pr['created_at']
 	head, base = pr['head']['sha'], pr['base']['sha']
 	reasons = []
@@ -93,12 +99,13 @@ def check(key, claim):
 	runs = (gh(f'{base_path}/commits/{head}/check-runs?per_page=100') or {}).get('check_runs', [])
 	if rec.get('head') != head and any(r.get('conclusion') in FAILED for r in runs):
 		reasons.append('checks failed')
-	if pr.get('mergeable') is False and (rec.get('head') != head or rec.get('base') != base):
+	# A rebase would force-push a branch its owner has checked out; the local pipeline rebases those.
+	if not own and pr.get('mergeable') is False and (rec.get('head') != head or rec.get('base') != base):
 		reasons.append('conflicts')
 	bot = next((c for c in comments if c['user']['type'] == 'Bot' and PROPS_BOT in (c.get('body') or '')), None)
 	if bot and claim.get('props') and not rec.get('props_fixed') and props_missing(claim['props'], bot['body']):
 		reasons.append('props')
-	if not rec.get('item_closed') and existing_pr.item_closed(key):
+	if not own and not rec.get('item_closed') and existing_pr.item_closed(key):
 		reasons.append('item closed')
 	# Wait for CI to finish before a pass that only has feedback to go on; the next run picks it up.
 	if reasons == ['feedback'] and any(r['status'] != 'completed' for r in runs):

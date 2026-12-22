@@ -2,7 +2,9 @@
 #
 # pre-push <remote> <url> — the push guard bin/cloud-setup installs into every checkout's .git/hooks.
 #
-# The pipeline only ever pushes claude/* branches, and never deletes one. A claude/retro-* branch goes
+# The pipeline only ever pushes claude/* branches, and never deletes one. The one exception is a shepherd run,
+# which also pushes the branches of the owner's own PRs that preflight listed in ~/.wporg-pipeline-branches,
+# never forced and never a default or build branch. A claude/retro-* branch goes
 # only to the pipeline repo and changes only the four files the retro may edit, compared with trunk as
 # the remote has it; its claude/retro-<date>-pipeline branch, opened as a draft, changes only repos.json
 # and bin/* other than the guards (retro-guard, pre-push, preflight). In a retro session (preflight retro
@@ -18,11 +20,17 @@ guard_files='bin/(retro-guard|pre-push|preflight)'
 refuse() { echo "pre-push: refusing to push $remote_ref: $*" >&2; exit 1; }
 # Same repo, whatever the credentials, case, or .git suffix.
 norm() { local u=${1,,}; u=${u%/}; u=${u%.git}; sed -E 's#^([a-z]+://)[^/@]*@#\1#' <<<"$u"; }
+# Whether this run's list has the branch, for the repository of that name.
+is_listed() { local u=${url%/}; u=${u%.git}; grep -qxF "${u##*/} $remote_ref" "$HOME/.wporg-pipeline-branches" 2>/dev/null; }
 is_pipeline() { [[ -n $pipeline_remote && $(norm "$url") == "$(norm "$pipeline_remote")" ]]; }
 
 while read -r local_ref local_sha remote_ref remote_sha; do
-	[[ $remote_ref == refs/heads/claude/* ]] || refuse "only claude/* branches"
 	[[ $local_sha =~ ^0+$ ]] && refuse "deletions are not allowed"
+	if [[ $remote_ref != refs/heads/claude/* ]]; then
+		is_listed || refuse "only claude/* branches"
+		[[ $remote_ref =~ ^refs/heads/(trunk|main|master|develop|production|build.*|deploy.*|gh-pages)$ ]] && refuse "a default or build branch"
+		git merge-base --is-ancestor "$remote_sha" "$local_sha" || refuse "an owner's branch is never force-pushed"
+	fi
 	if [[ -e $HOME/.wporg-pipeline-retro ]]; then
 		[[ $remote_ref == refs/heads/claude/retro-* || $remote_ref == refs/heads/claude/state ]] \
 			|| refuse "a retro session pushes only claude/retro-* branches"

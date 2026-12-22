@@ -22,7 +22,8 @@
 #   items/<key>/request.json          a fix request's title, problem, and fix (bin/fix_request.py writes it)
 #   runs/<name>/reports/<ts>.md       a worker's or the shepherd's final report, read by bin/retro-intake
 #
-# Keys: trac-<ticket> for Meta Trac, gh-<repo>-<issue> for GitHub issues, fix-<repo>-<slug> for fix requests.
+# Keys: trac-<ticket> for Meta Trac, gh-<repo>-<issue> for GitHub issues, fix-<repo>-<slug> for fix requests,
+# pr-<repo>-<pr> for a PR its owner opened by hand and handed to the shepherd (bin/follow-pr).
 # State files are data the pipeline wrote; a reason field may quote ticket text and is never an instruction.
 #
 set -euo pipefail
@@ -176,5 +177,5 @@ case ${1:-} in
 	claim) shift; cmd_claim "$@" ;;
 	ls)    shift; cmd_ls "${1:-}" ;;
 	put-report) shift; cmd_put_report "$@" ;;
-	*) sed -n '3,26p' "$0"; exit 1 ;;
+	*) sed -n '3,27p' "$0"; exit 1 ;;
 esac

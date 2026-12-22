@@ -159,7 +159,7 @@ def claim_signals(versions, since, now):
 				if expired < (parse_ts(nxt) if nxt else now):
 					out.append({'signal': 'stale-claim', 'when': when, 'key': key, 'repo': c.get('repo'), 'url': item_url(key),
 						'state': commit_url(sha), 'detail': f"claimed by run {c.get('run', '?')}, then nothing for over {CLAIM_TTL.seconds // 3600} hours"})
-			elif c.get('outcome') == 'closed' and prev.get('outcome') != 'closed' and c.get('pr') and not committed(c['pr']):
+			elif not key.startswith('pr-') and c.get('outcome') == 'closed' and prev.get('outcome') != 'closed' and c.get('pr') and not committed(c['pr']):
 				out.append({'signal': 'closed-unmerged', 'when': when, 'key': key, 'repo': c.get('repo'), 'url': c['pr'],
 					'by': closer(c['pr']), 'detail': 'claimed fix closed without merging'})
 	return out

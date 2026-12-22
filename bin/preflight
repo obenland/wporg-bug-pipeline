@@ -23,6 +23,8 @@ if [[ $target == router ]]; then
 	work=$("$BIN/router-intake" --limit 15)
 elif [[ $target == shepherd ]]; then
 	work=$("$BIN/shepherd-intake" --limit 4)
+	# The pre-push hook reads this: the branches of the owner's own PRs on this run's list, which are not claude/*.
+	jq -r 'select(.key | startswith("pr-")) | "\(.repo) refs/heads/\(.branch)"' <<<"$work" > "$HOME/.wporg-pipeline-branches"
 elif [[ $target == retro ]]; then
 	status=0
 	work=$("$BIN/retro-intake" "${@:2}") || status=$?
