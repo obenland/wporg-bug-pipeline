@@ -20,8 +20,8 @@ Agents predicted past decisions they had not seen: 166 requests decided on their
 - **Suggested smaller versions are weaker:** 46 of 64 were for requests that were in fact accepted.
 - Expect less on open tickets. The easy ones are already closed.
 
-The wording tested differs slightly from what is here: the steps, three rows of the table of smaller versions, one example in G15, “Ask a person” and `CURRENT.md` came later.
+The wording tested differs slightly from what is here: the steps, two rows of the table of smaller versions, one example in G15, “Ask a person” and `CURRENT.md` came later. So did corrections to the years of nine tickets.
 
 ## Keeping it current
 
-Change it through pull requests. When a person overrules a recommendation, add that ticket as a counterexample, or change the principle if it keeps happening.
+A person changes it through pull requests; unattended runs only report what is out of date. When a person overrules a recommendation, add that ticket as a counterexample, or change the principle if it keeps happening.

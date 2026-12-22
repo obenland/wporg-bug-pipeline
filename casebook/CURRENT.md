@@ -1,6 +1,6 @@
 # WordPress.org right now
 
-Facts that change which principle applies and that old tickets get wrong. Each line has the date it was last checked. Check a line again before a recommendation rests on it, and correct or remove it when it no longer holds.
+Facts that change which principle applies and that old tickets get wrong. Each line has the date it was last checked. Check a line again before a recommendation rests on it. When it no longer holds, ignore it and say so in your report; a person corrects it here.
 
 ## Retired: do not polish
 
