@@ -1,30 +1,47 @@
-#!/usr/bin/env bash
+#!/usr/bin/env python3
 #
 # decide <ticket or issue URL, or key> "<answer>" — answer the open question of an item that needs a decision.
 #
-# Records the owner's answer next to the question; the repository's next run takes the item up first and follows
-# it. bin/digest --decisions lists the open questions. For a person: a run never answers its own question. The
-# state is public, so the answer is too.
+# Records the question and the owner's answer in the item's own answer.json, which later decisions never
+# overwrite. The repository's next run takes the item up first and follows the answer; answering again
+# replaces it. bin/digest --decisions lists the open questions. For a person: a run never answers its own
+# question. The state is public, so the answer is too.
 #
-set -euo pipefail
+import json
+import os
+import re
+import subprocess
+import sys
 
-BIN="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-item=${1:-} answer=${2:-}
-[[ -n $item && $answer =~ [^[:space:]] && $# == 2 ]] || { echo 'Usage: decide <ticket or issue URL, or key> "<answer>"' >&2; exit 2; }
+import existing_pr
 
-case $item in
-	https://meta.trac.wordpress.org/ticket/*) key=trac-${item##*/} ;;
-	https://github.com/WordPress/*/issues/*)  key=${item#https://github.com/WordPress/}; key=gh-${key/\/issues\//-} ;;
-	*) key=$item ;;
-esac
+BIN = os.path.dirname(os.path.abspath(__file__))
 
-found=""
-while read -r path; do
-	[[ -n $path ]] || continue
-	decision=$("$BIN/state" get "$path")
-	[[ $(jq -r '.status // empty' <<<"$decision") == needs-decision ]] || continue
-	"$BIN/state" put "$path" "$(jq -c --arg a "$answer" '. + {status: "answered", answer: $a}' <<<"$decision")"
-	echo "decide: answered $(jq -r '.question // .reason' <<<"$decision")"
-	found=1
-done < <("$BIN/state" ls "items/$key")
-[[ -n $found ]] || { echo "decide: $key has no open question" >&2; exit 1; }
+
+def state(*args):
+	out = subprocess.run([os.path.join(BIN, 'state'), *args], stdout=subprocess.PIPE, text=True)
+	if out.returncode != 0:
+		sys.exit('decide: the state could not be read or saved (see above); run the same command again')
+	return out.stdout
+
+
+def main():
+	if len(sys.argv) != 3 or not sys.argv[2].strip():
+		sys.exit('Usage: decide <ticket or issue URL, or key> "<answer>"')
+	item, answer = sys.argv[1:]
+	key = re.sub(r'^https://meta\.trac\.wordpress\.org/ticket/(\d+)$', r'trac-\1', item)
+	key = re.sub(r'^https://github\.com/WordPress/([\w.-]+)/issues/(\d+)$', r'gh-\1-\2', key)
+	if not re.fullmatch(r'(trac-\d+|gh-[\w.-]+-\d+)', key):
+		sys.exit(f'decide: not a ticket or issue: {item}')
+
+	decisions = [json.loads(state('get', path)) for path in state('ls', f'items/{key}').split()]
+	question = next((d.get('question') or d['reason'] for d in decisions if d.get('status') == 'needs-decision'), None)
+	if not question:
+		sys.exit(f'decide: {key} has no open question')
+	if existing_pr.item_closed(key):
+		sys.exit(f'decide: {key} is closed, so no run would act on an answer')
+	state('put', f'items/{key}/answer.json', json.dumps({'question': question, 'answer': answer}))
+	print(f'decide: answered "{question}"')
+
+
+main()

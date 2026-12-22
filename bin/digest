@@ -15,6 +15,7 @@ import re
 import subprocess
 import sys
 from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
 
 import existing_pr
 
@@ -50,12 +51,21 @@ def outcome(claim):
 
 def questions(decisions):
 	"""One entry per item that waits on a product decision: the question, and the answer the pipeline recommends."""
+	def waits(k, d):
+		answer = read(f'items/{k}/answer.json')
+		return d.get('status') == 'needs-decision' and not (answer and answer['updated'] > d['updated'])
+
+	ask = [(k, d) for k, d in sorted(decisions.items()) if waits(k, d)]
+	# Issues get closed without the pipeline hearing of it.
+	with ThreadPoolExecutor(8) as pool:
+		closed = pool.map(existing_pr.item_closed, [k for k, _ in ask])
 	out = []
-	for k, d in sorted(decisions.items()):
-		if d.get('status') == 'needs-decision':
-			out.append(f"- {url(k)}: {d.get('question') or d.get('reason', '')}")
-			if d.get('recommendation'):
-				out.append(f"  Recommended: {d['recommendation']}")
+	for (k, d), gone in zip(ask, closed):
+		if gone:
+			continue
+		out.append(f"- {url(k)}: {d.get('question') or d.get('reason', '')}")
+		if d.get('recommendation'):
+			out.append(f"  Recommended: {d['recommendation']}")
 	return out
 
 

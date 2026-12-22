@@ -19,6 +19,7 @@ ISSUES = [
 FAKE_GH = """#!/bin/sh
 case "$2" in
 	*/issues?state=open*) echo '%s' ;;
+	*/issues/404) echo '{"state": "closed", "html_url": "x"}' ;;
 	*/issues/[0-9]) echo '{"state": "open"}' ;;
 	*) echo '[]' ;;
 esac
@@ -56,6 +57,24 @@ class DecideTest(unittest.TestCase):
 		items = self.listed()
 		self.assertEqual([(i['number'], i.get('answer')) for i in items], [(5, 'B, with a filter'), (6, None)])
 		self.assertEqual(self.run_bin('digest', 'wporg-make', '--decisions').stdout.strip(), 'No open questions.')
+
+	def test_the_answer_outlives_the_run_that_triages_the_item(self):
+		"""Most ready items wait for a later run, which would build the wrong option without the answer."""
+		self.run_bin('decide', 'https://github.com/WordPress/wporg-make/issues/5', 'B, with a filter')
+		self.run_bin('state', 'put', PATH, '{"status": "ready", "reason": "r"}')
+		self.assertEqual({i['number']: i.get('answer') for i in self.listed()}, {5: 'B, with a filter', 6: None})
+
+	def test_an_answer_reopens_an_item_whose_fix_failed(self):
+		"""A failed claim holds an item until it changes, and an answer changes nothing on GitHub."""
+		self.state.put('items/gh-wporg-make-5/claim.json', {'status': 'failed', 'repo': 'wporg-make'}, '2026-11-11T00:00:00Z')
+		self.run_bin('decide', 'https://github.com/WordPress/wporg-make/issues/5', 'B')
+		self.assertIn(5, [i['number'] for i in self.listed()])
+
+	def test_a_closed_issue_asks_nothing(self):
+		"""An answer on a closed issue is work nobody picks up."""
+		self.state.put('items/gh-wporg-make-404/wporg-make.json', {'status': 'needs-decision', 'question': 'C?'}, '2026-11-10T00:00:00Z')
+		self.assertNotIn('C?', self.run_bin('digest', 'wporg-make', '--decisions').stdout)
+		self.assertEqual(self.run_bin('decide', 'gh-wporg-make-404', 'yes').returncode, 1)
 
 	def test_an_item_without_an_open_question_takes_no_answer(self):
 		"""A mistyped URL must not look like a recorded answer."""
