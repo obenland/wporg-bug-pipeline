@@ -191,7 +191,7 @@ ask_codex() {
 second_review() {
 	local tool tools=$WPORG_SECOND dir=$path prompt findings
 	[[ $tools != auto ]] || tools="agy codex"
-	! shellless || tools=${tools/codex/}
+	[[ $trust == own ]] || tools=${tools/codex/}
 	git_retry -C "$path" fetch -q "$remote" "$ref"
 	shellless && dir=$(mktemp -d -t wporg-second)
 	prompt="You are the second reviewer of $WPORG_GH_REPO#$pr. Another reviewer works separately, and someone else decides what to fix. "

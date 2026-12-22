@@ -105,6 +105,8 @@ clean_tree() { [[ -z $(git -C "$1" status --porcelain | untracked_links) ]]; }
 finish() {
 	local pr=$1 rc=$2 verdict=$3 unpushed=${4:-0} transient=${5:-false} key review
 	key=$(pr_key "$pr"); review="$HOME/.cache/wporg-pipeline/reviews/$key.md"
+	# Docker may be back by the next sweep, so that one tries again.
+	[[ $verdict != *"could not run"* ]] || transient=true
 	state_set "$key" '.verdict = $v | .unpushed = ($u | tonumber) | .failed = ($f == "true") | .transient = ($t == "true")' \
 		--arg v "$verdict" --arg u "$unpushed" --arg f "$([[ $rc == 0 ]] && echo false || echo true)" --arg t "$transient"
 	event pipeline "$([[ $rc == 0 ]] && echo ok || echo failed)" "$pr" "$verdict"
@@ -309,8 +311,6 @@ cmd_run() {
 	else
 		verdict="ready: nothing to fix"
 	fi
-	# Docker may be back by the next sweep, so that one tries again.
-	[[ $checks_failed != *"could not run"* ]] || transient=true
 	finish "$pr" "$rc" "$verdict" "$unpushed" "$transient"
 }
 

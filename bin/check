@@ -39,7 +39,7 @@ fi
 
 profile=$(jq -c --arg r "$repo" '.repos[$r]' "$PIPELINE_DIR/repos.json")
 
-if jq -e '(.services // {} | length > 0) or any(.checks[]; .run | test("wp-env|docker"))' <<<"$profile" >/dev/null && ! docker info >/dev/null 2>&1; then
+if jq -e '(.services // {} | length > 0) or any(.checks[]; .run | test("wp-env|test:env|docker"))' <<<"$profile" >/dev/null && ! docker info >/dev/null 2>&1; then
 	if [[ -n ${CCR_AGENT_PROXY_ENABLED:-} ]]; then
 		log "dockerd is not running (the container restarted?); running cloud-setup $repo"
 		"$PIPELINE_DIR/bin/cloud-setup" "$repo" >&2 || true

@@ -210,9 +210,14 @@ if [[ $WPORG_REPO_NAME != wordpress.org ]]; then
 	event test start "$pr" "$branch"
 	read -r port tests_port <<< "$(pick_ports "$WPORG_REPO_NAME")"
 	log "Profile checks for $WPORG_REPO_NAME (wp-env ports $port/$tests_port)…"
-	start_docker || true
+	export WP_ENV_PORT=$port WP_ENV_TESTS_PORT=$tests_port
 	check_rc=0
-	WP_ENV_PORT=$port WP_ENV_TESTS_PORT=$tests_port "$check" "$WPORG_REPO_NAME" "$wt" || check_rc=$?
+	"$check" "$WPORG_REPO_NAME" "$wt" || check_rc=$?
+	# It exits 4 before its first check when one of them needs Docker, so only those repos start it.
+	if [[ $check_rc == 4 ]] && start_docker; then
+		check_rc=0
+		"$check" "$WPORG_REPO_NAME" "$wt" || check_rc=$?
+	fi
 	case $check_rc in
 		0) event test-checks ok "$pr" ;;
 		4) event test-checks blocked "$pr" "no Docker"; [[ $rc != 0 ]] || rc=4 ;;
