@@ -5,9 +5,9 @@
 # Only tickets filed after the pipeline started count: the first run records the newest ticket
 # number as a baseline and places nothing. After that, each run picks up open tickets of the TYPES above
 # the baseline it has not placed yet, and baseline tickets that changed since they were placed (a
-# new comment can move or unblock them). Tickets in a skipped component, and tickets someone already
-# has an open PR or patch for, are recorded as skipped here, with no model involved. Prints nothing
-# when there is nothing to do.
+# new comment can move or unblock them). Tickets in a skipped component, unless Matt took part in
+# them, and tickets someone already has an open PR or patch for, are recorded as skipped here, with
+# no model involved. Prints nothing when there is nothing to do.
 #
 import json
 import os
@@ -79,10 +79,13 @@ def main():
 		if t <= baseline or routed(t):
 			continue
 		if r['metadata'].get('component') in skip:
-			state('put', f'items/trac-{t}/route.json', json.dumps({
-				'repo': None, 'status': 'skip', 'summary': r['title'], 'reason': 'out of scope',
-			}))
-			continue
+			meta = trac('getTicket', {'id': t, 'commentLimit': 500})['metadata']
+			# Matt's tickets go to a person, and a skipped ticket never reaches one.
+			if 'matt' not in {meta['ticket'].get('reporter'), meta['ticket'].get('owner'), *(c.get('author') for c in meta['comments'])}:
+				state('put', f'items/trac-{t}/route.json', json.dumps({
+					'repo': None, 'status': 'skip', 'summary': r['title'], 'reason': 'out of scope',
+				}))
+				continue
 		picked.append({'ticket': t, 'reason': 'new', 'summary': r['title']})
 
 	if run.get('last_run'):
