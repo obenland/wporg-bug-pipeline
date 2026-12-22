@@ -182,9 +182,18 @@ pick_ports() {
 	echo "$port $tests_port"
 }
 
+# start_docker — bring Docker up through Colima when it is off, and wait until it answers.
+start_docker() {
+	docker info >/dev/null 2>&1 && return
+	log "Docker is not running; starting Colima…"
+	colima start >&2 || return 1
+	for _ in {1..30}; do docker info >/dev/null 2>&1 && return; sleep 2; done
+	return 1
+}
+
 finish() {
 	event test "$([[ $rc == 0 ]] && echo ok || echo failed)" "$pr" "$branch"
-	if [[ $rc == 4 ]]; then warn "Checks could not run for $branch: Docker isn't running and Colima did not start it."
+	if [[ $rc == 4 ]]; then warn "Checks could not run for $branch: Docker is unavailable."
 	elif [[ $rc == 0 && ${skipped:-0} == 0 ]]; then ok "All checks passed for $branch."
 	elif [[ $rc == 0 ]]; then warn "Checks passed for $branch, but $skipped suite(s) could not run on this branch."
 	else warn "Checks failed for $branch; see above."; fi
@@ -201,6 +210,7 @@ if [[ $WPORG_REPO_NAME != wordpress.org ]]; then
 	event test start "$pr" "$branch"
 	read -r port tests_port <<< "$(pick_ports "$WPORG_REPO_NAME")"
 	log "Profile checks for $WPORG_REPO_NAME (wp-env ports $port/$tests_port)…"
+	start_docker || true
 	check_rc=0
 	WP_ENV_PORT=$port WP_ENV_TESTS_PORT=$tests_port "$check" "$WPORG_REPO_NAME" "$wt" || check_rc=$?
 	case $check_rc in
@@ -266,12 +276,18 @@ PHP
 
 started_envs=()
 skipped=0
+no_docker=""
 run_wordpress() {
 	local key=$1 name=$2 script=$3 port tests_port
 	if [[ ! -f $wt/environments/$key/.wp-env.test.json ]]; then
 		warn "WP: $name skipped: environments/$key is not on this branch; CI runs it against the merge with trunk."
 		event test-suite skipped "$pr" "$key"
 		skipped=$(( skipped + 1 ))
+		return 0
+	fi
+	if [[ -n $no_docker ]]; then
+		warn "WP: $name not run: Docker is unavailable."; event test-suite blocked "$pr" "$key"
+		[[ $rc != 0 ]] || rc=4
 		return 0
 	fi
 	local -a envvars=()
@@ -311,9 +327,8 @@ if [[ -n $tests ]]; then
 	selected=$(wporg_select_suites "$wt" "$changed" "$all" "${suites[@]+"${suites[@]}"}")
 	if [[ -z $selected ]]; then
 		log "No test suite covers the changed files."
-	elif grep -q '^wordpress' <<< "$selected" && ! docker info >/dev/null 2>&1 && ! colima start; then
-		[[ $rc != 0 ]] || rc=4
 	else
+		if grep -q '^wordpress' <<< "$selected"; then start_docker || no_docker=1; fi
 		while IFS=$'\x1f' read -r type key name script wd args bootstrap; do
 			case $type in
 				standalone) run_standalone "$key" "$name" "$wd" "$args" "$bootstrap" ;;

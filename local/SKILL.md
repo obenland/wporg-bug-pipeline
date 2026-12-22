@@ -5,7 +5,7 @@ description: Use when working on a WordPress/wordpress.org change, or one in ano
 
 # dotorg — one change, start to finish
 
-The scripts in `bin/` are the pipeline. This skill says when to call them and the rules around them. Paths below assume `~/.claude/skills/dotorg/bin`, a link to `local/` in the wporg-bug-pipeline checkout; edit the scripts there, on a branch.
+The scripts in `bin/` are the pipeline. This skill says when to call them and the rules around them. Paths below assume `~/.claude/skills/dotorg/bin`, a link to `local/` in the wporg-bug-pipeline checkout. Keep that checkout on `trunk`, since the live scripts follow its branch; change them in a separate worktree, through a PR.
 
 Every script takes `--repo <name>` for any repo profiled in that checkout's `repos.json`, checked out at `~/Documents/code/<name>`. Without it, they use the current directory's repo, then wordpress.org. The profile gives the default branch, the push remote (`fork` for wordpress.org, `origin` elsewhere), the dependency links, the site, and the checks CI runs. The steps below are wordpress.org's; elsewhere, read `origin` for `fork` and the profile's default branch for `trunk`.
 
@@ -53,7 +53,7 @@ The PR title becomes the first line of the SVN commit message, so it says why th
 ## Reading the pipeline
 
 - `run`, `shepherd`, and `sweep` first update the checkout to `trunk`, so they use the current scripts, repo profiles, and review policy. When it is on another branch that has diverged, they warn and use it as it is.
-- The second reviewer never holds up a round. "No second reviewer answered" in a review file usually means a login expired: `agy login`, or `codex logout` and then `codex login`.
+- The second reviewer never holds up a round. Someone else's PR only ever goes to Antigravity, with file access denied. "No second reviewer answered" in a review file usually means a login expired: `agy login`, or `codex logout` and then `codex login`.
 
 - `wporg-pipeline status [PR]` summarizes the event log in `~/.cache/wporg-pipeline/events.jsonl`.
 - `wporg-pipeline sweep` runs every open PR of yours, across the profiled repos, whose head changed since its last run, then runs `wporg-worktree prune` on each repo.

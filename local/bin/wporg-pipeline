@@ -197,7 +197,7 @@ cmd_run() {
 	key=$(pr_key "$pr")
 	lock "$key"
 
-	local json head branch remote ref trust path rc=0 reviewed transient=false gated=""
+	local json head branch remote ref trust path rc=0 reviewed transient=false gated="" checks_failed=""
 	open_pr "$pr" || return 0
 
 	log "$WPORG_GH_REPO#$pr ($branch) at ${head:0:10}"
@@ -221,9 +221,9 @@ cmd_run() {
 			git -C "$path" checkout -q -B "$branch" "$head"
 			finish "$pr" 1 "failed: rebase reported an unexpected head; branch restored to ${head:0:10}"; return 1
 		fi
-		if ! "$BIN/wporg-test" --repo "$WPORG_REPO_NAME" "$path"; then
+		if ! test_worktree "$pr"; then
 			git -C "$path" checkout -q -B "$branch" "$head"
-			finish "$pr" 1 "failed: checks did not pass after the rebase; branch restored to ${head:0:10}"; return 1
+			finish "$pr" 1 "failed: $checks_failed after the rebase; branch restored to ${head:0:10}"; return 1
 		fi
 		# The lease is the head the rebase started from: a push from elsewhere in the meantime wins and this run stops.
 		if ! git -C "$path" push -q --force-with-lease="$ref:$head" "$remote" "$branch:$ref"; then
@@ -274,7 +274,7 @@ cmd_run() {
 	fi
 
 	# ── Test the worktree as it stands, fix commit included ───────────────────
-	local wt_head tested checks_failed=""
+	local wt_head tested
 	wt_head=$(git -C "$path" rev-parse HEAD)
 	tested=$(state_get "$key" tested_head)
 	if [[ $tested == "$wt_head" && -z $force ]]; then

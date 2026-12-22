@@ -48,6 +48,7 @@ Options:
   --trust                    Someone else's PR: give the triager a shell. Read the diff first.
 
 Env: WPORG_SECOND picks round 1's second reviewer: agy, codex, none, or auto (default), the first of the two that answers.
+     Codex can read files on this machine, so someone else's PR only ever goes to agy.
      WPORG_AGY_MODEL is the model agy uses (default $WPORG_AGY_MODEL).
 USAGE
 	exit "${1:-0}"
@@ -172,7 +173,8 @@ commit_for_session() {
 shellless() { [[ $trust != own && -z $trusted ]]; }
 
 # ask_agy and ask_codex <dir> <prompt> — one review by that tool, in <dir>; prints the findings, fails without any.
-# On someone else's PR agy reads no files, so text in the diff cannot make it look around this machine.
+# On someone else's PR agy reads no files, so text in the diff cannot make it look around this machine. Codex's
+# sandbox stops writes and network, not reads, so it only reviews your own.
 ask_agy() {
 	local settings out
 	settings=$(jq -nc --arg dir "$1" --arg blind "$(shellless && echo 1)" '{permissions: {
@@ -189,6 +191,7 @@ ask_codex() {
 second_review() {
 	local tool tools=$WPORG_SECOND dir=$path prompt findings
 	[[ $tools != auto ]] || tools="agy codex"
+	! shellless || tools=${tools/codex/}
 	git_retry -C "$path" fetch -q "$remote" "$ref"
 	shellless && dir=$(mktemp -d -t wporg-second)
 	prompt="You are the second reviewer of $WPORG_GH_REPO#$pr. Another reviewer works separately, and someone else decides what to fix. "
@@ -201,7 +204,7 @@ second_review() {
 			printf '### Second reviewer (%s)\n\n%s\n' "$tool" "$findings"
 			return 0
 		fi
-		warn "$tool did not answer; its login may have expired."
+		warn "No review from $tool: it is signed out, or took over 15 minutes."
 	done
 	return 1
 }
