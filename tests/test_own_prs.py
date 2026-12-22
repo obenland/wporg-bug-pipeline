@@ -38,10 +38,10 @@ class OwnPrTest(unittest.TestCase):
 		self.tmp.cleanup()
 		self.state.cleanup()
 
-	def run_bin(self, *args, head='WordPress/wporg-make', idle=timedelta(hours=3), author='me', by='Bot'):
+	def run_bin(self, *args, head='WordPress/wporg-make', idle=timedelta(hours=3), author='me', by='Bot', draft=False):
 		pr = os.path.join(self.tmp.name, 'pr.json')
 		with open(pr, 'w') as f:
-			json.dump({'state': 'open', 'user': {'login': author}, 'created_at': '2026-12-01T00:00:00Z', 'updated_at': (datetime.now(timezone.utc) - idle).strftime('%Y-%m-%dT%H:%M:%SZ'),
+			json.dump({'state': 'open', 'draft': draft, 'user': {'login': author}, 'created_at': '2026-12-01T00:00:00Z', 'updated_at': (datetime.now(timezone.utc) - idle).strftime('%Y-%m-%dT%H:%M:%SZ'),
 				'mergeable': False, 'base': {'sha': 'b'}, 'head': {'sha': 'h', 'ref': 'fix/thing', 'repo': {'full_name': head}}}, f)
 		return subprocess.run([os.path.join(BIN, args[0]), *args[1:]], capture_output=True, text=True,
 			env={**os.environ, 'PATH': self.tmp.name + os.pathsep + os.environ['PATH'], 'FAKE_PR': pr, 'FAKE_BY': by, 'WPORG_STATE_DIR': self.state.dir})
@@ -56,6 +56,11 @@ class OwnPrTest(unittest.TestCase):
 		"""Every reply and Props Bot command of theirs would otherwise cost a cloud run."""
 		self.state.put('items/pr-wporg-make-7/claim.json', {'status': 'pr-open', 'repo': 'wporg-make', 'pr': URL}, '2026-12-01T00:00:00Z')
 		self.assertEqual(self.run_bin('shepherd-intake', by='me').stdout, '')
+
+	def test_a_draft_is_left_alone(self):
+		"""An owner who turns a PR back into a draft is reworking it."""
+		self.state.put('items/pr-wporg-make-7/claim.json', {'status': 'pr-open', 'repo': 'wporg-make', 'pr': URL}, '2026-12-01T00:00:00Z')
+		self.assertEqual(self.run_bin('shepherd-intake', draft=True).stdout, '')
 
 	def test_a_pr_someone_is_working_on_is_left_alone(self):
 		"""The shepherd would otherwise push while the owner answers the same review."""

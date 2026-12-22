@@ -83,7 +83,7 @@ def check(key, claim):
 	if rec.get('pushes', 0) >= MAX_PUSHES:
 		return None
 	own = key.startswith('pr-')
-	if own and datetime.now(timezone.utc) - datetime.fromisoformat(pr['updated_at'].replace('Z', '+00:00')) < QUIET:
+	if own and (pr.get('draft') or datetime.now(timezone.utc) - datetime.fromisoformat(pr['updated_at'].replace('Z', '+00:00')) < QUIET):
 		return None
 	seen = rec.get('seen') or pr['created_at']
 	head, base = pr['head']['sha'], pr['base']['sha']
