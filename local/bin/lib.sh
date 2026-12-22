@@ -156,6 +156,12 @@ tooling_changes() { git -C "$1" diff --name-only "origin/$WPORG_BRANCH...HEAD" |
 # .mcp.json are the PR's to change. repo_context puts the repo's own instructions back, from the default branch.
 WPORG_ISOLATION=(--setting-sources user --strict-mcp-config)
 
+# Reads a session without a shell is denied. It can read outside the worktree, and what it copies into an edit gets committed.
+WPORG_PRIVATE_READS='["Read(~/.ssh/**)", "Read(~/.aws/**)", "Read(~/.gnupg/**)", "Read(~/.netrc)", "Read(~/.config/**)",
+	"Read(~/.claude/**)", "Read(~/.git-credentials)", "Read(~/.npmrc)", "Read(~/.docker/**)", "Read(~/.kube/**)",
+	"Read(~/.pgpass)", "Read(~/.*_history)", "Read(//proc/**)", "Read(//**/.env)", "Read(//**/.env.*)",
+	"Read(//**/wp-config.php)", "Read(//**/db-settings.php)"]'
+
 # repo_context [<changed file>...] — AGENTS.md at the root and in every directory above a changed file, as the
 # default branch has them, never the PR's copies.
 repo_context() {

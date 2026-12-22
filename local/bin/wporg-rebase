@@ -107,13 +107,9 @@ session_settings() {
 		[[ -n $f ]] || continue
 		rules=$(jq -c --arg p "Edit(//${path#/}/$f)" '. + [$p]' <<< "$rules")
 	done <<< "$1"
-	jq -nc --argjson allow "$rules" --arg w "$path" '{permissions: {defaultMode: "default", allow: $allow,
-		deny: ["Bash", "Write", "NotebookEdit", "WebFetch", "WebSearch", "Agent",
-			"Edit(**/.git/**)", "Read(**/.git/**)", "Read(~/.ssh/**)", "Read(~/.aws/**)", "Read(~/.gnupg/**)", "Read(~/.netrc)",
-			"Read(~/.config/**)", "Read(~/.claude/**)", "Read(~/.git-credentials)", "Read(~/.npmrc)", "Read(~/.docker/**)",
-			"Read(~/.kube/**)", "Read(~/.pgpass)", "Read(~/.*_history)", "Read(~/.zsh_history)", "Read(~/.bash_history)",
-			"Read(//proc/**)", "Read(**/.env)", "Read(**/.env.*)", "Read(**/wp-config.php)", "Read(**/db-settings.php)",
-			"Grep(~/**)", "Glob(~/**)"]}}'
+	jq -nc --argjson allow "$rules" --argjson private "$WPORG_PRIVATE_READS" '{permissions: {defaultMode: "default", allow: $allow,
+		deny: (["Bash", "Write", "NotebookEdit", "WebFetch", "WebSearch", "Agent",
+			"Edit(**/.git/**)", "Read(**/.git/**)", "Grep(~/**)", "Glob(~/**)"] + $private)}}'
 }
 
 all_conflicted=""

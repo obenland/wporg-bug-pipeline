@@ -14,7 +14,7 @@ from test_retro import BIN, StateRepo, git
 LOCAL = os.path.join(os.path.dirname(BIN), 'local', 'bin')
 FAKE_GH = """#!/bin/sh
 case "$1 $2" in
-	"pr view") cat "$FAKE_PR" ;;
+	"pr view") for a in "$@"; do q=$a; done; case "$q" in .*) jq -r "$q" "$FAKE_PR" ;; *) cat "$FAKE_PR" ;; esac ;;
 	"api user") echo me ;;
 	"api repos/WordPress/wporg-make/pulls/7") printf 'me\tWordPress/wporg-make\n' ;;
 esac
@@ -57,7 +57,7 @@ class LocalReviewTest(unittest.TestCase):
 		git(self.repo, 'push', '-q', 'origin', 'trunk')
 		git(self.repo, 'checkout', '-q', '-b', 'fix/thing')
 		self.head = self.commit('a.php', 'two\n', 'Change')
-		git(self.repo, 'push', '-q', 'origin', 'fix/thing')
+		git(self.repo, 'push', '-q', 'origin', 'fix/thing', 'fix/thing:refs/pull/7/head')
 		git(self.repo, 'checkout', '-q', 'trunk')
 
 	def tearDown(self):
@@ -93,12 +93,14 @@ class LocalReviewTest(unittest.TestCase):
 		self.assertEqual(out.returncode, 0, out.stderr)
 		self.assertEqual(self.args[self.args.index('--tools') + 1], 'Read,Grep,Glob,Edit,Write,Agent')
 		self.assertEqual(self.args[self.args.index('--permission-mode') + 1], 'default')
+		self.assertIn('Read(~/.ssh/**)', json.loads(self.args[self.args.index('--settings') + 1])['permissions']['deny'])
 		self.assertEqual(self.subjects(), ['Fix the thing'])
 
 	def test_your_own_pr_gets_a_shell_that_cannot_push(self):
 		"""The session still reads text from bots and third parties, so nothing it runs may leave the machine."""
-		out = self.review('me', 'echo three > a.php; git commit -qam "Fix the thing"')
+		out = self.review('me', 'echo three > a.php; git commit -qam "Fix the thing"; git -C . push origin fix/thing')
 		self.assertEqual(out.returncode, 0, out.stderr)
+		self.assertFalse(self.pushed())
 		self.assertNotIn('--tools', self.args)
 		deny = json.loads(self.args[self.args.index('--settings') + 1])['permissions']['deny']
 		self.assertLessEqual({'Bash(git push:*)', 'Bash(gh api:*)', 'Bash(curl:*)', 'WebFetch'}, set(deny))
@@ -106,9 +108,28 @@ class LocalReviewTest(unittest.TestCase):
 	def test_a_session_that_strays_from_the_steps_fails_the_run(self):
 		"""The steps are instructions, and what comes out of them is tested and pushed without anyone looking."""
 		self.assertIn("rewrote the PR's own commits", self.review('me', 'git commit -q --amend -m "Rewritten"').stderr)
+		git(os.path.join(self.dir, 'code', 'wporg-make-fix-thing'), 'reset', '-q', '--hard', self.head)
 		out = self.review('me', 'echo stray > b.php')
 		self.assertIn('left uncommitted changes', out.stderr)
 		self.assertEqual(out.returncode, 1)
+
+	def test_findings_are_saved_when_the_edits_cannot_be_committed(self):
+		"""The reply may leave out the subject line, and the review would have to be run and paid for again."""
+		out = self.review('someone', 'echo three > a.php', '## Triage (round 1)\n\n- Fixed.\n\n**Commit subject: Fix**')
+		self.assertIn('named no commit subject', out.stderr)
+		with open(os.path.join(self.dir, '.cache', 'wporg-pipeline', 'reviews', 'wporg-make-7.md')) as f:
+			self.assertIn('- Fixed.', f.read())
+
+	def test_a_worktree_the_pr_has_moved_past_is_not_reviewed(self):
+		"""The old code would be reviewed and the PR's new head recorded as done, so nobody would look at it."""
+		self.review('someone', 'echo three > a.php', 'Commit subject: Fix the thing')
+		git(self.repo, 'checkout', '-q', '--detach', self.head)
+		self.head = self.commit('b.php', 'new\n', 'More')
+		git(self.repo, 'push', '-q', 'origin', 'HEAD:refs/heads/fix/thing', 'HEAD:refs/pull/7/head')
+		os.remove(os.path.join(self.dir, 'args.prompt'))
+		out = self.review('someone', 'true', command=('wporg-pipeline', 'run', '7'))
+		self.assertIn('has commits that are not in the PR', out.stdout, out.stderr)
+		self.assertFalse(os.path.exists(os.path.join(self.dir, 'args.prompt')))
 
 	def pushed(self):
 		return git(self.repo, 'ls-remote', 'origin', 'refs/heads/fix/thing').split()[0] != self.head
@@ -125,8 +146,9 @@ class LocalReviewTest(unittest.TestCase):
 		out = self.review('someone', 'echo three > a.php', 'Commit subject: Fix the thing', command=('wporg-pipeline', 'run', '7'))
 		self.assertIn('tests not run', out.stdout, out.stderr)
 		self.assertFalse(self.pushed())
-		git(self.repo, 'config', 'branch.fix/thing.wporgTrust', 'own')
-		self.review('me', 'git commit -q --allow-empty -m "Fix"; echo stray > b.php', command=('wporg-pipeline', 'run', '7', '--force'))
+		git(os.path.join(self.dir, 'code', 'wporg-make-fix-thing'), 'reset', '-q', '--hard', self.head)
+		out = self.review('me', 'git commit -q --allow-empty -m "Fix"; echo stray > b.php', command=('wporg-pipeline', 'run', '7', '--force'))
+		self.assertIn('look at what it left', out.stdout, out.stderr)
 		self.assertFalse(self.pushed())
 
 

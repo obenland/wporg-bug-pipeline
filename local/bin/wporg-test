@@ -185,7 +185,7 @@ start_docker() {
 
 finish() {
 	event test "$([[ $rc == 0 ]] && echo ok || echo failed)" "$pr" "$branch"
-	if [[ $rc == 4 ]]; then warn "Checks could not run for $branch: Docker is unavailable."
+	if [[ $rc == 4 ]]; then warn "Some checks could not run for $branch: Docker is unavailable."
 	elif [[ $rc == 0 ]]; then ok "Checks passed for $branch."
 	else warn "Checks failed for $branch; see above."; fi
 	exit $rc
