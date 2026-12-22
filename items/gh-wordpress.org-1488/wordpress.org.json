@@ -1,0 +1,5 @@
+{
+  "status": "ready",
+  "reason": "Bounded enhancement from a plugins team member: item tones in get_item_status() and the WPOrgSidebar stylesheet set title colors, but published and stale items get none and requested/approved/rejected share or lack the author card colors.",
+  "updated": "2026-12-22T20:19:45Z"
+}
