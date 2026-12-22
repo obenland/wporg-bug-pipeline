@@ -71,7 +71,10 @@ def check(key, claim):
 	if not pr:
 		return None
 	if pr['state'] == 'closed':
-		put(f'items/{key}/claim.json', {**claim, 'status': 'done', 'outcome': 'merged' if pr.get('merged_at') else 'closed'})
+		outcome = existing_pr.pr_state(claim['pr'])
+		# When GitHub does not answer, the claim stays open and the next run asks again.
+		if outcome:
+			put(f'items/{key}/claim.json', {**claim, 'status': 'done', 'outcome': outcome})
 		return None
 	rec = read(f'items/{key}/shepherd.json') or {}
 	if rec.get('pushes', 0) >= MAX_PUSHES:
