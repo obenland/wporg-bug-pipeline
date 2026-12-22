@@ -13,7 +13,7 @@ Unattended bug fixing for the WordPress.org repositories, run as Claude Code clo
 - **Repo profiles** in `repos.json` hold each repo's default branch, push target, the site it serves, how it credits props, how a commit cites a Trac ticket, and the checks its CI runs on a PR (`bin/check`). The dotorg skill's local pipeline reads the same profiles and `review-policy.md`.
 - **State** lives on the `claude/state` branch, one JSON file per fact, written only through `bin/state`. Workers and the shepherd also save their final reports there (`runs/<name>/reports/`) for the retro, without the private reasons.
 
-Nothing here merges, commits to SVN, comments on tickets, or touches the dotorg sandbox. `wordpress.org` PRs come from the fork and are committed to SVN by a maintainer with `wporgpr`. That repository mirrors SVN, so a landed PR shows as closed there, never merged; the pipeline counts it as merged when a commit closed it. PRs on the GitHub-native repos are merged by a maintainer.
+Nothing here merges, commits to SVN, comments on tickets, or touches the dotorg sandbox. `wordpress.org` PRs come from the fork and are committed to SVN by a maintainer with `wporgpr`. That repository mirrors SVN, so nothing is ever merged there: `wporg-sync` closes a PR with the commit that landed it, and the pipeline counts that as merged. PRs on the GitHub-native repos are merged by a maintainer.
 
 ## Guardrails
 

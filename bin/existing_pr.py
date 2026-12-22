@@ -51,7 +51,7 @@ def pr_state(url):
 		return 'open'
 	if pr.get('merged_at'):
 		return 'merged'
-	# wordpress.org mirrors meta.svn: a PR committed there is closed by the commit, never merged. Everywhere else, PRs get merged.
+	# wordpress.org mirrors meta.svn: wporg-sync closes a committed PR with its commit, and nothing is merged. Everywhere else, PRs get merged.
 	if m.group(1) != 'WordPress/wordpress.org':
 		return 'closed'
 	events = gh_list(f'repos/{m.group(1)}/issues/{m.group(2)}/events')
