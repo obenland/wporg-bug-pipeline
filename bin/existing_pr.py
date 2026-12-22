@@ -42,7 +42,7 @@ def gh_list(path):
 
 
 def pr_state(url):
-	"""Return open, merged, or closed for a WordPress PR URL; None when it cannot tell. A PR closed by its SVN commit is merged."""
+	"""Return open, merged, or closed for a WordPress PR URL; None when it cannot tell. A wordpress.org PR closed by its SVN commit is merged."""
 	m = PR_URL.match(url or '')
 	pr = m and gh(f'repos/{m.group(1)}/pulls/{m.group(2)}')
 	if not pr:
@@ -51,7 +51,9 @@ def pr_state(url):
 		return 'open'
 	if pr.get('merged_at'):
 		return 'merged'
-	# wordpress.org mirrors meta.svn: a PR committed there is closed by the commit, never merged.
+	# wordpress.org mirrors meta.svn: a PR committed there is closed by the commit, never merged. Everywhere else, PRs get merged.
+	if m.group(1) != 'WordPress/wordpress.org':
+		return 'closed'
 	events = gh_list(f'repos/{m.group(1)}/issues/{m.group(2)}/events')
 	if events is None:
 		return None

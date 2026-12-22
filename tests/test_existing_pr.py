@@ -17,9 +17,9 @@ CLOSED = {'state': 'closed', 'merged_at': None}
 
 
 class PrStateTest(unittest.TestCase):
-	def state(self, events):
+	def state(self, events, pr=PR):
 		with mock.patch.object(existing_pr, 'gh', return_value=CLOSED), mock.patch.object(existing_pr, 'gh_list', return_value=events):
-			return existing_pr.pr_state(PR)
+			return existing_pr.pr_state(pr)
 
 	def test_a_pr_closed_by_its_svn_commit_landed(self):
 		"""The digest listed every fix committed to meta.svn as closed without merging."""
@@ -29,6 +29,10 @@ class PrStateTest(unittest.TestCase):
 		"""A rejected fix must not count as landed, even when an earlier close came from a commit."""
 		events = [{'event': 'closed', 'commit_id': 'abc123'}, {'event': 'reopened'}, {'event': 'closed', 'commit_id': None}]
 		self.assertEqual(self.state(events), 'closed')
+
+	def test_elsewhere_only_a_merge_counts(self):
+		"""Another PR's "Closes #1" commit closes this one without landing it."""
+		self.assertEqual(self.state([{'event': 'closed', 'commit_id': 'abc123'}], 'https://github.com/WordPress/wporg-developer/pull/1'), 'closed')
 
 
 if __name__ == '__main__':
