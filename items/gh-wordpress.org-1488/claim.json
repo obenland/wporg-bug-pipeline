@@ -1,6 +1,11 @@
 {
-  "status": "working",
+  "status": "pr-open",
   "repo": "wordpress.org",
-  "run": "cse_01YBAW4raQKvFr75tqyWbx15",
-  "updated": "2026-12-22T20:19:48Z"
+  "pr": "https://github.com/WordPress/wordpress.org/pull/1494",
+  "risk": "needs-review",
+  "props": [
+    "nilambar"
+  ],
+  "props_verified": true,
+  "updated": "2026-12-22T20:26:17Z"
 }
