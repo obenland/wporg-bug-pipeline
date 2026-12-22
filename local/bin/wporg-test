@@ -7,13 +7,10 @@
 #    branch merged in, so the default branch's suites and tests apply even to a
 #    branch that predates them. A merge conflict is reported as the finding it
 #    is. --no-merge tests the branch as is.
-# 1. wordpress.org: phpcs on the branch and the PHPUnit suites whose paths it
-#    touches, selected by the wporg-bug-pipeline's bin/wordpress-org-checks.sh
-#    exactly as CI does: standalone suites through vendor/bin/phpunit,
-#    WordPress suites through their wp-env environment, then a smoke request
-#    against each started environment's front page.
-#    Every other repo: the checks in its repos.json profile, through that
-#    checkout's bin/check.
+# 1. Run bin/check on the result, as the cloud does: phpcs and the CI-selected
+#    PHPUnit suites for wordpress.org, the checks in the repos.json profile
+#    elsewhere. Docker is started when one of them needs it, and wp-env gets
+#    ports of its own.
 #
 # Someone else's PR runs its code here, so it needs --trust, and --trust-config
 # as well when it changes CI, test or dependency configuration. Its worktree
@@ -40,7 +37,7 @@ Options:
   --all           wordpress.org: run every suite, not just the ones the branch touches.
   --no-lint       wordpress.org: skip phpcs.
   --no-tests      wordpress.org: skip PHPUnit.
-  --keep          Leave wp-env environments running afterwards.
+  --keep          Leave the last wp-env environment running afterwards.
   --list          Print what would run, then exit.
   --no-merge      Test the branch as it is instead of merged into the default branch.
   --trust         Someone else's PR: run its code. Read the diff first.
@@ -55,13 +52,11 @@ require git gh jq curl python3
 set -- "${args[@]+"${args[@]}"}"
 use_repo "$repo_name"
 
-target=""; suites=(); all=""; lint=1; tests=1; keep=""; list_only=""; merge=1; trusted=""; trusted_config=""
+target=""; opts=(); keep=""; list_only=""; merge=1; trusted=""; trusted_config=""
 while [[ $# -gt 0 ]]; do
 	case $1 in
-		--suite)        suites+=("$2"); shift ;;
-		--all)          all=1 ;;
-		--no-lint)      lint="" ;;
-		--no-tests)     tests="" ;;
+		--suite)        opts+=("$1" "$2"); shift ;;
+		--all|--no-lint|--no-tests) opts+=("$1") ;;
 		--keep)         keep=1 ;;
 		--list)         list_only=1 ;;
 		--no-merge)     merge="" ;;
@@ -73,7 +68,7 @@ while [[ $# -gt 0 ]]; do
 	esac
 	shift
 done
-if [[ $WPORG_REPO_NAME != wordpress.org && ( ${#suites[@]} -gt 0 || -n $all || -z $lint || -z $tests ) ]]; then
+if [[ $WPORG_REPO_NAME != wordpress.org && ${#opts[@]} -gt 0 ]]; then
 	die "--suite, --all, --no-lint and --no-tests are for wordpress.org; $WPORG_REPO_NAME runs its profile's checks."
 fi
 
@@ -168,13 +163,10 @@ if [[ -n $merge ]]; then
 	fi
 fi
 
-changed=$(git -C "$wt" diff --name-only "origin/$WPORG_BRANCH...HEAD")
-[[ -n $changed ]] || warn "No files differ from origin/$WPORG_BRANCH."
-
-# Dedicated ports per worktree and suite keep test environments off the dev environments' 8888/8889.
+# Dedicated ports per worktree keep test environments off the dev environments' 8888/8889.
 pick_ports() {
 	local seed port tests_port
-	seed=$(( $(printf '%s' "$wt/$1" | cksum | cut -d' ' -f1) % 40 ))
+	seed=$(( $(printf '%s' "$wt" | cksum | cut -d' ' -f1) % 40 ))
 	port=$(( 8900 + seed * 2 )); tests_port=$(( port + 1 ))
 	while nc -z 127.0.0.1 "$port" 2>/dev/null || nc -z 127.0.0.1 "$tests_port" 2>/dev/null; do
 		port=$(( port + 2 )); tests_port=$(( port + 1 ))
@@ -194,154 +186,36 @@ start_docker() {
 finish() {
 	event test "$([[ $rc == 0 ]] && echo ok || echo failed)" "$pr" "$branch"
 	if [[ $rc == 4 ]]; then warn "Checks could not run for $branch: Docker is unavailable."
-	elif [[ $rc == 0 && ${skipped:-0} == 0 ]]; then ok "All checks passed for $branch."
-	elif [[ $rc == 0 ]]; then warn "Checks passed for $branch, but $skipped suite(s) could not run on this branch."
+	elif [[ $rc == 0 ]]; then ok "Checks passed for $branch."
 	else warn "Checks failed for $branch; see above."; fi
 	exit $rc
 }
 
-# ── Every repo but wordpress.org: the profile's checks ──────────────────────
-if [[ $WPORG_REPO_NAME != wordpress.org ]]; then
-	if [[ -n $list_only ]]; then
-		jq -r --arg r "$WPORG_REPO_NAME" '.repos[$r].checks // [] | .[] | "\(.name)\t\(.run)"' "$(pipeline_file repos.json)"
-		exit 0
-	fi
-	check=$(pipeline_file bin/check)
-	event test start "$pr" "$branch"
-	read -r port tests_port <<< "$(pick_ports "$WPORG_REPO_NAME")"
-	log "Profile checks for $WPORG_REPO_NAME (wp-env ports $port/$tests_port)…"
-	export WP_ENV_PORT=$port WP_ENV_TESTS_PORT=$tests_port
-	check_rc=0
-	"$check" "$WPORG_REPO_NAME" "$wt" || check_rc=$?
-	# It exits 4 before its first check when one of them needs Docker, so only those repos start it.
-	if [[ $check_rc == 4 ]] && start_docker; then
-		check_rc=0
-		"$check" "$WPORG_REPO_NAME" "$wt" || check_rc=$?
-	fi
-	case $check_rc in
-		0) event test-checks ok "$pr" ;;
-		4) event test-checks blocked "$pr" "no Docker"; [[ $rc != 0 ]] || rc=4 ;;
-		*) event test-checks failed "$pr"; rc=1 ;;
-	esac
-	if [[ -z $keep && -f $wt/.wp-env.json && -d $wt/node_modules ]]; then
-		(cd "$wt" && WP_ENV_PORT=$port WP_ENV_TESTS_PORT=$tests_port npx wp-env stop >/dev/null 2>&1) || true
-		# Repos like wporg-two-factor give PHPUnit its own wp-env config, started on the tests port.
-		if [[ -f $wt/.wp-env.test.json ]]; then
-			(cd "$wt" && WP_ENV_PORT=$tests_port npx wp-env --config=.wp-env.test.json stop >/dev/null 2>&1) || true
-		fi
-	fi
-	finish
-fi
-
-# ── wordpress.org: phpcs and the suites CI selects ──────────────────────────
-require php npm
-checks_lib=$(pipeline_file bin/wordpress-org-checks.sh)
-# shellcheck source=/dev/null
-source "$checks_lib"
-
-if [[ -n $list_only ]]; then
-	wporg_select_suites "$wt" "$changed" "$all" "${suites[@]+"${suites[@]}"}" | awk -F'\x1f' '{printf "%-11s %-16s %s\n", $1, $2, $3}'
-	exit 0
-fi
+# ── The checks CI runs ──────────────────────────────────────────────────────
+check=$(pipeline_file bin/check)
+[[ -z $list_only ]] || exec "$check" "$WPORG_REPO_NAME" "$wt" "${opts[@]+"${opts[@]}"}" --list
+[[ -z $keep || $WPORG_REPO_NAME != wordpress.org ]] || opts+=(--keep)
 event test start "$pr" "$branch"
-
-if [[ -n $lint ]]; then
-	log "phpcs on changed PHP files…"
-	if wporg_phpcs "$wt"; then
-		ok "phpcs clean"; event test-phpcs ok "$pr"
-	else
-		warn "phpcs reported violations"; event test-phpcs failed "$pr"; rc=1
+read -r port tests_port <<< "$(pick_ports)"
+export WP_ENV_PORT=$port WP_ENV_TESTS_PORT=$tests_port
+log "Checks for $WPORG_REPO_NAME (wp-env ports $port/$tests_port)…"
+check_rc=0
+"$check" "$WPORG_REPO_NAME" "$wt" "${opts[@]+"${opts[@]}"}" || check_rc=$?
+# It exits 4 before its first check when one of them needs Docker, so only those start it.
+if [[ $check_rc == 4 ]] && start_docker; then
+	check_rc=0
+	"$check" "$WPORG_REPO_NAME" "$wt" "${opts[@]+"${opts[@]}"}" || check_rc=$?
+fi
+case $check_rc in
+	0) event test-checks ok "$pr" ;;
+	4) event test-checks blocked "$pr" "no Docker"; [[ $rc != 0 ]] || rc=4 ;;
+	*) event test-checks failed "$pr"; rc=1 ;;
+esac
+if [[ -z $keep && -f $wt/.wp-env.json && -d $wt/node_modules ]]; then
+	(cd "$wt" && npx wp-env stop >/dev/null 2>&1) || true
+	# Repos like wporg-two-factor give PHPUnit its own wp-env config, started on the tests port.
+	if [[ -f $wt/.wp-env.test.json ]]; then
+		(cd "$wt" && WP_ENV_PORT=$tests_port npx wp-env --config=.wp-env.test.json stop >/dev/null 2>&1) || true
 	fi
 fi
-
-run_standalone() {
-	local key=$1 name=$2 wd=$3 args=$4 bootstrap=$5 stub=""
-	if [[ $bootstrap == "wpdb-stub" ]]; then
-		stub=$(mktemp -t phpunit-bootstrap).php
-		cat > "$stub" <<'PHP'
-<?php
-class wpdbStub {
-	public function prepare( $query, ...$args ) { return $query; }
-	public function get_results( $query, $output = 'OBJECT' ) { return []; }
-}
-PHP
-		args=${args//\/tmp\/phpunit-bootstrap.php/$stub}
-	fi
-	local -a argv=()
-	[[ -n $args ]] && read -ra argv <<< "$args"
-	log "PHP: $name"
-	if (cd "$wt/$wd" && "$wt/vendor/bin/phpunit" "${argv[@]+"${argv[@]}"}" < /dev/null); then
-		ok "$name passed"; event test-suite ok "$pr" "$key"
-	else
-		warn "$name failed"; event test-suite failed "$pr" "$key"; rc=1
-	fi
-	if [[ -n $stub ]]; then rm -f "$stub"; fi
-	return 0
-}
-
-started_envs=()
-skipped=0
-no_docker=""
-run_wordpress() {
-	local key=$1 name=$2 script=$3 port tests_port
-	if [[ ! -f $wt/environments/$key/.wp-env.test.json ]]; then
-		warn "WP: $name skipped: environments/$key is not on this branch; CI runs it against the merge with trunk."
-		event test-suite skipped "$pr" "$key"
-		skipped=$(( skipped + 1 ))
-		return 0
-	fi
-	if [[ -n $no_docker ]]; then
-		warn "WP: $name not run: Docker is unavailable."; event test-suite blocked "$pr" "$key"
-		[[ $rc != 0 ]] || rc=4
-		return 0
-	fi
-	local -a envvars=()
-	read -r port tests_port <<< "$(pick_ports "$key")"
-	envvars=(WP_ENV_PORT="$port" WP_ENV_TESTS_PORT="$tests_port")
-	log "WP: $name (npm run $script, ports $port/$tests_port)"
-	if (cd "$wt/environments" && env "${envvars[@]+"${envvars[@]}"}" npm run --silent "$script" < /dev/null); then
-		ok "$name passed"; event test-suite ok "$pr" "$key"
-	else
-		warn "$name failed"; event test-suite failed "$pr" "$key"; rc=1
-	fi
-	started_envs+=("$key ${envvars[*]}")
-
-	local code body
-	body=$(mktemp -t wporg-smoke)
-	code=$(curl -sS --max-time 30 -o "$body" -w '%{http_code}' "http://localhost:$port/" || echo 000)
-	if [[ $code =~ ^(2|3)[0-9][0-9]$ ]] && ! grep -qE 'Fatal error|Parse error|Uncaught ' "$body"; then
-		ok "smoke $code http://localhost:$port/"; event test-smoke ok "$pr" "$key"
-	else
-		warn "smoke $code http://localhost:$port/ $(grep -m1 -oE '(Fatal error|Parse error|Uncaught )[^<]{0,120}' "$body" || true)"
-		event test-smoke failed "$pr" "$key"; rc=1
-	fi
-	rm -f "$body"
-	return 0
-}
-
-stop_envs() {
-	local entry key vars
-	for entry in "${started_envs[@]+"${started_envs[@]}"}"; do
-		key=${entry%% *}; vars=${entry#"$key"}
-		# shellcheck disable=SC2086
-		(cd "$wt/environments" && env $vars npx wp-env --config "$key/.wp-env.test.json" stop >/dev/null 2>&1) || true
-	done
-}
-
-if [[ -n $tests ]]; then
-	selected=$(wporg_select_suites "$wt" "$changed" "$all" "${suites[@]+"${suites[@]}"}")
-	if [[ -z $selected ]]; then
-		log "No test suite covers the changed files."
-	else
-		if grep -q '^wordpress' <<< "$selected"; then start_docker || no_docker=1; fi
-		while IFS=$'\x1f' read -r type key name script wd args bootstrap; do
-			case $type in
-				standalone) run_standalone "$key" "$name" "$wd" "$args" "$bootstrap" ;;
-				wordpress)  run_wordpress "$key" "$name" "$script" ;;
-			esac
-		done <<< "$selected"
-		[[ -n $keep ]] || stop_envs
-	fi
-fi
-
 finish

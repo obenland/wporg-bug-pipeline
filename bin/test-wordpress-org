@@ -1,10 +1,9 @@
 #!/usr/bin/env bash
 #
-# test-wordpress-org [<checkout>] — the checks CI runs on a WordPress/wordpress.org PR, inside a cloud VM.
+# test-wordpress-org <checkout> [options] — the checks CI runs on a WordPress/wordpress.org PR.
 #
-# The cloud side of the dotorg skill's wporg-test, without its worktree and merge handling: the
-# pipeline's branch is cut from a fresh origin/trunk, so it is tested as is. Suite selection and the
-# phpcs call live in wordpress-org-checks.sh, which wporg-test sources too.
+# bin/check runs it, in the cloud and for the local wporg-test. Suite selection and the phpcs call live in
+# wordpress-org-checks.sh. WP_ENV_PORT and WP_ENV_TESTS_PORT move wp-env off its default ports.
 # 1. phpcs on the branch, with the same script the PHPCS workflow uses.
 # 2. The PHPUnit suites whose paths the branch touches, chosen from
 #    .github/unit-tests-suites.yml exactly as the Unit Tests workflow does:
@@ -12,6 +11,13 @@
 # 3. A smoke request against each started environment's front page.
 # An environment whose database predates its config fails with an undefined WPORG_*_BLOGID constant;
 # it is destroyed and run once more.
+#
+#   --suite <key>   run only this suite from .github/unit-tests-suites.yml (repeatable)
+#   --all           run every suite, not just the ones the branch touches
+#   --no-lint       skip phpcs
+#   --no-tests      skip PHPUnit
+#   --keep          leave the last wp-env environment running
+#   --list          print the suites that would run, then exit
 #
 set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/wordpress-org-checks.sh"
@@ -21,24 +27,45 @@ ok()   { echo "✔ $*" >&2; }
 warn() { echo "! $*" >&2; }
 die()  { echo "✖ $*" >&2; exit 1; }
 
-wt=$(cd "${1:-$(dirname "$(dirname "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)")")/wordpress.org}" && git rev-parse --show-toplevel)
+wt=$(cd "$1" && git rev-parse --show-toplevel); shift
 [[ -f $wt/.github/unit-tests-suites.yml ]] || die "$wt is not a wordpress.org checkout."
 branch=$(git -C "$wt" branch --show-current)
-all=""; suites=()
+[[ -n $branch ]] || branch="the merged branch"
+all=""; suites=(); lint=1; tests=1; keep=""; list_only=""
+while [[ $# -gt 0 ]]; do
+	case $1 in
+		--suite)    suites+=("$2"); shift ;;
+		--all)      all=1 ;;
+		--no-lint)  lint="" ;;
+		--no-tests) tests="" ;;
+		--keep)     keep=1 ;;
+		--list)     list_only=1 ;;
+		*)          die "Unknown option: $1" ;;
+	esac
+	shift
+done
 log "Checkout: $wt ($branch)"
 
 git -C "$wt" fetch -q origin trunk
+changed=$(git -C "$wt" diff --name-only origin/trunk...HEAD)
+selected=""
+[[ -z $tests ]] || selected=$(wporg_select_suites "$wt" "$changed" "$all" "${suites[@]+"${suites[@]}"}")
+if [[ -n $list_only ]]; then
+	awk -F$'\x1f' 'NF {printf "%-11s %-16s %s\n", $1, $2, $3}' <<< "$selected"
+	exit 0
+fi
 git -C "$wt" merge-tree --write-tree origin/trunk HEAD >/dev/null 2>&1 || die "$branch does not merge cleanly into origin/trunk; rebase it."
 rc=0
-changed=$(git -C "$wt" diff --name-only origin/trunk...HEAD)
 [[ -n $changed ]] || warn "No files differ from origin/trunk."
 
 # ── phpcs ───────────────────────────────────────────────────────────────────
-log "phpcs on changed PHP files…"
-if wporg_phpcs "$wt"; then
-	ok "phpcs clean"
-else
-	warn "phpcs reported violations"; rc=1
+if [[ -n $lint ]]; then
+	log "phpcs on changed PHP files…"
+	if wporg_phpcs "$wt"; then
+		ok "phpcs clean"
+	else
+		warn "phpcs reported violations"; rc=1
+	fi
 fi
 
 run_standalone() {
@@ -66,8 +93,12 @@ PHP
 	return 0
 }
 
-started_envs=()
 skipped=0
+running=""
+stop_env() {
+	[[ -z $running ]] || (cd "$wt/environments" && npx wp-env --config "$running/.wp-env.test.json" stop >/dev/null 2>&1) || true
+	running=""
+}
 run_wordpress() {
 	local key=$1 name=$2 script=$3
 	if [[ ! -f $wt/environments/$key/.wp-env.test.json ]]; then
@@ -75,13 +106,16 @@ run_wordpress() {
 		skipped=$(( skipped + 1 ))
 		return 0
 	fi
-	local out code body attempt passed
+	local out code body attempt passed url="http://localhost:${WP_ENV_PORT:-8888}/"
 	out=$(mktemp) body=$(mktemp)
+	# One environment at a time: they share their ports.
+	stop_env
+	running=$key
 	for attempt in 1 2; do
 		log "WP: $name (npm run $script)"
 		passed=0
 		(cd "$wt/environments" && npm run --silent "$script" < /dev/null) 2>&1 | tee "$out" >&2 && passed=1
-		code=$(curl -sS --max-time 30 -o "$body" -w '%{http_code}' "http://localhost:8888/" || echo 000)
+		code=$(curl -sS --max-time 30 -o "$body" -w '%{http_code}' "$url" || echo 000)
 		if (( attempt == 1 )) && grep -qE "Undefined constant \"?WPORG_[A-Z_]*BLOGID" "$out" "$body"; then
 			warn "$name: stale wp-env database (undefined WPORG_*_BLOGID); destroying it and running again"
 			(cd "$wt/environments" && yes | npx wp-env --config "$key/.wp-env.test.json" destroy >/dev/null 2>&1) || true
@@ -94,23 +128,19 @@ run_wordpress() {
 	else
 		warn "$name failed"; rc=1
 	fi
-	started_envs+=("$key")
 
 	if [[ $code =~ ^(2|3)[0-9][0-9]$ ]] && ! grep -qE 'Fatal error|Parse error|Uncaught ' "$body"; then
-		ok "smoke $code http://localhost:8888/"
+		ok "smoke $code $url"
 	else
-		warn "smoke $code http://localhost:8888/ $(grep -m1 -oE '(Fatal error|Parse error|Uncaught )[^<]{0,120}' "$body" || true)"
+		warn "smoke $code $url $(grep -m1 -oE '(Fatal error|Parse error|Uncaught )[^<]{0,120}' "$body" || true)"
 		rc=1
 	fi
 	rm -f "$body" "$out"
-	# One environment at a time: they share the default ports.
-	(cd "$wt/environments" && npx wp-env --config "$key/.wp-env.test.json" stop >/dev/null 2>&1) || true
 	return 0
 }
 
-selected=$(wporg_select_suites "$wt" "$changed" "$all" "${suites[@]+"${suites[@]}"}")
 if [[ -z $selected ]]; then
-	log "No test suite covers the changed files."
+	[[ -z $tests ]] || log "No test suite covers the changed files."
 else
 	while IFS=$'\x1f' read -r type key name script wd args bootstrap; do
 		case $type in
@@ -118,6 +148,7 @@ else
 			wordpress)  run_wordpress "$key" "$name" "$script" ;;
 		esac
 	done <<< "$selected"
+	[[ -n $keep ]] || stop_env
 fi
 
 if [[ $rc == 0 && $skipped == 0 ]]; then ok "All checks passed for $branch."

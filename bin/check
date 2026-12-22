@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 #
-# check <repo> [<checkout>] — run what CI runs on a PR to WordPress/<repo>, from the repo's profile in repos.json.
+# check <repo> [<checkout> [options]] — run what CI runs on a PR to WordPress/<repo>, from the repo's profile in repos.json.
 #
-# wordpress.org's suites depend on the files a branch changes, so it delegates to bin/test-wordpress-org.
+# wordpress.org's suites depend on the files a branch changes, so it delegates to bin/test-wordpress-org, which
+# takes the options. Elsewhere the only option is --list, which prints the checks without running them.
 # Every other repo runs its profile's `checks` in order, each from the checkout root or its `dir`, and
 # reports each one; it keeps going after a failure so one run shows them all, and exits 1 if any failed.
 # The default checkout is the sibling of this repo named <repo>.
@@ -27,24 +28,40 @@ repo=${1:-}
 wt=$(cd "${2:-$(dirname "$PIPELINE_DIR")/$repo}" && git rev-parse --show-toplevel)
 jq -e --arg r "$repo" '.repos[$r]' "$PIPELINE_DIR/repos.json" >/dev/null || die "$repo has no profile in repos.json."
 
-if [[ $repo == wordpress.org ]]; then
-	exec "$PIPELINE_DIR/bin/test-wordpress-org" "$wt"
+opts=("${@:3}")
+
+# test_org [<option>...] — wordpress.org's checks on this checkout.
+test_org() { "$PIPELINE_DIR/bin/test-wordpress-org" "$wt" "${opts[@]+"${opts[@]}"}" "$@"; }
+
+if [[ " ${opts[*]-} " == *" --list "* ]]; then
+	if [[ $repo == wordpress.org ]]; then test_org
+	else jq -r --arg r "$repo" '.repos[$r].checks // [] | .[] | "\(.name)\t\(.run)"' "$PIPELINE_DIR/repos.json"; fi
+	exit 0
 fi
 
 count=$(jq -r --arg r "$repo" '.repos[$r].checks // [] | length' "$PIPELINE_DIR/repos.json")
-if (( count == 0 )); then
+if [[ $repo != wordpress.org && $count == 0 ]]; then
 	warn "$repo's profile lists no checks; say in Testing what you ran instead."
 	exit 0
 fi
 
 profile=$(jq -c --arg r "$repo" '.repos[$r]' "$PIPELINE_DIR/repos.json")
 
-if jq -e '(.services // {} | length > 0) or any(.checks[]; .run | test("wp-env|test:env|docker"))' <<<"$profile" >/dev/null && ! docker info >/dev/null 2>&1; then
+needs_docker() {
+	if [[ $repo == wordpress.org ]]; then [[ -n $(test_org --list 2>/dev/null | grep '^wordpress') ]]
+	else jq -e '(.services // {} | length > 0) or any(.checks[]; .run | test("wp-env|test:env|docker"))' <<<"$profile" >/dev/null; fi
+}
+if ! docker info >/dev/null 2>&1 && needs_docker; then
 	if [[ -n ${CCR_AGENT_PROXY_ENABLED:-} ]]; then
 		log "dockerd is not running (the container restarted?); running cloud-setup $repo"
 		"$PIPELINE_DIR/bin/cloud-setup" "$repo" >&2 || true
 	fi
 	docker info >/dev/null 2>&1 || { warn "Docker is still unavailable, so no check ran."; exit 4; }
+fi
+
+if [[ $repo == wordpress.org ]]; then
+	test_org
+	exit
 fi
 
 # mysql_do <sql> — run one statement as root on 127.0.0.1:3306, through PHP's mysqli, which every profile's PHP has.

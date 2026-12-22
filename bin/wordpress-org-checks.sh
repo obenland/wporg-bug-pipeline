@@ -1,8 +1,7 @@
 #!/usr/bin/env bash
 #
 # wordpress-org-checks.sh — what CI's phpcs and Unit Tests workflows decide on a WordPress/wordpress.org PR.
-# Sourced, not executed, by bin/test-wordpress-org here and by the dotorg skill's wporg-test, so both
-# select the same suites and lint the same lines. Running the suites stays with each caller.
+# Sourced, not executed, by bin/test-wordpress-org.
 #
 
 # wporg_phpcs <checkout> — phpcs on the lines the checkout's HEAD changed since its merge-base with

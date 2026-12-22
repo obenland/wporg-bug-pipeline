@@ -1,0 +1,134 @@
+"""Tests for the local pipeline (local/bin): what a review session may do, what is checked afterwards, and what is pushed.
+
+Run from the repo root: python3 -m unittest discover -s tests
+`claude` and `gh` are stubbed on PATH and every repository is a throwaway one, so nothing is reviewed or posted.
+"""
+import json
+import os
+import subprocess
+import tempfile
+import unittest
+
+from test_retro import BIN, StateRepo, git
+
+LOCAL = os.path.join(os.path.dirname(BIN), 'local', 'bin')
+FAKE_GH = """#!/bin/sh
+case "$1 $2" in
+	"pr view") cat "$FAKE_PR" ;;
+	"api user") echo me ;;
+	"api repos/WordPress/wporg-make/pulls/7") printf 'me\tWordPress/wporg-make\n' ;;
+esac
+"""
+# Records its arguments, then does what the test asks for in place of a review.
+FAKE_CLAUDE = """#!/bin/sh
+[ "$1" = -p ] || exit 1
+for a in "$@"; do printf '%s\\n' "$a"; done > "$FAKE_ARGS"
+cat > "$FAKE_ARGS.prompt"
+sh -c "$FAKE_WORK" >&2
+jq -n --arg r "$FAKE_REPORT" '{is_error: false, result: $r, num_turns: 1, total_cost_usd: 0}'
+"""
+
+
+class LocalReviewTest(unittest.TestCase):
+	def setUp(self):
+		self.tmp = tempfile.TemporaryDirectory()
+		self.state = StateRepo()
+		self.dir = os.path.realpath(self.tmp.name)
+		self.bin = os.path.join(self.dir, 'bin')
+		os.makedirs(self.bin)
+		# The checks a profile lists are not what is tested here, so the tools they call only say yes or no.
+		checks = '#!/bin/sh\nexit "${FAKE_CHECKS:-0}"\n'
+		stubs = {'gh': FAKE_GH, 'claude': FAKE_CLAUDE, 'docker': '#!/bin/sh\n', **dict.fromkeys(('npm', 'npx', 'composer', 'yarn'), checks)}
+		for name, body in stubs.items():
+			with open(os.path.join(self.bin, name), 'w') as f:
+				f.write(body)
+			os.chmod(os.path.join(self.bin, name), 0o755)
+		origin = os.path.join(self.dir, 'github.com', 'WordPress', 'wporg-make')
+		subprocess.run(['git', 'init', '-q', '--bare', '-b', 'trunk', origin], check=True)
+		self.repo = os.path.join(self.dir, 'code', 'wporg-make')
+		subprocess.run(['git', 'init', '-q', '-b', 'trunk', self.repo], check=True)
+		# HOME is a throwaway folder too, so neither repository can use the machine's own identity.
+		for repo in (self.repo, self.state.dir):
+			git(repo, 'config', 'user.name', 'ci')
+			git(repo, 'config', 'user.email', 'ci@localhost')
+			git(repo, 'config', 'commit.gpgsign', 'false')
+		git(self.repo, 'remote', 'add', 'origin', origin)
+		self.commit('a.php', 'one\n', 'Start')
+		git(self.repo, 'push', '-q', 'origin', 'trunk')
+		git(self.repo, 'checkout', '-q', '-b', 'fix/thing')
+		self.head = self.commit('a.php', 'two\n', 'Change')
+		git(self.repo, 'push', '-q', 'origin', 'fix/thing')
+		git(self.repo, 'checkout', '-q', 'trunk')
+
+	def tearDown(self):
+		self.tmp.cleanup()
+		self.state.cleanup()
+
+	def commit(self, path, content, subject):
+		with open(os.path.join(self.repo, path), 'w') as f:
+			f.write(content)
+		git(self.repo, 'add', '-A')
+		git(self.repo, 'commit', '-q', '-m', subject)
+		return git(self.repo, 'rev-parse', 'HEAD').strip()
+
+	def review(self, author, work, report='## Findings (round 1)\n\nNone.', command=('wporg-review', '7'), checks='0'):
+		pr = os.path.join(self.dir, 'pr.json')
+		with open(pr, 'w') as f:
+			json.dump({'headRefName': 'fix/thing', 'headRefOid': self.head, 'headRepository': {'name': 'wporg-make'},
+				'headRepositoryOwner': {'login': 'WordPress'}, 'author': {'login': author}, 'state': 'OPEN', 'isDraft': False}, f)
+		out = subprocess.run([os.path.join(LOCAL, command[0]), '--repo', 'wporg-make', *command[1:]], capture_output=True, text=True, env={
+			**os.environ, 'HOME': self.dir, 'PATH': self.bin + os.pathsep + os.environ['PATH'], 'WPORG_SECOND': 'none', 'WPORG_STATE_DIR': self.state.dir,
+			'WPORG_CODE_DIR': os.path.join(self.dir, 'code'), 'FAKE_PR': pr, 'FAKE_ARGS': os.path.join(self.dir, 'args'),
+			'FAKE_WORK': work, 'FAKE_REPORT': report, 'FAKE_CHECKS': checks, 'WPORG_PIPELINE_UPDATED': '1'})
+		with open(os.path.join(self.dir, 'args')) as f:
+			self.args = f.read().splitlines()
+		return out
+
+	def subjects(self):
+		return git(self.repo, 'log', '--format=%s', f'{self.head}..fix/thing').split('\n')[:-1]
+
+	def test_someone_elses_code_gets_no_shell_and_its_fix_is_committed(self):
+		"""Text in a contributor's diff could otherwise have commands run on the owner's machine."""
+		out = self.review('someone', 'echo three > a.php', '## Triage (round 1)\n\n- Fixed.\n\nCommit subject: Fix the thing')
+		self.assertEqual(out.returncode, 0, out.stderr)
+		self.assertEqual(self.args[self.args.index('--tools') + 1], 'Read,Grep,Glob,Edit,Write,Agent')
+		self.assertEqual(self.args[self.args.index('--permission-mode') + 1], 'default')
+		self.assertEqual(self.subjects(), ['Fix the thing'])
+
+	def test_your_own_pr_gets_a_shell_that_cannot_push(self):
+		"""The session still reads text from bots and third parties, so nothing it runs may leave the machine."""
+		out = self.review('me', 'echo three > a.php; git commit -qam "Fix the thing"')
+		self.assertEqual(out.returncode, 0, out.stderr)
+		self.assertNotIn('--tools', self.args)
+		deny = json.loads(self.args[self.args.index('--settings') + 1])['permissions']['deny']
+		self.assertLessEqual({'Bash(git push:*)', 'Bash(gh api:*)', 'Bash(curl:*)', 'WebFetch'}, set(deny))
+
+	def test_a_session_that_strays_from_the_steps_fails_the_run(self):
+		"""The steps are instructions, and what comes out of them is tested and pushed without anyone looking."""
+		self.assertIn("rewrote the PR's own commits", self.review('me', 'git commit -q --amend -m "Rewritten"').stderr)
+		out = self.review('me', 'echo stray > b.php')
+		self.assertIn('left uncommitted changes', out.stderr)
+		self.assertEqual(out.returncode, 1)
+
+	def pushed(self):
+		return git(self.repo, 'ls-remote', 'origin', 'refs/heads/fix/thing').split()[0] != self.head
+
+	def test_a_run_pushes_the_fix_to_your_own_pr(self):
+		"""A fix that fails the checks here goes too, for CI to judge: held back, it was lost when the PR merged."""
+		out = self.review('me', 'echo three > a.php; git commit -qam "Fix the thing"', command=('wporg-pipeline', 'run', '7'), checks='1')
+		self.assertIn('checks failed locally; pushed 1 fix commit(s)', out.stdout, out.stderr)
+		self.assertTrue(self.pushed())
+		self.assertIn('items/pr-wporg-make-7/claim.json', git(self.state.origin, 'ls-tree', '-r', '--name-only', 'claude/state'), out.stderr)
+
+	def test_a_run_never_pushes_a_strayed_review_or_someone_elses_pr(self):
+		"""Both leave commits in the worktree that a person has to look at first."""
+		out = self.review('someone', 'echo three > a.php', 'Commit subject: Fix the thing', command=('wporg-pipeline', 'run', '7'))
+		self.assertIn('tests not run', out.stdout, out.stderr)
+		self.assertFalse(self.pushed())
+		git(self.repo, 'config', 'branch.fix/thing.wporgTrust', 'own')
+		self.review('me', 'git commit -q --allow-empty -m "Fix"; echo stray > b.php', command=('wporg-pipeline', 'run', '7', '--force'))
+		self.assertFalse(self.pushed())
+
+
+if __name__ == '__main__':
+	unittest.main()
