@@ -2,6 +2,5 @@
   "status": "needs-decision",
   "reason": "A read-only REST endpoint gated by wordcamp_manage_mentors wrapping get_unmentored_camps()/get_mentors() in wcpt/mentors/dashboard.php is bounded, but adds a new external data-access path no maintainer has endorsed.",
   "question": "Should mentor and camp assignment data be exposed through a REST endpoint an external Community Team cron reads with an Application Password?",
-  "updated": "2026-12-22T02:22:46Z",
-  "recommendation": "No, extend the weekly mentor reminder WordCamp.org already sends so it also posts to Slack. The site already posts to the Community Team’s channel, so this needs no external job, stored credential or new endpoint."
+  "updated": "2026-12-22T02:54:05Z"
 }
