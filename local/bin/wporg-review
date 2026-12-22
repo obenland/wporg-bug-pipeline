@@ -163,7 +163,7 @@ if locked; then
 else
 	prompt+="Subagents work in the same directory, so never prefix a command with cd. Leave ${head:0:10} and everything before it as it is; the fix commit goes on top of it, and later rounds amend that one. Do not push. "
 fi
-prompt+="Your reply is the record of the review, in Markdown: for each round a '## Findings (round N)' section with every finding, and a '## Triage (round N)' section with one line per finding."
+prompt+="Your reply is the record of the review, in Markdown: for each round a '## Findings (round N)' section with every finding, and a '## Triage (round N)' section with one line per finding. Write both even when there is nothing to put in them, with the line 'None.'"
 [[ -z $second ]] || prompt+=$'\n\nA second reviewer worked separately. Give its findings to the round 1 triager only, not to the reviewer, and include them in the record.\n\n'"$second"
 
 log "Reviewing $WPORG_GH_REPO#$pr at ${head:0:10} in $path$(locked && echo " (no shell: someone else's PR)")…"

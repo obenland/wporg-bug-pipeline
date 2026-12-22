@@ -143,7 +143,7 @@ class LocalReviewTest(unittest.TestCase):
 
 	def test_your_own_unpushed_commit_is_not_taken_for_a_fix(self):
 		"""It would be pushed as the review's, or offered for deletion as something a session left behind."""
-		self.review('me', 'true')
+		self.review('me', 'true', command=('wporg-pipeline', 'run', '7'))
 		tree = os.path.join(self.dir, 'code', 'wporg-make-fix-thing')
 		git(tree, 'commit', '-q', '--allow-empty', '-m', 'Mine')
 		out = self.review('me', 'true', command=('wporg-pipeline', 'run', '7'))
@@ -159,6 +159,18 @@ class LocalReviewTest(unittest.TestCase):
 		self.assertIn('checks failed locally; pushed 1 fix commit(s)', out.stdout, out.stderr)
 		self.assertTrue(self.pushed())
 		self.assertIn('items/pr-wporg-make-7/claim.json', git(self.state.origin, 'ls-tree', '-r', '--name-only', 'claude/state'), out.stderr)
+
+	def test_a_fix_whose_push_was_refused_is_pushed_by_the_next_run(self):
+		"""It is the one commit the PR may lack, and refusing it too would leave the review's work behind."""
+		run = ('wporg-pipeline', 'run', '7')
+		hook = os.path.join(self.dir, 'github.com', 'WordPress', 'wporg-make', 'hooks', 'pre-receive')
+		with open(hook, 'w') as f:
+			f.write('#!/bin/sh\nexit 1\n')
+		os.chmod(hook, 0o755)
+		self.assertIn('push refused', self.review('me', 'git commit -q --allow-empty -m "Fix the thing"', command=run).stdout)
+		os.remove(hook)
+		self.review('me', 'true', command=run)
+		self.assertTrue(self.pushed())
 
 	def test_a_run_never_pushes_a_strayed_review_or_someone_elses_pr(self):
 		"""Both leave commits in the worktree that a person has to look at first."""

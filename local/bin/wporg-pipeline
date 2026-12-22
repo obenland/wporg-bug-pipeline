@@ -129,9 +129,9 @@ open_pr() {
 		finish "$pr" 1 "blocked: uncommitted changes in $path" || true
 		die "$path has uncommitted changes; commit or stash them, then rerun."
 	fi
-	# A fix commit on a reviewed head waits there to be pushed; any other commit the PR lacks would be taken for one.
+	# Only the commit the last review left may wait here to be pushed; any other the PR lacks would be taken for it.
 	if ! git -C "$path" merge -q --ff-only "$head" 2>/dev/null ||
-		[[ $(git -C "$path" rev-parse HEAD) != "$head" && ( -n $force || $(state_get "$key" reviewed_head) != "$head" ) ]]; then
+		[[ $(git -C "$path" rev-parse HEAD) != "$head" && ( -n $force || $(state_get "$key" fix_head) != $(git -C "$path" rev-parse HEAD) ) ]]; then
 		event pipeline blocked "$pr" "diverged worktree"
 		finish "$pr" 1 "blocked: $path has commits that are not in the PR; push them, or drop them with: git -C $path reset --hard $head" || true
 		die "$path has commits that are not in the PR."
@@ -237,7 +237,7 @@ cmd_run() {
 	if [[ $reviewed == "$head" && -z $force ]]; then
 		log "Head already reviewed; skipping review."
 	elif "$BIN/wporg-review" --repo "$WPORG_REPO_NAME" "$pr" --head "$head" "${trust_flags[@]+"${trust_flags[@]}"}"; then
-		state_set "$key" '.reviewed_head = $h' --arg h "$head"
+		state_set "$key" '.reviewed_head = $h | .fix_head = $f' --arg h "$head" --arg f "$(git -C "$path" rev-parse HEAD)"
 	else
 		# An API error leaves the worktree as it was and is worth a retry; commits or edits left behind need a person.
 		rc=1; review_failed=1
