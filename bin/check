@@ -7,8 +7,8 @@
 # reports each one; it keeps going after a failure so one run shows them all, and exits 1 if any failed.
 # The default checkout is the sibling of this repo named <repo>.
 #
-# Before the checks it restarts dockerd through cloud-setup when a check needs Docker and the daemon is
-# gone (a container restart), and starts the profile's `services`: `mariadb` runs mariadb:lts on
+# Before the checks, when one needs Docker and the daemon is gone, it restarts dockerd through cloud-setup in
+# the cloud (a container restart) and Colima on a Mac, and exits 4 when neither brings it back. It starts the profile's `services`: `mariadb` runs mariadb:lts on
 # 127.0.0.1:3306 (root/root) with its `databases`. Afterwards it puts back tracked files the checks
 # rewrote (a build's output, a lock file), so they never end up in a fix's commit.
 #
@@ -39,9 +39,14 @@ fi
 profile=$(jq -c --arg r "$repo" '.repos[$r]' "$PIPELINE_DIR/repos.json")
 
 if jq -e '(.services // {} | length > 0) or any(.checks[]; .run | test("wp-env|docker"))' <<<"$profile" >/dev/null && ! docker info >/dev/null 2>&1; then
-	log "dockerd is not running (the container restarted?); running cloud-setup $repo"
-	"$PIPELINE_DIR/bin/cloud-setup" "$repo" >&2 || true
-	docker info >/dev/null 2>&1 || die "Docker is still unavailable; see /tmp/dockerd.log."
+	if [[ -n ${CCR_AGENT_PROXY_ENABLED:-} ]]; then
+		log "dockerd is not running (the container restarted?); running cloud-setup $repo"
+		"$PIPELINE_DIR/bin/cloud-setup" "$repo" >&2 || true
+	else
+		log "Docker is not running; starting Colima"
+		colima start >&2 || true
+	fi
+	docker info >/dev/null 2>&1 || { warn "Docker is still unavailable, so no check ran."; exit 4; }
 fi
 
 # mysql_do <sql> — run one statement as root on 127.0.0.1:3306, through PHP's mysqli, which every profile's PHP has.

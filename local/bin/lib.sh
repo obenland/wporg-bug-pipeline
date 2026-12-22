@@ -6,6 +6,10 @@ WPORG_GH_REPO="${WPORG_GH_REPO:-WordPress/wordpress.org}"
 WPORG_EVENT_LOG="${WPORG_EVENT_LOG:-$HOME/.cache/wporg-pipeline/events.jsonl}"
 # The headless sessions' model, pinned so the pipeline does not follow whatever /model last saved.
 WPORG_MODEL="${WPORG_MODEL:-claude-opus-5-5}"
+# The second reviewer, another provider's model: agy (Antigravity), codex, auto for the first of the two that answers, or none.
+WPORG_SECOND="${WPORG_SECOND:-auto}"
+# Pinned to a Gemini model, since Antigravity offers Claude ones too.
+WPORG_AGY_MODEL="${WPORG_AGY_MODEL:-gemini-4-neon-high}"
 
 if [[ -t 2 ]]; then
 	_BOLD=$'\e[1m'; _RED=$'\e[31m'; _GREEN=$'\e[32m'; _YELLOW=$'\e[33m'; _RESET=$'\e[0m'
@@ -27,11 +31,11 @@ event() {
 }
 
 # ── Repo profiles ─────────────────────────────────────────────────────────────
-# Every repo the pipeline covers has a profile in the wporg-bug-pipeline repo's repos.json: default branch,
-# push target, site, dependency links, and the checks CI runs. That checkout also holds the shared review
-# policy and wordpress.org's suite selection. Checkouts live at $WPORG_CODE_DIR/<repo>.
+# Every repo the pipeline covers has a profile in this repo's repos.json: default branch, push target, site,
+# dependency links, and the checks CI runs. The shared review policy and wordpress.org's suite selection are
+# here too. Checkouts of the covered repos live at $WPORG_CODE_DIR/<repo>.
 WPORG_CODE_DIR="${WPORG_CODE_DIR:-$HOME/Documents/code}"
-WPORG_PIPELINE_DIR="${WPORG_PIPELINE_DIR:-$WPORG_CODE_DIR/wporg-bug-pipeline}"
+WPORG_PIPELINE_DIR="${WPORG_PIPELINE_DIR:-$(cd -P "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)}"
 WPORG_REPO_NAME="wordpress.org"
 
 # profile_get <repo> <jq path> — one field of a repo's profile; empty when unset.
