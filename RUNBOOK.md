@@ -68,7 +68,7 @@ For each line preflight printed. An item whose `items/<key>/$REPO.json` already 
 
    - `already-fixed`: the defect is gone. Add `"evidence":"<the commit, PR, or check that shows it>"`.
    - `obsolete`: the page, feature, or code it describes is gone or replaced. Add `"evidence":"<what replaced it, or where it went>"`.
-   - `needs-decision`: only a product decision blocks it. Add `"question":"<the one open question>"` and `"recommendation":"<the answer you would give, and why in one sentence>"`. Base it on how the team decided similar requests, from the thread and `$P/casebook/` once that is on trunk, and say so when you have nothing to base it on.
+   - `needs-decision`: only a product decision blocks it. Add `"question":"<the one open question>"` and `"recommendation":"<the answer you would give, and why in one sentence>"`. Base it on the thread and, once that is on trunk, `$P/casebook/`. Leave the recommendation out when neither supports one, or when the casebook says to ask a person.
    - Never write `answer.json` yourself; only the owner answers, with `$P/bin/decide`.
    - A security, content, or ops item is still `skip` "out of scope", never `already-fixed` or `obsolete`.
    - These go to maintainers through `$P/bin/digest`, so write evidence and questions a maintainer can act on without the thread.
