@@ -33,7 +33,7 @@ When every line carries `"backlog":"triage"`, skip it; run it later only if repr
 
 ## 2. Triage each candidate
 
-For each line preflight printed. An item whose `items/<key>/$REPO.json` already says `ready` was triaged by an earlier run that ran out of fix budget: skip straight to step 3 for it.
+For each line preflight printed. An item whose `items/<key>/$REPO.json` already says `ready` was triaged by an earlier run that ran out of fix budget: check whether Matt has taken part since (see the rules above), then skip straight to step 3 for it.
 
 **Backlog items** carry `"backlog"`: open issues filed before the pipeline started on this repo, listed after the new items. Triage them the same way. Their threads are older, so check whether the code still has the defect before anything else.
 - `"backlog":"triage"`: record the decision and stop. Never claim, branch, or open a PR for it. Run the second opinion (step 2.4) only for an item you record `ready`.
