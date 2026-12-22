@@ -3,8 +3,8 @@
 # decide <ticket or issue URL, or key> "<answer>" — answer the open question of an item that needs a decision.
 #
 # Records the question and the owner's answer in the item's own answer.json, which later decisions never
-# overwrite. The repository's next run takes the item up first and follows the answer; answering again
-# replaces it. bin/digest --decisions lists the open questions. For a person: a run never answers its own
+# overwrite. The repository's next run takes the item up again and follows the answer. Answering again
+# replaces it and has the item triaged anew, until a run has started on the fix. bin/digest --decisions lists the open questions. For a person: a run never answers its own
 # question. The state is public, so the answer is too.
 #
 import json
@@ -31,16 +31,22 @@ def main():
 	item, answer = sys.argv[1:]
 	key = re.sub(r'^https://meta\.trac\.wordpress\.org/ticket/(\d+)$', r'trac-\1', item)
 	key = re.sub(r'^https://github\.com/WordPress/([\w.-]+)/issues/(\d+)$', r'gh-\1-\2', key)
-	if not re.fullmatch(r'(trac-\d+|gh-[\w.-]+-\d+)', key):
+	if not re.fullmatch(r'(trac-\d+|(gh|fix)-[\w.-]+)', key):
 		sys.exit(f'decide: not a ticket or issue: {item}')
 
-	decisions = [json.loads(state('get', path)) for path in state('ls', f'items/{key}').split()]
-	question = next((d.get('question') or d['reason'] for d in decisions if d.get('status') == 'needs-decision'), None)
+	files = {path: json.loads(state('get', path)) for path in state('ls', f'items/{key}').split()}
+	question = next((d.get('question') or d['reason'] for d in files.values() if d.get('status') == 'needs-decision'), None)
+	earlier = files.get(f'items/{key}/answer.json')
+	ready = [path for path, d in files.items() if d.get('status') == 'ready']
+	if earlier and ready and f'items/{key}/claim.json' not in files:
+		question = earlier['question']
 	if not question:
 		sys.exit(f'decide: {key} has no open question')
 	if existing_pr.item_closed(key):
 		sys.exit(f'decide: {key} is closed, so no run would act on an answer')
 	state('put', f'items/{key}/answer.json', json.dumps({'question': question, 'answer': answer}))
+	for path in ready:
+		state('rm', path)
 	print(f'decide: answered "{question}"')
 
 

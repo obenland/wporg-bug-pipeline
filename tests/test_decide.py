@@ -64,6 +64,23 @@ class DecideTest(unittest.TestCase):
 		self.run_bin('state', 'put', PATH, '{"status": "ready", "reason": "r"}')
 		self.assertEqual({i['number']: i.get('answer') for i in self.listed()}, {5: 'B, with a filter', 6: None})
 
+	def test_a_changed_mind_replaces_the_answer_until_the_fix_starts(self):
+		"""Ready items can wait several runs for a slot, and would then be built the way the owner no longer wants."""
+		self.run_bin('decide', 'gh-wporg-make-5', 'B')
+		self.run_bin('state', 'put', PATH, '{"status": "ready", "reason": "B"}')
+		self.assertEqual(self.run_bin('decide', 'gh-wporg-make-5', 'A instead').returncode, 0)
+		self.assertEqual([(i['number'], i.get('answer')) for i in self.listed()], [(5, 'A instead'), (6, None)])
+		self.assertEqual(self.run_bin('state', 'get', PATH).stdout, '')
+		self.state.put('items/gh-wporg-make-5/claim.json', {'status': 'pr-open', 'repo': 'wporg-make'}, '2026-11-11T00:00:00Z')
+		self.assertEqual(self.run_bin('decide', 'gh-wporg-make-5', 'C').returncode, 1)
+
+	def test_a_fix_request_can_be_answered(self):
+		"""Its question is listed too, and an ended request is otherwise never offered again."""
+		self.state.put('items/fix-wporg-make-slow/request.json', {'repo': 'wporg-make', 'title': 't', 'problem': 'p', 'fix': 'f'}, '2026-11-10T00:00:00Z')
+		self.state.put('items/fix-wporg-make-slow/wporg-make.json', {'status': 'needs-decision', 'question': 'D?'}, '2026-11-10T00:00:00Z')
+		self.assertEqual(self.run_bin('decide', 'fix-wporg-make-slow', 'yes').returncode, 0)
+		self.assertIn(('fix-wporg-make-slow', 'yes'), [(i['key'], i.get('answer')) for i in self.listed()])
+
 	def test_an_answer_reopens_an_item_whose_fix_failed(self):
 		"""A failed claim holds an item until it changes, and an answer changes nothing on GitHub."""
 		self.state.put('items/gh-wporg-make-5/claim.json', {'status': 'failed', 'repo': 'wporg-make'}, '2026-11-11T00:00:00Z')

@@ -10,7 +10,7 @@
 # repo already decided on it and nothing changed on the item since. Label, type, milestone, and project
 # edits are not changes. One that someone else already has an open PR or patch for is recorded as
 # skipped, and comes back if that PR closes unmerged.
-# An item whose open question the owner answered (bin/decide) goes first, and its line carries the "question" and "answer".
+# An item whose open question the owner answered (bin/decide) comes back, ahead of the other undecided ones, and its line carries the "question" and "answer".
 #
 # With the repo's `backlog` enabled in repos.json, the slots new items leave fill with open issues
 # filed before the baseline, most recently updated first. Their lines carry "backlog": <mode>. An
@@ -97,7 +97,7 @@ def answered_since(key, ts):
 def unanswered(item, repo):
 	"""Sort key that puts the items whose answer no run has used yet first."""
 	d = read(f"items/{item['key']}/{repo}.json")
-	return not (d and answered_since(item['key'], d['updated']))
+	return not (answered_since(item['key'], d['updated']) if d else read(f"items/{item['key']}/answer.json"))
 
 
 def changed_since(key, ts):
@@ -217,7 +217,7 @@ def backlog(repo, conf, since, slots, writes):
 		key = item['key']
 		if claim_held(key, item['updated_at']):
 			continue
-		if labels & skip_labels:
+		if labels & skip_labels and unanswered(item, repo):
 			if not decided_since(key, repo, item['updated_at'], fixable=False):
 				writes.append((f'items/{key}/{repo}.json', {'status': 'skip', 'reason': 'out of scope'}))
 			continue
