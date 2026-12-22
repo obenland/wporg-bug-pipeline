@@ -311,6 +311,10 @@ cmd_run() {
 	else
 		verdict="ready: nothing to fix"
 	fi
+	# The cloud shepherd takes it from here: later reviews and failing checks are handled while this machine sleeps.
+	if [[ $trust == own ]]; then
+		"$WPORG_PIPELINE_DIR/bin/follow-pr" "$WPORG_REPO_NAME" "$pr" >&2 || warn "The cloud shepherd does not follow PR #$pr."
+	fi
 	finish "$pr" "$rc" "$verdict" "$unpushed" "$transient"
 }
 

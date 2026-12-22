@@ -123,7 +123,8 @@ def history(since):
 	for line in log.splitlines():
 		if line.startswith('@'):
 			sha, committed_at = line[1:].split()
-		elif line:
+		# A PR its owner wrote by hand (pr-*) says nothing about how the pipeline works.
+		elif line and not line.startswith('items/pr-'):
 			data = json.loads(git('show', f'{sha}:{line}') or 'null')
 			if not isinstance(data, dict):
 				continue
@@ -210,7 +211,7 @@ def pipeline_prs(since, versions):
 	items = os.path.join(STATE_DIR, 'items')
 	for key in sorted(os.listdir(items)) if os.path.isdir(items) else []:
 		c = read(f'items/{key}/claim.json') or {}
-		if c.get('status') == 'pr-open' and c.get('pr'):
+		if not key.startswith('pr-') and c.get('status') == 'pr-open' and c.get('pr'):
 			urls.add(c['pr'])
 	for _, path, data, _ in versions:
 		pr = data.get('pr') or (read(f"items/{path.split('/')[1]}/claim.json") or {}).get('pr')

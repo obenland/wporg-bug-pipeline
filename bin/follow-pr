@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+#
+# follow-pr <repo> <pr> — hand a PR you opened yourself to the cloud shepherd, which then acts on its reviews and failing checks.
+#
+# Records a claim under the key pr-<repo>-<pr>. A PR the pipeline already follows is left as it is. Someone
+# else's PR, and one whose branch the shepherd could not push to, are refused. The local pipeline runs this after each run of your own PR.
+#
+set -euo pipefail
+
+BIN="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+STATE_DIR="${WPORG_STATE_DIR:-$HOME/.wporg-state}"
+
+repo=${1:-} pr=${2:-}
+[[ $repo =~ ^[A-Za-z0-9._-]+$ && $pr =~ ^[0-9]+$ ]] || { echo "Usage: follow-pr <repo> <pr>" >&2; exit 2; }
+url="https://github.com/WordPress/$repo/pull/$pr"
+
+# The repository the shepherd pushes this repo's branches to: the fork for wordpress.org, the repo itself elsewhere.
+target=$(jq -er --arg r "$repo" '.repos[$r] as $p | select($p) | (if $p.push == "fork" then .fork_owner else .owner end) + "/" + $r' "$BIN/../repos.json") \
+	|| { echo "follow-pr: $repo has no profile in repos.json" >&2; exit 1; }
+IFS=$'\t' read -r author head < <(gh api "repos/WordPress/$repo/pulls/$pr" --jq '[.user.login, .head.repo.full_name] | @tsv')
+[[ $author == "$(gh api user --jq .login)" ]] || { echo "follow-pr: $url is $author's PR, not yours" >&2; exit 1; }
+[[ $head == "$target" ]] || { echo "follow-pr: $url comes from $head, which the shepherd cannot push to" >&2; exit 1; }
+
+"$BIN/state" ls items >/dev/null
+if jq -en --arg pr "$url" 'any(inputs; .status == "pr-open" and .pr == $pr)' "$STATE_DIR"/items/*/claim.json >/dev/null; then
+	echo "follow-pr: $url is already followed"
+	exit 0
+fi
+"$BIN/state" put "items/pr-$repo-$pr/claim.json" "$(jq -nc --arg repo "$repo" --arg pr "$url" '{status: "pr-open", repo: $repo, pr: $pr}')"
+echo "follow-pr: the cloud shepherd now follows $url"
