@@ -309,6 +309,8 @@ cmd_run() {
 	else
 		verdict="ready: nothing to fix"
 	fi
+	# Docker may be back by the next sweep, so that one tries again.
+	[[ $checks_failed != *"could not run"* ]] || transient=true
 	finish "$pr" "$rc" "$verdict" "$unpushed" "$transient"
 }
 

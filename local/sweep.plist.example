@@ -4,6 +4,7 @@
   launchd agent that runs `wporg-pipeline sweep` every 30 minutes.
   Install by hand:
     cp sweep.plist.example ~/Library/LaunchAgents/org.wordpress.wporg-pipeline.sweep.plist
+    replace every /Users/obenland with your home folder, since launchd expands neither ~ nor $HOME
     edit the PATH entry so it includes the directory `command -v npm` prints
     launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/org.wordpress.wporg-pipeline.sweep.plist
   Remove with `launchctl bootout gui/$(id -u)/org.wordpress.wporg-pipeline.sweep`.
