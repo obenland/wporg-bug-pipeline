@@ -1,0 +1,8 @@
+{
+  "repo": null,
+  "status": "skip",
+  "summary": "Rosetta: Let Locale Managers and GTEs see a translator's history in their locale",
+  "reason": "has an open PR",
+  "pr": "https://github.com/WordPress/wordpress.org/pull/1491",
+  "updated": "2026-12-22T19:52:13Z"
+}
