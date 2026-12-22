@@ -1,0 +1,8 @@
+{
+  "repo": null,
+  "status": "skip",
+  "summary": "Plugin Directory: FAQ questions don't expose their open state or show keyboard focus",
+  "reason": "has an open PR",
+  "pr": "https://github.com/WordPress/wordpress.org/pull/1493",
+  "updated": "2026-12-22T19:52:08Z"
+}
