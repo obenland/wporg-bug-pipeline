@@ -354,10 +354,11 @@ class LocalReviewTest(unittest.TestCase):
 		self.move('me/tool', 'tool')
 		mine, theirs = (os.path.join(self.dir, 'code', name) for name in ('mine', 'tool-fix-thing'))
 		git(self.repo, 'worktree', 'add', '-q', '-b', 'mine', mine, self.head)
-		self.review('me', 'true', command=('wporg-worktree', 'pr', '7'), slug='me/tool')
-		self.assertTrue(os.path.isdir(theirs))
+		self.review('me', 'true', command=('wporg-test', '7'), slug='me/tool', listed='[{"name": "Pass", "run": "true"}]')
+		self.assertTrue(os.path.isdir(theirs + '-merge/tool'))
 		out = self.review('me', 'true', command=('wporg-worktree', 'prune'), slug='me/tool')
 		self.assertFalse(os.path.isdir(theirs), out.stderr)
+		self.assertFalse(os.path.exists(theirs + '-merge'))
 		self.assertTrue(os.path.isdir(mine))
 
 	def queued(self, url, cwd):

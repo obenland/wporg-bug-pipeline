@@ -190,20 +190,23 @@ cmd_rm() {
 	if [[ -n $(dirty_entries "$path") && $force != "--force" ]]; then
 		die "$path has uncommitted changes. Pass --force to discard them."
 	fi
-	local entry
+	local entry merge="$path-merge"
+	# As wporg-test names it.
+	has_profile "$WPORG_REPO_NAME" || merge+="/${WPORG_GH_REPO#*/}"
 	for entry in "${WPORG_LINKS[@]+"${WPORG_LINKS[@]}"}"; do
 		if [[ -L $path/$entry ]]; then rm -f "$path/$entry"; fi
-		if [[ -L $path-merge/$entry ]]; then rm -f "$path-merge/$entry"; fi
+		if [[ -L $merge/$entry ]]; then rm -f "$merge/$entry"; fi
 	done
 	# Drop the worktree's wp-env instances while their mounted paths still resolve.
 	"$(dirname "${BASH_SOURCE[0]}")/wp-env-prune" --quiet --path "$path" || warn "wp-env-prune failed for $path."
-	if [[ -d $path-merge ]]; then
-		"$(dirname "${BASH_SOURCE[0]}")/wp-env-prune" --quiet --path "$path-merge" || warn "wp-env-prune failed for $path-merge."
+	if [[ -d $merge ]]; then
+		"$(dirname "${BASH_SOURCE[0]}")/wp-env-prune" --quiet --path "$merge" || warn "wp-env-prune failed for $merge."
 	fi
 	git -C "$WPORG_REPO" worktree remove ${force:+--force} "$path"
 	# wporg-test keeps a detached <path>-merge sibling for testing the branch merged into the default branch.
-	if [[ -d $path-merge ]]; then
-		git -C "$WPORG_REPO" worktree remove --force "$path-merge"
+	if [[ -d $merge ]]; then
+		git -C "$WPORG_REPO" worktree remove --force "$merge"
+		[[ $merge == "$path-merge" ]] || rmdir "$path-merge"
 	fi
 
 	local state
