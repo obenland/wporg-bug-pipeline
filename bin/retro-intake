@@ -40,8 +40,8 @@ ROOT = os.path.dirname(BIN)
 # RETRO.md's worktree, where a retro's consolidated LESSONS.md waits for its PR to merge.
 WORKTREE = '/home/user/retro'
 STATE_DIR = os.environ.get('WPORG_STATE_DIR', os.path.expanduser('~/.wporg-state'))
-# The repo's former name: replies posted before it changed carry it too.
-MARKER = '<!-- wporg-bug-pipeline -->'
+# Replies posted before the repo was renamed carry its former name, wporg-bug-pipeline.
+MARKER = re.compile('<!-- wporg-(bug-)?pipeline -->')
 # bin/state's CLAIM_TTL and shepherd-intake's MAX_PUSHES.
 CLAIM_TTL = timedelta(hours=4)
 MAX_PUSHES = 3
@@ -261,7 +261,7 @@ def comment_signals(pr_url, since):
 		body = e.get('body') or ''
 		when = e.get('submitted_at') or e.get('updated_at') or e.get('created_at')
 		user = e.get('user') or {}
-		if MARKER in body or user.get('type') == 'Bot' or user.get('login') == own or not when or parse_ts(when) <= since:
+		if MARKER.search(body) or user.get('type') == 'Bot' or user.get('login') == own or not when or parse_ts(when) <= since:
 			continue
 		# An approval without words corrects nothing.
 		if kind == 'review' and not body.strip() and e.get('state') != 'CHANGES_REQUESTED':

@@ -211,7 +211,8 @@ class RetroIntakeTest(unittest.TestCase):
 		]
 		self.lists['repos/WordPress/r/issues/20/comments'] = [
 			{'user': {'login': 'pipeline', 'type': 'User'}, 'body': 'Done in abc.', 'created_at': new},
-			{'user': {'login': 'm', 'type': 'User'}, 'body': 'reply <!-- wporg-bug-pipeline -->', 'created_at': new},
+			{'user': {'login': 'm', 'type': 'User'}, 'body': 'reply <!-- wporg-pipeline -->', 'created_at': new},
+			{'user': {'login': 'm', 'type': 'User'}, 'body': 'older reply <!-- wporg-bug-pipeline -->', 'created_at': new},
 			{'user': {'login': 'm', 'type': 'User'}, 'body': 'too old', 'created_at': old},
 			{'user': {'login': 'passerby', 'type': 'User'}, 'body': '+1', 'created_at': new},
 			{'user': {'login': 'maybe', 'type': 'User'}, 'body': 'Please move this.', 'created_at': new, 'html_url': f'{pr}#c2'},
