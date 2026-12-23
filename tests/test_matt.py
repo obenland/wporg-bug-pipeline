@@ -113,6 +113,13 @@ class MattTest(unittest.TestCase):
 		self.state.put('items/gh-Learn-1/Learn.json', {'status': 'ready', 'reason': 'r'}, '2026-11-10T00:00:00Z')
 		self.assertIn(1, [json.loads(line)['number'] for line in self.run_bin('intake', 'Learn').stdout.splitlines()])
 
+	def test_a_skipped_label_does_not_undo_a_ready_decision(self):
+		"""Someone else's issue gets no exception for its label, but recording a skip would lose the owner's yes for good."""
+		self.state.put('baselines/Learn.json', {'since': '2026-06-01T00:00:00Z'})
+		self.state.put('items/gh-Learn-3/Learn.json', {'status': 'ready', 'reason': 'r'}, '2026-11-10T00:00:00Z')
+		self.assertNotIn(3, [json.loads(line)['number'] for line in self.run_bin('intake', 'Learn').stdout.splitlines()])
+		self.assertEqual(json.loads(self.run_bin('state', 'get', 'items/gh-Learn-3/Learn.json').stdout)['status'], 'ready')
+
 
 if __name__ == '__main__':
 	unittest.main()

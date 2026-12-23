@@ -232,7 +232,9 @@ def backlog(repo, conf, since, slots, writes):
 				unavailable.append('issues')
 				continue
 			if not his:
-				writes.append((f'items/{key}/{repo}.json', {'status': 'skip', 'reason': 'out of scope'}))
+				# A label added after the item was found ready holds it, but does not undo that decision.
+				if not decided_since(key, repo, item['updated_at'], fixable=False):
+					writes.append((f'items/{key}/{repo}.json', {'status': 'skip', 'reason': 'out of scope'}))
 				continue
 		if decided_since(key, repo, item['updated_at'], fixable=room > 0):
 			continue
