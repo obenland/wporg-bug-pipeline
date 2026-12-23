@@ -881,8 +881,8 @@
 				},
 				{
 					"name": "Install WP test suite and GlotPress",
-					"run": "{ grep -qs DB_NAME /tmp/gth/tests/wp-tests-config.php && test -f /tmp/gth/wordpress/build/wp-content/plugins/glotpress/glotpress.php; } || { rm -rf /tmp/gth && mkdir -p /tmp/gth && TMPDIR=/tmp/gth WP_CORE_DIR=/tmp/gth/wordpress WP_TESTS_DIR=/tmp/gth/tests bash bin/install-wp-tests.sh gp_translation_helpers_test root root 127.0.0.1:3306 latest develop true; }",
-					"note": "the last argument leaves the database to the mariadb service. A download that failed or got a bot check leaves a config without DB_NAME, so the next run installs again"
+					"run": "{ grep -qs DB_NAME /tmp/gth/tests/wp-tests-config.php && test -f /tmp/gth/wordpress/build/wp-content/plugins/glotpress/glotpress.php; } || { rm -rf /tmp/gth && mkdir -p /tmp/gth && TMPDIR=/tmp/gth WP_CORE_DIR=/tmp/gth/wordpress WP_TESTS_DIR=/tmp/gth/tests bash <(sed '/wp-mysqli/d' bin/install-wp-tests.sh) gp_translation_helpers_test root root 127.0.0.1:3306 latest develop true; }",
+					"note": "the last argument leaves the database to the mariadb service. The wp-mysqli download is left out: the suite does not need it, and its host is unreachable from the cloud. A download that failed or got a bot check leaves a config without DB_NAME, so the next run installs again"
 				},
 				{
 					"name": "PHPUnit",
