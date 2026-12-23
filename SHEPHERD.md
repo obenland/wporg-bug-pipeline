@@ -18,14 +18,14 @@ Paths: the pipeline repo is at `/home/user/wporg-pipeline` (`$P` below), each ta
 
 ## For each PR preflight printed
 
-Each line has `key`, `repo`, `number`, `pr`, `branch`, `head`, `reasons` (any of `feedback`, `checks failed`, `conflicts`, `props`, `item closed`), `since`, and `until`. A PR whose only reason is `props` needs steps 1, 10, and 12 only.
+Each line has `key`, `repo`, `number`, `pr`, `branch`, `head`, `reasons` (any of `feedback`, `checks failed`, `conflicts`, `props`, `item closed`), `since`, and `until`. `<owner>` below is the one in the `pr` URL. A PR whose only reason is `props` needs steps 1, 10, and 12 only.
 
 `item closed` means the PR's issue or ticket was closed while the PR is still open. Don't push or reply for that reason: read why it was closed (the closing comment or resolution) and list the PR under "Needs a person" with that reason, then record the pass with `--item-closed` added (step 12) so it is reported once. Handle any other reasons on the line as usual.
 
 1. **Set up.** Run `$P/bin/cloud-setup <repo>`. Then check out the branch at its PR head. `wordpress.org` pushes to the `fork` remote, every other repo to `origin`:
    `git -C /home/user/<repo> fetch <remote> <branch> && git -C /home/user/<repo> checkout -B <branch> FETCH_HEAD`, then confirm `HEAD` is `head`.
 2. **Read the PR.**
-   - The body: `gh api repos/WordPress/<repo>/pulls/<number>`.
+   - The body: `gh api repos/<owner>/<repo>/pulls/<number>`.
    - Reviews, inline comments, and issue comments: `.../pulls/<number>/reviews`, `.../pulls/<number>/comments`, and `.../issues/<number>/comments`.
    - On an owner's PR (`pr-*`), skip a comment whose thread is resolved, or that the PR's author already answered or fixed: they work on it too.
    - Act on what arrived after `since`. Read earlier comments only for context. Skip anything containing `<!-- wporg-pipeline -->` or `<!-- wporg-bug-pipeline -->` (the repo's former name), which is your own earlier reply.
@@ -33,8 +33,8 @@ Each line has `key`, `repo`, `number`, `pr`, `branch`, `head`, `reasons` (any of
    - A conflict confined to lines the PR changed, where the resolution keeps both intents and is plain from the code: resolve it.
    - Any other conflict: `git rebase --abort`. Do nothing else for this reason, and report "needs a manual rebase".
 4. **Failing checks.**
-   - List the failed check runs: `gh api repos/WordPress/<repo>/commits/<head>/check-runs`.
-   - Read each one's annotations: `gh api repos/WordPress/<repo>/check-runs/<id>/annotations`.
+   - List the failed check runs: `gh api repos/<owner>/<repo>/commits/<head>/check-runs`.
+   - Read each one's annotations: `gh api repos/<owner>/<repo>/check-runs/<id>/annotations`.
    - Reproduce the failure locally: `$P/bin/check <repo> /home/user/<repo>` runs what CI runs, from the repo's profile in `$P/repos.json`. For a check the profile lacks, run the failing job's command from `.github/workflows/`.
    - Fix a failure this PR caused. A failure that also happens on the default branch is not this PR's; report it and leave it.
 5. **Feedback.** Verify each point against the code. Maintainer requests are applied as described above; findings are triaged under `$P/review-policy.md`.
@@ -45,13 +45,13 @@ Each line has `key`, `repo`, `number`, `pr`, `branch`, `head`, `reasons` (any of
    - If a check cannot run here, say so in your reply. Never claim a check passed that did not run.
 8. **Push.** `git push <remote> <branch>`. After a rebase, use `git push --force-with-lease=<branch>:<head> <remote> <branch>` instead.
 9. **Reply.**
-   - Reply only to the maintainer comments you acted on or declined, and to the bot findings covered in the two bullets below. Each reply goes in that comment's thread: `gh api -X POST repos/WordPress/<repo>/pulls/<number>/comments/<id>/replies -f body=...` for inline comments, or one issue comment for review and issue comments.
+   - Reply only to the maintainer comments you acted on or declined, and to the bot findings covered in the two bullets below. Each reply goes in that comment's thread: `gh api -X POST repos/<owner>/<repo>/pulls/<number>/comments/<id>/replies -f body=...` for inline comments, or one issue comment for review and issue comments.
    - A reply is one or two sentences: what changed, with the short commit SHA, or why it did not.
    - End every reply with `<!-- wporg-pipeline -->` on its own line.
    - Fixed bot review comments: when a commit you pushed fixes a bot's inline finding (Copilot, CodeRabbit, and the like), reply in its thread with what changed and the short commit SHA, then resolve the thread as below. A bot will not resolve its own threads, and an open one reads as unaddressed to the person who merges.
-   - Declined review comments, bots included: when a review comment or a reviewer's "changes recommended" asks for a change and you decline it, reply in that comment's thread with what you traced and why it does not apply, then resolve the thread. Find its id with `gh api graphql -f query='{repository(owner:"WordPress",name:"<repo>"){pullRequest(number:<number>){reviewThreads(first:100){nodes{id isResolved comments(first:1){nodes{databaseId}}}}}}}'` and resolve it with `gh api graphql -f query='mutation{resolveReviewThread(input:{threadId:"<id>"}){thread{isResolved}}}'`. In a cloud session, where GraphQL is refused, list threads with `gh api repos/WordPress/<repo>/pulls/<number>/ccr/review_threads` and resolve one with `gh api -X POST repos/WordPress/<repo>/pulls/<number>/ccr/comments/<first comment id>/resolve`. A review summary with no inline thread gets one issue comment instead. Otherwise, do not reply to bots.
+   - Declined review comments, bots included: when a review comment or a reviewer's "changes recommended" asks for a change and you decline it, reply in that comment's thread with what you traced and why it does not apply, then resolve the thread. Find its id with `gh api graphql -f query='{repository(owner:"<owner>",name:"<repo>"){pullRequest(number:<number>){reviewThreads(first:100){nodes{id isResolved comments(first:1){nodes{databaseId}}}}}}}'` and resolve it with `gh api graphql -f query='mutation{resolveReviewThread(input:{threadId:"<id>"}){thread{isResolved}}}'`. In a cloud session, where GraphQL is refused, list threads with `gh api repos/<owner>/<repo>/pulls/<number>/ccr/review_threads` and resolve one with `gh api -X POST repos/<owner>/<repo>/pulls/<number>/ccr/comments/<first comment id>/resolve`. A review summary with no inline thread gets one issue comment instead. Otherwise, do not reply to bots.
 10. **Props.** When the reasons include `props`, the bot's Props line is missing people the worker credited (the claim's `props` array). Run `$P/bin/props <repo> <number> <the claim's props entries>` once, then record the pass with `--props` added (step 12), so it is not retried.
-11. **Keep the description true.** If the change makes the PR body wrong, edit the affected sentence with `gh api -X PATCH repos/WordPress/<repo>/pulls/<number> -F body=@<file>`. The Testing list is the usual one. Keep the body as short as the worker's template in `$P/RUNBOOK.md`.
+11. **Keep the description true.** If the change makes the PR body wrong, edit the affected sentence with `gh api -X PATCH repos/<owner>/<repo>/pulls/<number> -F body=@<file>`. The Testing list is the usual one. Keep the body as short as the worker's template in `$P/RUNBOOK.md`.
 12. **Record the pass.** `$P/bin/shepherd-intake --mark <key> --seen <until>`. Add `--pushed` if you pushed, `--props` if you ran step 10, and `--item-closed` if the reasons included `item closed`. Record a pass even when you changed nothing, so the same activity does not bring the PR back.
 
 ## Finish

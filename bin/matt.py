@@ -22,7 +22,7 @@ def took_part(key):
 		meta = json.loads(out.stdout)['metadata']
 		return 'matt' in {meta['ticket'].get('reporter'), meta['ticket'].get('owner'), *(c.get('author') for c in meta['comments'])}
 	repo, n = key[3:].rsplit('-', 1)
-	path = f'repos/WordPress/{repo}/issues/{n}'
+	path = f'repos/{existing_pr.slug(repo)}/issues/{n}'
 	issue, comments = existing_pr.gh(path), existing_pr.gh_list(f'{path}/comments')
 	if issue is None or comments is None:
 		return None

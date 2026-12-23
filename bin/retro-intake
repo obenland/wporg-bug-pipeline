@@ -104,7 +104,7 @@ def item_url(key):
 	if key.startswith('fix-'):
 		return f'https://github.com/{OWNER}/{REPO}/blob/claude/state/items/{key}/request.json'
 	m = GH_KEY.match(key)
-	return f'https://github.com/WordPress/{m.group(1)}/issues/{m.group(2)}' if m else key
+	return f'https://github.com/{existing_pr.slug(m.group(1))}/issues/{m.group(2)}' if m else key
 
 
 def commit_url(sha):

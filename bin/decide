@@ -30,7 +30,7 @@ def main():
 		sys.exit('Usage: decide <ticket or issue URL, or key> "<answer>"')
 	item, answer = sys.argv[1:]
 	key = re.sub(r'^https://meta\.trac\.wordpress\.org/ticket/(\d+)$', r'trac-\1', item)
-	key = re.sub(r'^https://github\.com/WordPress/([\w.-]+)/issues/(\d+)$', r'gh-\1-\2', key)
+	key = existing_pr.ISSUE_URL.sub(r'gh-\1-\2', key)
 	if not re.fullmatch(r'(trac-\d+|(gh|fix)-[\w.-]+)', key):
 		sys.exit(f'decide: not a ticket or issue: {item}')
 

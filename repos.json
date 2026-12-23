@@ -1,7 +1,7 @@
 {
 	"owner": "WordPress",
 	"fork_owner": "obenland",
-	"_profile": "Per repo: branch (default), push (fork or branch), cadence (hours), site (the public URL it serves), props (bot when its workflows run Props Bot, else line), ticket_ref (how a commit body cites Meta Trac ticket {N}), links (dependency directories a fresh local worktree borrows from the main checkout; empty when the checks install their own), services (what bin/check starts before the checks: mariadb runs mariadb:lts on 127.0.0.1:3306, root/root, with its databases), checks (what CI runs on a PR, in order, from the repo root or dir; bin/check runs them), backlog (open issues filed before the baseline: enabled; mode triage records decisions only, fix also fixes the ready ones; skip_labels are recorded skip \"out of scope\" with no model run, unless Matt reported or commented on the issue; max_open_prs stops backlog fixes while the repo has that many open claude/* PRs; batch is the run's triage limit, new items first).",
+	"_profile": "Per repo: owner (the GitHub organization, when it is not the top-level owner), branch (default), push (fork or branch), cadence (hours), site (the public URL it serves), props (bot when its workflows run Props Bot, else line), ticket_ref (how a commit body cites Meta Trac ticket {N}), links (dependency directories a fresh local worktree borrows from the main checkout; empty when the checks install their own), services (what bin/check starts before the checks: mariadb runs mariadb:lts on 127.0.0.1:3306, root/root, with its databases), checks (what CI runs on a PR, in order, from the repo root or dir; bin/check runs them), backlog (open issues filed before the baseline: enabled; mode triage records decisions only, fix also fixes the ready ones; skip_labels are recorded skip \"out of scope\" with no model run, unless Matt reported or commented on the issue; max_open_prs stops backlog fixes while the repo has that many open claude/* PRs; batch is the run's triage limit, new items first).",
 	"repos": {
 		"wordpress.org": {
 			"branch": "trunk",
@@ -838,6 +838,58 @@
 			"links": [],
 			"checks": [],
 			"checks_note": "Lint runs only in the push-triggered build; no PR checks.",
+			"backlog": {
+				"enabled": true,
+				"mode": "fix",
+				"skip_labels": [],
+				"max_open_prs": 3,
+				"batch": 25
+			}
+		},
+		"gp-translation-helpers": {
+			"owner": "GlotPress",
+			"branch": "main",
+			"push": "branch",
+			"cadence": 24,
+			"site": "https://translate.wordpress.org",
+			"props": "line",
+			"ticket_ref": "See https://meta.trac.wordpress.org/ticket/{N}.",
+			"links": [],
+			"services": {
+				"mariadb": {
+					"databases": [
+						"gp_translation_helpers_test"
+					]
+				}
+			},
+			"checks": [
+				{
+					"name": "composer install",
+					"run": "composer install"
+				},
+				{
+					"name": "npm ci",
+					"run": "npm ci --no-audit --no-fund"
+				},
+				{
+					"name": "Lint PHP",
+					"run": "vendor/bin/phpcs -n -q"
+				},
+				{
+					"name": "Lint JS",
+					"run": "npm run lint:js"
+				},
+				{
+					"name": "Install WP test suite and GlotPress",
+					"run": "{ grep -qs DB_NAME /tmp/gth/tests/wp-tests-config.php && test -f /tmp/gth/wordpress/build/wp-content/plugins/glotpress/glotpress.php; } || { rm -rf /tmp/gth && mkdir -p /tmp/gth && TMPDIR=/tmp/gth WP_CORE_DIR=/tmp/gth/wordpress WP_TESTS_DIR=/tmp/gth/tests bash bin/install-wp-tests.sh gp_translation_helpers_test root root 127.0.0.1:3306 latest develop true; }",
+					"note": "the last argument leaves the database to the mariadb service. A download that failed or got a bot check leaves a config without DB_NAME, so the next run installs again"
+				},
+				{
+					"name": "PHPUnit",
+					"run": "WP_TESTS_DIR=/tmp/gth/tests GLOTPRESS_DIR=/tmp/gth/wordpress/build/wp-content/plugins/glotpress composer run-script test -- --do-not-cache-result",
+					"note": "CI also runs PHP 7.4 and GlotPress's stable branch"
+				}
+			],
 			"backlog": {
 				"enabled": true,
 				"mode": "fix",

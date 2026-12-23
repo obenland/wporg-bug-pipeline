@@ -2,7 +2,7 @@
 #
 # intake <repo> [--limit N] [--dry-run] — the items a worker should look at this run, one JSON object per line.
 #
-# Sources: the repo's open fix requests (bin/fix_request.py), first, then open GitHub issues on WordPress/<repo>
+# Sources: the repo's open fix requests (bin/fix_request.py), first, then open GitHub issues on <repo>
 # filed after the pipeline started on it, and Meta Trac tickets the router sent to <repo>, newest first. The first
 # run records the start time as the baseline.
 # An issue filed in the last FRESH seconds waits for a later run, since its reporter is often still shaping it.
@@ -105,7 +105,7 @@ def unanswered(item, repo):
 def changed_since(key, ts):
 	"""Whether GitHub issue <key> has a timeline event that changes it after ts; True when the timeline cannot be read."""
 	repo, n = key[3:].rsplit('-', 1)
-	events = existing_pr.gh_list(f'repos/WordPress/{repo}/issues/{n}/timeline')
+	events = existing_pr.gh_list(f'repos/{existing_pr.slug(repo)}/issues/{n}/timeline')
 	if events is None:
 		return True
 	return any(e.get('event') in CHANGES and (e.get('updated_at') or e.get('created_at') or '') > ts for e in events)
@@ -124,7 +124,7 @@ def issue(repo, i):
 
 def github_issues(repo, since):
 	out = subprocess.run(
-		['gh', 'api', f'repos/WordPress/{repo}/issues?state=open&sort=updated&direction=desc&per_page=100'],
+		['gh', 'api', f'repos/{existing_pr.slug(repo)}/issues?state=open&sort=updated&direction=desc&per_page=100'],
 		capture_output=True, text=True,
 	)
 	if out.returncode != 0:
@@ -141,7 +141,7 @@ def github_issues(repo, since):
 
 def backlog_issues(repo, since):
 	"""Open, unassigned issues filed up to the baseline, most recently updated first, each with its label names."""
-	issues = existing_pr.gh_list(f'repos/WordPress/{repo}/issues?state=open&sort=updated&direction=desc')
+	issues = existing_pr.gh_list(f'repos/{existing_pr.slug(repo)}/issues?state=open&sort=updated&direction=desc')
 	if issues is None:
 		print(f'intake: GitHub backlog for {repo} unavailable', file=sys.stderr)
 		unavailable.append('backlog')

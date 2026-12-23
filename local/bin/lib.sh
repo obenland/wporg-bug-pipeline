@@ -41,11 +41,17 @@ WPORG_REPO_NAME="wordpress.org"
 # profile_get <repo> <jq path> — one field of a repo's profile; empty when unset.
 profile_get() { jq -r --arg r "$1" ".repos[\$r]$2 // empty" "$WPORG_PIPELINE_DIR/repos.json" 2>/dev/null || true; }
 
-# repo_of_dir <dir> — the name of the WordPress/* repo a checkout's origin points at, or nothing.
+# gh_repo <repo> — <owner>/<repo> on GitHub; a profile names its owner when it is not the shared one.
+gh_repo() { jq -r --arg r "$1" '(.repos[$r].owner // .owner) + "/" + $r' "$WPORG_PIPELINE_DIR/repos.json"; }
+
+# repo_of_dir <dir> — the name of the covered owner's repo a checkout's origin points at, or nothing.
 repo_of_dir() {
-	local url
+	local url slug
 	url=$(git -C "$1" remote get-url origin 2>/dev/null) || return 0
-	if [[ $url =~ github\.com[:/]WordPress/([A-Za-z0-9._-]+)$ ]]; then echo "${BASH_REMATCH[1]%.git}"; fi
+	if [[ $url =~ github\.com[:/]([A-Za-z0-9-]+/[A-Za-z0-9._-]+)$ ]]; then
+		slug=${BASH_REMATCH[1]%.git}
+		if [[ $(gh_repo "${slug#*/}") == "$slug" ]]; then echo "${slug#*/}"; fi
+	fi
 }
 
 # use_repo [<name>] — work on <name>, else the current directory's repo, else wordpress.org. Sets WPORG_REPO_NAME,
@@ -57,7 +63,7 @@ use_repo() {
 	[[ $name =~ ^[A-Za-z0-9._-]+$ ]] || die "Bad repo name: $name"
 	WPORG_REPO_NAME=$name
 	WPORG_REPO="$WPORG_CODE_DIR/$name"
-	WPORG_GH_REPO="WordPress/$name"
+	WPORG_GH_REPO=$(gh_repo "$name")
 	WPORG_LINKS=()
 	if jq -e --arg r "$name" '.repos[$r]' "$WPORG_PIPELINE_DIR/repos.json" >/dev/null 2>&1; then
 		WPORG_BRANCH=$(profile_get "$name" .branch)

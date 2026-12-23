@@ -79,6 +79,13 @@ class OwnPrTest(unittest.TestCase):
 		self.assertIn('already followed', self.run_bin('follow-pr', 'wporg-make', '7').stdout)
 		self.assertFalse(os.path.exists(os.path.join(self.state.dir, 'items/pr-wporg-make-7')))
 
+	def test_a_pr_outside_the_wordpress_organization_is_followed_there(self):
+		"""The shepherd would otherwise never list it, and its reviews would go unanswered."""
+		slug = 'GlotPress/gp-translation-helpers'
+		self.assertEqual(self.run_bin('follow-pr', 'gp-translation-helpers', '7', head=slug).returncode, 0)
+		item = json.loads(self.run_bin('shepherd-intake', head=slug).stdout)
+		self.assertEqual((item['repo'], item['pr'], item['push_to']), ('gp-translation-helpers', f'https://github.com/{slug}/pull/7', slug))
+
 	def test_only_your_own_pr_the_shepherd_can_push_to_is_followed(self):
 		"""A mistyped number would have an unattended run push to a colleague's branch."""
 		self.state.put('items/trac-1/route.json', {'repo': 'wporg-make'}, '2026-12-01T00:00:00Z')

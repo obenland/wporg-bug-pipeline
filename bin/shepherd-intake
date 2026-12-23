@@ -30,7 +30,6 @@ PROPS_BOT = '<!-- props-bot -->'
 MAX_PUSHES = 3
 QUIET = timedelta(hours=2)
 FAILED = {'failure', 'timed_out', 'action_required', 'startup_failure'}
-PR_URL = re.compile(r'https://github\.com/WordPress/([\w.-]+)/pull/(\d+)$')
 
 
 def gh(path):
@@ -57,7 +56,7 @@ def open_claims():
 	items = os.path.join(STATE_DIR, 'items')
 	for key in sorted(os.listdir(items)) if os.path.isdir(items) else []:
 		c = read(f'items/{key}/claim.json')
-		if c and c.get('status') == 'pr-open' and PR_URL.match(c.get('pr', '')):
+		if c and c.get('status') == 'pr-open' and existing_pr.PR_URL.fullmatch(c.get('pr', '')):
 			yield key, c
 
 
@@ -69,8 +68,8 @@ def is_feedback(entry, seen, bots_count):
 
 
 def check(key, claim):
-	repo, n = PR_URL.match(claim['pr']).groups()
-	base_path = f'repos/WordPress/{repo}'
+	slug, n = existing_pr.PR_URL.fullmatch(claim['pr']).groups()
+	repo, base_path = slug.split('/')[1], f'repos/{slug}'
 	pr = gh(f'{base_path}/pulls/{n}')
 	if not pr:
 		return None
@@ -130,8 +129,8 @@ def props_missing(names, body):
 
 def mark(key, seen, pushed, props, item_closed):
 	claim = read(f'items/{key}/claim.json') or {}
-	repo, n = PR_URL.match(claim.get('pr', '')).groups()
-	pr = gh(f'repos/WordPress/{repo}/pulls/{n}') or {}
+	slug, n = existing_pr.PR_URL.fullmatch(claim.get('pr', '')).groups()
+	pr = gh(f'repos/{slug}/pulls/{n}') or {}
 	rec = read(f'items/{key}/shepherd.json') or {}
 	put(f'items/{key}/shepherd.json', {
 		'head': pr.get('head', {}).get('sha'), 'base': pr.get('base', {}).get('sha'), 'seen': seen,

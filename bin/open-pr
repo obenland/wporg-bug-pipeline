@@ -21,7 +21,7 @@ if ! awk '/^## Screenshots/ { s = 1 } s && /!\[/ { found = 1 } /^- Screenshots: 
 	exit 1
 fi
 
-owner=$(jq -r .owner "$PIPELINE_DIR/repos.json")
+owner=$(jq -r --arg r "$repo" '(.repos[$r].owner // .owner)' "$PIPELINE_DIR/repos.json")
 base=$(jq -r --arg r "$repo" '.repos[$r].branch' "$PIPELINE_DIR/repos.json")
 push_mode=$(jq -r --arg r "$repo" '.repos[$r].push' "$PIPELINE_DIR/repos.json")
 head=$branch

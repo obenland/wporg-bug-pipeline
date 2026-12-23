@@ -12,12 +12,12 @@ STATE_DIR="${WPORG_STATE_DIR:-$HOME/.wporg-state}"
 
 repo=${1:-} pr=${2:-}
 [[ $repo =~ ^[A-Za-z0-9._-]+$ && $pr =~ ^[0-9]+$ ]] || { echo "Usage: follow-pr <repo> <pr>" >&2; exit 2; }
-url="https://github.com/WordPress/$repo/pull/$pr"
 
 # The repository the shepherd pushes this repo's branches to: the fork for wordpress.org, the repo itself elsewhere.
-target=$(jq -er --arg r "$repo" '.repos[$r] as $p | select($p) | (if $p.push == "fork" then .fork_owner else .owner end) + "/" + $r' "$BIN/../repos.json") \
+IFS=$'\t' read -r slug target < <(jq -er --arg r "$repo" '.repos[$r] as $p | select($p) | ($p.owner // .owner) as $o | [$o, if $p.push == "fork" then .fork_owner else $o end] | map(. + "/" + $r) | @tsv' "$BIN/../repos.json") \
 	|| { echo "follow-pr: $repo has no profile in repos.json" >&2; exit 1; }
-IFS=$'\t' read -r author head < <(gh api "repos/WordPress/$repo/pulls/$pr" --jq '[.user.login, .head.repo.full_name] | @tsv')
+url="https://github.com/$slug/pull/$pr"
+IFS=$'\t' read -r author head < <(gh api "repos/$slug/pulls/$pr" --jq '[.user.login, .head.repo.full_name] | @tsv')
 [[ $author == "$(gh api user --jq .login)" ]] || { echo "follow-pr: $url is $author's PR, not yours" >&2; exit 1; }
 [[ $head == "$target" ]] || { echo "follow-pr: $url comes from $head, which the shepherd cannot push to" >&2; exit 1; }
 
