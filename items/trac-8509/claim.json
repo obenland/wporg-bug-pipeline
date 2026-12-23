@@ -1,6 +1,6 @@
 {
-  "status": "working",
+  "status": "failed",
   "repo": "gp-translation-helpers",
-  "run": "cse_01YBAW4vDMR8nRiSJ68v9EYb",
-  "updated": "2026-12-23T03:46:49Z"
+  "reason": "GitHub refused the push (403): the Claude GitHub App has no write access to GlotPress/gp-translation-helpers. The fix is ready and reviewed.",
+  "updated": "2026-12-23T03:58:42Z"
 }
