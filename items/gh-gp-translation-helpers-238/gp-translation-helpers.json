@@ -1,0 +1,7 @@
+{
+  "status": "needs-decision",
+  "reason": "Whether feedback may notify translators who have not opted in is a policy question.",
+  "question": "Should giving feedback on a translation always notify the translator, even one who has not opted in to these notifications?",
+  "recommendation": "No, keep the opt-in, and instead tell translators clearly that they miss feedback without it, as a commenter suggested: the team sends email only to people who asked for it or must act.",
+  "updated": "2026-12-23T03:49:54Z"
+}

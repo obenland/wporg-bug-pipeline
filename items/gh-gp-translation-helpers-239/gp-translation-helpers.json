@@ -1,0 +1,5 @@
+{
+  "status": "wrong-repo",
+  "reason": "Importing translations, and who may do it, is in GlotPress/GlotPress (GP_Route_Translation::import_translations_post).",
+  "updated": "2026-12-23T03:49:54Z"
+}

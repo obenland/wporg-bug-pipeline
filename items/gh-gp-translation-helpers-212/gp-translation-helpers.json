@@ -1,0 +1,7 @@
+{
+  "status": "needs-decision",
+  "reason": "The list is already sorted newest first; a project filter is a new feature on a page whose queries are being reworked in PR #236.",
+  "question": "Should the discussions dashboard get a filter by project, once PR #236 has made its queries fast enough?",
+  "recommendation": "Yes, as a project filter only and after #236, since editors cannot find an older discussion again and a free-text search over all of them would be slow.",
+  "updated": "2026-12-23T03:49:55Z"
+}

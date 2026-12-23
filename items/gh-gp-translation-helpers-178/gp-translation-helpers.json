@@ -1,0 +1,6 @@
+{
+  "status": "already-fixed",
+  "reason": "The row checkbox the console warning was about has a name attribute now.",
+  "evidence": "translation-row-preview.php outputs <input type=\"checkbox\" name=\"selected-row[]\"/> in both GlotPress develop and the wporg-gp-customizations template override.",
+  "updated": "2026-12-23T03:49:55Z"
+}

@@ -1,0 +1,5 @@
+{
+  "status": "ready",
+  "reason": "Bulk feedback inserts one link comment per string, and each new comment can trigger a mention notification.",
+  "updated": "2026-12-23T03:49:54Z"
+}

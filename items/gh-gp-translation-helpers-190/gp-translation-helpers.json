@@ -1,0 +1,5 @@
+{
+  "status": "ready",
+  "reason": "A maintainer wrote the spec: list only the relevant locales in \"Other locales\" when the current locale has an entry, and all of them otherwise.",
+  "updated": "2026-12-23T03:49:55Z"
+}

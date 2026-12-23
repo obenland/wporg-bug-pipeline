@@ -1,0 +1,6 @@
+{
+  "status": "skip",
+  "reason": "The slow discussions list is handled in an open PR; the project filter is tracked in #212 and the missing link to the translation in #226.",
+  "pr": "https://github.com/GlotPress/gp-translation-helpers/pull/236",
+  "updated": "2026-12-23T03:49:54Z"
+}

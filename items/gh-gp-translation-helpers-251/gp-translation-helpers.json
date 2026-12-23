@@ -1,0 +1,5 @@
+{
+  "status": "ready",
+  "reason": "The ChatGPT review in js/editor.js requests a hardcoded gpt-3.5-turbo and never checks the response, so a 404 leaves the review empty; use the model from the user settings and show the API error.",
+  "updated": "2026-12-23T03:49:54Z"
+}

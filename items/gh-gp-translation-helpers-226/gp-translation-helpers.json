@@ -1,0 +1,5 @@
+{
+  "status": "ready",
+  "reason": "Notification emails link to the discussion without a locale, where gth_print_translation() cannot build a link and prints the translation as plain text; build the link from the translation's own set.",
+  "updated": "2026-12-23T03:49:55Z"
+}
