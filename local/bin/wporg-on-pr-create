@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 #
 # wporg-on-pr-create — Claude Code PostToolUse hook. When a Bash call ran
-# `gh pr create` and GitHub answered with a PR URL in a repo that
-# has a profile and a local checkout, tell the session to start the pipeline
-# for that PR. The hook itself starts nothing; its output is the instruction
-# the session acts on. Always exits 0.
+# `gh pr create` and GitHub answered with a PR URL in a repo that has a
+# checkout in $WPORG_CODE_DIR, or whose checkout the session works in, tell the
+# session to start the pipeline for that PR. The hook itself starts nothing;
+# its output is the instruction the session acts on. Always exits 0.
 #
 set -uo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
@@ -15,15 +15,20 @@ command=$(jq -r '.tool_input.command // empty' <<< "$payload")
 [[ $command == *"gh pr create"* ]] || exit 0
 
 response=$(jq -r '.tool_response | if type == "string" then . else (.stdout // "") + "\n" + (.stderr // "") end' <<< "$payload")
-url=$(grep -oE 'github\.com/[A-Za-z0-9-]+/[A-Za-z0-9._-]+/pull/[0-9]+' <<< "$response" | head -1 || true)
+url=$(grep -oE 'https://github\.com/[A-Za-z0-9-]+/[A-Za-z0-9._-]+/pull/[0-9]+' <<< "$response" | head -1 || true)
 [[ -n $url ]] || exit 0
-repo=$(cut -d/ -f3 <<< "$url"); pr=${url##*/}
-grep -qxF "$repo" < <(profiled_repos) || exit 0
-[[ $url == "github.com/$(gh_repo "$repo")/pull/$pr" ]] || exit 0
-WPORG_REPO_NAME=$repo
+slug=$(cut -d/ -f4,5 <<< "$url"); pr=${url##*/}
+repo=$(checkouts | checkout_of "$slug")
+if [[ -z $repo ]]; then
+	repo=$(repo_of_dir "$(jq -r '.cwd // empty' <<< "$payload")")
+	[[ $repo == /* ]] || exit 0
+	here=$(github_slug "$repo" "$(base_remote "$repo")")
+	[[ ${here,,} == "${slug,,}" ]] || exit 0
+fi
+WPORG_REPO_NAME=$(basename "$repo")
 
 event pipeline queued "$pr" "on PR create"
-msg="PR #$pr was just created in $(gh_repo "$repo"). Start its pipeline now, in the background, and report the verdict when it finishes:
+msg="PR #$pr was just created in $slug. Start its pipeline now, in the background, and report the verdict when it finishes:
   $HOME/.claude/skills/wporg-pipeline/bin/wporg-pipeline --repo $repo run $pr"
 jq -n --arg msg "$msg" '{hookSpecificOutput: {hookEventName: "PostToolUse", additionalContext: $msg}}'
 exit 0

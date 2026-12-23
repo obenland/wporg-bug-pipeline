@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# wporg-worktree — create, list and remove sibling worktrees of a profiled repo's checkout (default: wordpress.org).
+# wporg-worktree — create, list and remove sibling worktrees of a repo's checkout (default: wordpress.org).
 #
 # Worktrees live next to the main checkout as <repo>-<branch-slug>, the
 # layout already in use. Each new worktree gets the profile's dependency
@@ -8,19 +8,22 @@
 # main checkout, so phpcs and wp-env work there without a second install.
 #
 set -euo pipefail
+# A worktree that could not be made must not be printed as one.
+shopt -s inherit_errexit
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
 usage() {
 	cat <<USAGE
-Usage: wporg-worktree new <branch> [<start-point>]   Create ../<repo>-<slug> on <branch> (default start: origin/<default branch>).
+Usage: wporg-worktree new <branch> [<start-point>]   Create ../<repo>-<slug> on <branch> (default start: the default branch as GitHub has it).
        wporg-worktree pr <PR>                         Print "<branch>\t<path>\t<remote>\t<head ref>\t<own|other>" for a PR, creating its worktree if needed.
        wporg-worktree rm <branch|path> [--force]     Remove the worktree; delete the branch when its PR is closed.
        wporg-worktree ls                              List worktrees with dirty-file counts and PR state.
        wporg-worktree prune [--dry-run]               Remove worktrees whose PR is merged or closed, unless dirty, ahead of the PR, or mounted by a running container.
+                                                      In a repo without a profile in repos.json, only those these scripts created.
        wporg-worktree path <branch>                   Print the worktree path for a branch.
 
-Every command takes --repo <name>: a repo profiled in \$WPORG_PIPELINE_DIR/repos.json, checked out at
-\$WPORG_CODE_DIR/<name>. Default: the current directory's repo, then wordpress.org.
+Every command takes --repo <name>: any GitHub repo checked out at \$WPORG_CODE_DIR/<name>, or the path of a
+checkout elsewhere. Default: the current directory's repo, then wordpress.org.
 USAGE
 	exit "${1:-0}"
 }
@@ -65,6 +68,9 @@ link_deps() {
 	done
 }
 
+# mark_created <path> — note in the worktree's own git folder that these scripts made it, which is what prune goes by.
+mark_created() { touch "$(git -C "$1" rev-parse --path-format=absolute --git-dir)/wporg-worktree"; }
+
 lower() { tr '[:upper:]' '[:lower:]' <<< "$1"; }
 
 # remote_for <owner> <repo> — the remote for github.com/<owner>/<repo>, added under the owner's name when there is none.
@@ -81,7 +87,7 @@ remote_for() {
 }
 
 cmd_new() {
-	local branch=${1:-} start=${2:-origin/$WPORG_BRANCH}
+	local branch=${1:-} start=${2:-$WPORG_BASE/$WPORG_BRANCH}
 	[[ -n $branch ]] || usage 1
 	local path="$parent/$base-$(slug_for "$branch")"
 	[[ -e $path ]] && die "$path already exists."
@@ -89,15 +95,16 @@ cmd_new() {
 	existing=$(path_for_branch "$branch")
 	[[ -n $existing ]] && die "Branch $branch is already checked out at $existing."
 
-	git_retry -C "$WPORG_REPO" fetch -q origin "$WPORG_BRANCH"
+	git_retry -C "$WPORG_REPO" fetch -q "$WPORG_BASE" "+refs/heads/$WPORG_BRANCH:refs/remotes/$WPORG_BASE/$WPORG_BRANCH"
 	if git -C "$WPORG_REPO" show-ref -q --verify "refs/heads/$branch"; then
 		git -C "$WPORG_REPO" worktree add -q "$path" "$branch"
-	elif git_retry -C "$WPORG_REPO" fetch -q "$WPORG_PUSH_REMOTE" "$branch" 2>/dev/null; then
-		git -C "$WPORG_REPO" worktree add -q --track -b "$branch" "$path" "$WPORG_PUSH_REMOTE/$branch"
+	elif git_retry -C "$WPORG_REPO" fetch -q "$WPORG_PUSH_REMOTE" "+refs/heads/$branch:refs/remotes/$WPORG_PUSH_REMOTE/$branch" 2>/dev/null; then
+		git -C "$WPORG_REPO" worktree add -q --no-track -b "$branch" "$path" "$WPORG_PUSH_REMOTE/$branch"
 	else
 		git -C "$WPORG_REPO" worktree add -q -b "$branch" "$path" "$start"
 	fi
 
+	mark_created "$path"
 	# PR heads live on the push remote (the fork for wordpress.org); make a bare `git push` go there.
 	git -C "$path" config "branch.$branch.remote" "$WPORG_PUSH_REMOTE"
 	git -C "$path" config "branch.$branch.merge" "refs/heads/$branch"
@@ -110,32 +117,38 @@ cmd_new() {
 
 # A PR whose branch is on the repo's push remote (your fork for wordpress.org, origin elsewhere) is worked on under its
 # own branch name. Anyone else's is checked out as pr-<N> at its head, since their branch name (patch-1, trunk) says
-# nothing about which local branch holds it.
-# The last field says whether the PR is yours: its branch is on your fork, or on origin with you as the author. Code from
+# nothing about which local branch holds it. So is one whose branch the main checkout is on: that is where you work.
+# Once there is a pr-<N> worktree, it stays the PR's, as it may hold a fix that is not pushed.
+# The last field says whether the PR is yours: its branch is on a fork of yours, or on the repo itself with you as the author. Code from
 # anyone else's PR never gets the main checkout's dependency links, since its install scripts could write through them.
 cmd_pr() {
 	local pr=${1:-}
 	[[ $pr =~ ^[0-9]+$ ]] || usage 1
-	local json ref oid owner repo author me branch remote path trust=other
-	json=$(gh pr view "$pr" --repo "$WPORG_GH_REPO" --json headRefName,headRefOid,headRepository,headRepositoryOwner,author)
-	ref=$(jq -r .headRefName <<< "$json"); oid=$(jq -r .headRefOid <<< "$json")
+	local json ref oid base_ref owner repo author me branch remote path pr_tree trust=other
+	json=$(gh pr view "$pr" --repo "$WPORG_GH_REPO" --json headRefName,headRefOid,baseRefName,headRepository,headRepositoryOwner,author)
+	ref=$(jq -r .headRefName <<< "$json"); oid=$(jq -r .headRefOid <<< "$json"); base_ref=$(jq -r .baseRefName <<< "$json")
 	owner=$(jq -r '.headRepositoryOwner.login // empty' <<< "$json"); repo=$(jq -r '.headRepository.name // empty' <<< "$json")
 	author=$(jq -r '.author.login // empty' <<< "$json")
-	[[ $ref =~ ^[A-Za-z0-9._/-]+$ && $oid =~ ^[0-9a-f]{40}$ ]] || die "Unexpected head for PR #$pr."
+	[[ $ref =~ ^[A-Za-z0-9._/-]+$ && $base_ref =~ ^[A-Za-z0-9._/-]+$ && $oid =~ ^[0-9a-f]{40}$ ]] || die "Unexpected head for PR #$pr."
 	[[ $owner =~ ^[A-Za-z0-9-]+$ && $repo =~ ^[A-Za-z0-9._-]+$ ]] || die "PR #$pr's head repository no longer exists."
 
 	remote=$(remote_for "$owner" "$repo")
 	me=$(gh api user --jq .login)
-	if [[ $remote == fork && $(lower "$owner") == "$(lower "$me")" ]] || [[ $remote == origin && $(lower "$owner/$repo") == "$(lower "$WPORG_GH_REPO")" && $author == "$me" ]]; then
+	if [[ $(lower "$owner/$repo") == "$(lower "$WPORG_GH_REPO")" ]]; then
+		[[ $author != "$me" ]] || trust=own
+	elif [[ $(lower "$owner") == "$(lower "$me")" ]]; then
 		trust=own
 	fi
-	if [[ $remote == "$WPORG_PUSH_REMOTE" && ( $trust == own || $remote == origin ) ]]; then
+	pr_tree=$(path_for_branch "pr-$pr")
+	if [[ $remote == "$WPORG_PUSH_REMOTE" && ( $trust == own || $remote == "$WPORG_BASE" ) &&
+		! $(path_for_branch "$ref") -ef $WPORG_REPO && ( -z $pr_tree || $pr_tree -ef $WPORG_REPO ) ]]; then
 		branch=$ref
 		path=$(path_for_branch "$branch")
 		[[ -n $path ]] || path=$(SKIP_LINKS=$([[ $trust == own ]] || echo 1) cmd_new "$branch")
 	else
 		branch=pr-$pr
-		path=$(path_for_branch "$branch")
+		path=$pr_tree
+		[[ ! $path -ef $WPORG_REPO ]] || die "$WPORG_REPO is on $branch, the branch for PR #$pr's own worktree; switch it to another one."
 		if [[ -z $path ]]; then
 			path="$parent/$base-$branch"
 			[[ -e $path ]] && die "$path already exists."
@@ -145,6 +158,7 @@ cmd_pr() {
 			else
 				git -C "$WPORG_REPO" worktree add -q -b "$branch" "$path" "$oid"
 			fi
+			mark_created "$path"
 			git -C "$path" config "branch.$branch.remote" "$remote"
 			git -C "$path" config "branch.$branch.merge" "refs/heads/$ref"
 			[[ $trust == own ]] && link_deps "$path"
@@ -153,6 +167,7 @@ cmd_pr() {
 	fi
 	# wporg-test and the review sessions read this back when they are given only the worktree.
 	git -C "$WPORG_REPO" config "branch.$branch.wporgTrust" "$trust"
+	git -C "$WPORG_REPO" config "branch.$branch.wporgBase" "$base_ref"
 	# A worktree from before this rule may still carry the links; they are ours to remove.
 	if [[ $trust != own ]]; then
 		local entry
@@ -179,20 +194,22 @@ cmd_rm() {
 	if [[ -n $(dirty_entries "$path") && $force != "--force" ]]; then
 		die "$path has uncommitted changes. Pass --force to discard them."
 	fi
-	local entry
+	local entry merge="$path-merge"
+	[[ -e $merge/.git ]] || merge+="/${WPORG_GH_REPO#*/}"
 	for entry in "${WPORG_LINKS[@]+"${WPORG_LINKS[@]}"}"; do
 		if [[ -L $path/$entry ]]; then rm -f "$path/$entry"; fi
-		if [[ -L $path-merge/$entry ]]; then rm -f "$path-merge/$entry"; fi
+		if [[ -L $merge/$entry ]]; then rm -f "$merge/$entry"; fi
 	done
 	# Drop the worktree's wp-env instances while their mounted paths still resolve.
 	"$(dirname "${BASH_SOURCE[0]}")/wp-env-prune" --quiet --path "$path" || warn "wp-env-prune failed for $path."
-	if [[ -d $path-merge ]]; then
-		"$(dirname "${BASH_SOURCE[0]}")/wp-env-prune" --quiet --path "$path-merge" || warn "wp-env-prune failed for $path-merge."
+	if [[ -d $merge ]]; then
+		"$(dirname "${BASH_SOURCE[0]}")/wp-env-prune" --quiet --path "$merge" || warn "wp-env-prune failed for $merge."
 	fi
 	git -C "$WPORG_REPO" worktree remove ${force:+--force} "$path"
 	# wporg-test keeps a detached <path>-merge sibling for testing the branch merged into the default branch.
-	if [[ -d $path-merge ]]; then
-		git -C "$WPORG_REPO" worktree remove --force "$path-merge"
+	if [[ -d $merge ]]; then
+		git -C "$WPORG_REPO" worktree remove --force "$merge"
+		[[ ! -d $path-merge ]] || rmdir "$path-merge" || warn "Kept $path-merge: it has other files."
 	fi
 
 	local state
@@ -233,7 +250,7 @@ pr_info() {
 unlanded_commits() {
 	local path=$1 head=$2 commit index
 	index=$(mktemp)
-	GIT_INDEX_FILE=$index git -C "$path" read-tree "origin/$WPORG_BRANCH"
+	GIT_INDEX_FILE=$index git -C "$path" read-tree "$WPORG_BASE/$WPORG_BRANCH"
 	while read -r commit; do
 		git -C "$path" diff "$commit^" "$commit" | GIT_INDEX_FILE=$index git -C "$path" apply --cached --check -R 2>/dev/null || echo "$commit"
 	done < <(git -C "$path" cherry "$head" HEAD | sed -n 's/^+ //p')
@@ -244,10 +261,12 @@ unlanded_commits() {
 cmd_prune() {
 	local dry=${1:-} mounts path branch state number head local_head removed=0 kept=0
 	[[ -z $dry || $dry == --dry-run ]] || usage 1
-	git_retry -C "$WPORG_REPO" fetch -q origin "$WPORG_BRANCH"
+	git_retry -C "$WPORG_REPO" fetch -q "$WPORG_BASE" "+refs/heads/$WPORG_BRANCH:refs/remotes/$WPORG_BASE/$WPORG_BRANCH"
 	mounts=$(docker ps -q 2>/dev/null | xargs docker inspect --format '{{range .Mounts}}{{.Source}}{{"\n"}}{{end}}' 2>/dev/null || true)
 	while IFS=$'\t' read -r path branch; do
 		[[ $path == "$WPORG_REPO" ]] && continue
+		# In a repo without a profile, any other worktree is one you made for yourself.
+		has_profile "$WPORG_REPO_NAME" || [[ -f $(git -C "$path" rev-parse --path-format=absolute --git-dir)/wporg-worktree ]] || continue
 		state="" number="" head=""
 		read -r state number head <<< "$(pr_info "$branch")"
 		[[ $state == merged || $state == closed ]] || continue
@@ -258,7 +277,7 @@ cmd_prune() {
 		local_head=$(git -C "$path" rev-parse HEAD)
 		# A worktree behind the PR has never fetched its head; fetch it before comparing.
 		if [[ $local_head != "$head" ]] && ! git -C "$path" cat-file -e "$head^{commit}" 2>/dev/null; then
-			git -C "$path" fetch -q origin "refs/pull/$number/head" 2>/dev/null || true
+			git -C "$path" fetch -q "$WPORG_BASE" "refs/pull/$number/head" 2>/dev/null || true
 		fi
 		if [[ $local_head != "$head" ]] && { ! git -C "$path" cat-file -e "$head^{commit}" 2>/dev/null || [[ -n $(unlanded_commits "$path" "$head") ]]; }; then
 			warn "Kept $path: local commits not in #$number or $WPORG_BRANCH."; kept=$((kept + 1)); continue

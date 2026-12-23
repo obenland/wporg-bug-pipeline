@@ -33,7 +33,8 @@ event() {
 # ── Repo profiles ─────────────────────────────────────────────────────────────
 # Every repo the pipeline covers has a profile in this repo's repos.json: default branch, push target, site,
 # dependency links, and the checks CI runs. The shared review policy and wordpress.org's suite selection are
-# here too. Checkouts of the covered repos live at $WPORG_CODE_DIR/<repo>.
+# here too. Checkouts of the covered repos live at $WPORG_CODE_DIR/<repo>. Any other checkout of a GitHub repo works as
+# well, by its folder's name there or by its path: git and GitHub answer for the profile, and wporg-test works out the checks.
 WPORG_CODE_DIR="${WPORG_CODE_DIR:-$HOME/Documents/code}"
 WPORG_PIPELINE_DIR="${WPORG_PIPELINE_DIR:-$(cd -P "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)}"
 WPORG_REPO_NAME="wordpress.org"
@@ -41,31 +42,61 @@ WPORG_REPO_NAME="wordpress.org"
 # profile_get <repo> <jq path> — one field of a repo's profile; empty when unset.
 profile_get() { jq -r --arg r "$1" ".repos[\$r]$2 // empty" "$WPORG_PIPELINE_DIR/repos.json" 2>/dev/null || true; }
 
-# gh_repo <repo> — <owner>/<repo> on GitHub; a profile names its owner when it is not the shared one.
-gh_repo() { jq -r --arg r "$1" '(.repos[$r].owner // .owner) + "/" + $r' "$WPORG_PIPELINE_DIR/repos.json"; }
+has_profile() { jq -e --arg r "$1" '.repos[$r]' "$WPORG_PIPELINE_DIR/repos.json" >/dev/null 2>&1; }
 
-# repo_of_dir <dir> — the name of the covered owner's repo a checkout's origin points at, or nothing.
-repo_of_dir() {
-	local url slug
-	url=$(git -C "$1" remote get-url origin 2>/dev/null) || return 0
-	if [[ $url =~ github\.com[:/]([A-Za-z0-9-]+/[A-Za-z0-9._-]+)$ ]]; then
-		slug=${BASH_REMATCH[1]%.git}
-		if [[ $(gh_repo "${slug#*/}") == "$slug" ]]; then echo "${slug#*/}"; fi
+# github_slug <dir> <remote> — the <owner>/<repo> a checkout's remote points at on github.com, or nothing.
+github_slug() {
+	local url
+	url=$(git -C "$1" remote get-url "$2" 2>/dev/null) || return 0
+	if [[ $url =~ github\.com[:/]([A-Za-z0-9-]+/[A-Za-z0-9._-]+)$ ]]; then echo "${BASH_REMATCH[1]%.git}"; fi
+}
+
+# base_remote <checkout> — the remote its PRs go to: origin, or upstream in one without a profile whose origin is a fork.
+base_remote() {
+	if ! has_profile "$(basename "$1")" && git -C "$1" remote get-url upstream >/dev/null 2>&1; then echo upstream; else echo origin; fi
+}
+
+# gh_repo <repo> — <owner>/<repo> on GitHub; a profile names its owner when it is not the shared one.
+gh_repo() {
+	if has_profile "$1"; then
+		jq -r --arg r "$1" '(.repos[$r].owner // .owner) + "/" + $r' "$WPORG_PIPELINE_DIR/repos.json"
+	else
+		github_slug "$WPORG_CODE_DIR/$1" "$(base_remote "$WPORG_CODE_DIR/$1")"
 	fi
 }
 
-# use_repo [<name>] — work on <name>, else the current directory's repo, else wordpress.org. Sets WPORG_REPO_NAME,
-# WPORG_REPO (its main checkout), WPORG_GH_REPO, WPORG_BRANCH, WPORG_PUSH_REMOTE, WPORG_LINKS and WPORG_SITE.
+# repo_of_dir <dir> — the profiled repo a checkout's origin points at, else the path of its main checkout.
+# Nothing outside a checkout.
+repo_of_dir() {
+	local slug main
+	slug=$(github_slug "$1" origin)
+	if [[ -n $slug ]] && has_profile "${slug#*/}" && [[ $(gh_repo "${slug#*/}") == "$slug" ]]; then echo "${slug#*/}"; return; fi
+	main=$(git -C "$1" rev-parse --path-format=absolute --git-common-dir 2>/dev/null) || return 0
+	dirname "$main"
+}
+
+# use_repo [<name>|<path>] — work on that repo, else the current directory's, else, outside any checkout, wordpress.org.
+# Sets WPORG_REPO_NAME, WPORG_REPO (its main checkout), WPORG_GH_REPO, WPORG_BASE (the remote PRs go to), WPORG_DEFAULT_BRANCH,
+# WPORG_BRANCH (the same until use_pr_base), WPORG_PUSH_REMOTE, WPORG_LINKS and WPORG_SITE.
 use_repo() {
 	local name=${1:-}
-	[[ -n $name ]] || name=$(repo_of_dir "$PWD")
-	[[ -n $name ]] || name=wordpress.org
+	if [[ -z $name ]]; then
+		name=$(repo_of_dir "$PWD")
+		[[ -n $name ]] || name=wordpress.org
+	elif [[ $name == */* ]]; then
+		name=$(git -C "$name" rev-parse --path-format=absolute --git-common-dir 2>/dev/null) || die "$1 is not in a git checkout."
+		name=$(dirname "$name")
+	fi
+	# The scripts this one calls are given only the name, so they have to look for it in the same place.
+	if [[ $name == */* ]]; then WPORG_CODE_DIR=$(dirname "$name"); export WPORG_CODE_DIR; name=$(basename "$name"); fi
 	[[ $name =~ ^[A-Za-z0-9._-]+$ ]] || die "Bad repo name: $name"
 	WPORG_REPO_NAME=$name
 	WPORG_REPO="$WPORG_CODE_DIR/$name"
+	[[ -d $WPORG_REPO/.git ]] || die "No checkout of $name at $WPORG_REPO."
 	WPORG_GH_REPO=$(gh_repo "$name")
+	WPORG_BASE=$(base_remote "$WPORG_REPO")
 	WPORG_LINKS=()
-	if jq -e --arg r "$name" '.repos[$r]' "$WPORG_PIPELINE_DIR/repos.json" >/dev/null 2>&1; then
+	if has_profile "$name"; then
 		WPORG_BRANCH=$(profile_get "$name" .branch)
 		WPORG_PUSH_REMOTE=$([[ $(profile_get "$name" .push) == fork ]] && echo fork || echo origin)
 		read -ra WPORG_LINKS <<< "$(profile_get "$name" '.links // [] | join(" ")')"
@@ -78,19 +109,30 @@ use_repo() {
 		warn "No wordpress.org profile in $WPORG_PIPELINE_DIR/repos.json; using built-in defaults. Set WPORG_PIPELINE_DIR to your wporg-pipeline checkout."
 		WPORG_BRANCH=trunk; WPORG_PUSH_REMOTE=fork; WPORG_LINKS=(vendor environments/node_modules); WPORG_SITE=https://wordpress.org
 	else
-		die "No profile for $name in $WPORG_PIPELINE_DIR/repos.json. Add one there, or set WPORG_PIPELINE_DIR to a wporg-pipeline checkout that has it."
+		[[ -n $WPORG_GH_REPO ]] || die "The $WPORG_BASE remote of $WPORG_REPO is not on github.com."
+		WPORG_BRANCH=$(gh api "repos/$WPORG_GH_REPO" --jq .default_branch) || die "GitHub does not show $WPORG_GH_REPO to this login."
+		WPORG_PUSH_REMOTE=$(git -C "$WPORG_REPO" remote get-url fork >/dev/null 2>&1 && echo fork || echo origin)
+		WPORG_SITE=""
 	fi
 	[[ -n $WPORG_BRANCH ]] || die "The $name profile has no default branch."
-	[[ -d $WPORG_REPO/.git ]] || die "No checkout of $name at $WPORG_REPO."
+	WPORG_DEFAULT_BRANCH=$WPORG_BRANCH
 }
 
-# profiled_repos — every profiled repo that has a checkout under $WPORG_CODE_DIR.
-profiled_repos() {
-	local r
-	while read -r r; do
-		[[ $r =~ ^[A-Za-z0-9._-]+$ && -d $WPORG_CODE_DIR/$r/.git ]] && echo "$r"
-	done < <(jq -r '.repos | keys[]' "$WPORG_PIPELINE_DIR/repos.json" 2>/dev/null)
-	return 0
+# checkouts — "<owner>/<repo>	<folder>" for every main checkout of a GitHub repo in $WPORG_CODE_DIR, the first part in lower case.
+checkouts() {
+	local d slug
+	for d in "$WPORG_CODE_DIR"/*/; do
+		d=$(basename "$d")
+		[[ $d =~ ^[A-Za-z0-9._-]+$ && -d $WPORG_CODE_DIR/$d/.git ]] || continue
+		slug=$(gh_repo "$d")
+		if [[ -n $slug ]]; then printf '%s\t%s\n' "${slug,,}" "$d"; fi
+	done
+}
+
+# checkout_of <owner>/<repo> — its folder in the checkouts list on stdin: the one named like the repo, else the first.
+checkout_of() {
+	awk -F'\t' -v slug="${1,,}" '$1 == slug { if (tolower($2) == substr(slug, index(slug, "/") + 1)) { named = $2 } else if (!first) { first = $2 } }
+		END { if (named || first) print (named ? named : first) }'
 }
 
 # pipeline_file <path> — a file of the wporg-pipeline checkout. Assign it (f=$(pipeline_file …)) so a missing file stops the script.
@@ -151,12 +193,19 @@ trust_of() {
 	echo "$t"
 }
 
+# use_pr_base <path> — make WPORG_BRANCH the branch the worktree's PR goes into, as `wporg-worktree pr` recorded it.
+use_pr_base() {
+	local b
+	b=$(git -C "$1" config "branch.$(git -C "$1" branch --show-current).wporgBase" 2>/dev/null || true)
+	WPORG_BRANCH=${b:-$WPORG_BRANCH}
+}
+
 # Files that drive the tools rather than the site: CI and test config, dependency manifests, agent and editor
 # instructions. Someone else's PR that changes one runs only with --trust-config, since installs and checks run them.
-TOOLING_RE='^\.github/|(^|/)(composer\.(json|lock)|package(-lock)?\.json|npm-shrinkwrap\.json|yarn\.lock|pnpm-lock\.yaml|\.npmrc|\.yarnrc(\.yml)?|\.wp-env(\.[a-z]+)?\.json|phpcs\.xml(\.dist)?|\.phpcs\.xml(\.dist)?|phpunit\.xml(\.dist)?|AGENTS\.md|CLAUDE\.md|\.mcp\.json|Makefile)$|(^|/)\.(claude|husky)/|^environments/'
+TOOLING_RE='^\.github/|(^|/)(composer\.(json|lock)|package(-lock)?\.json|npm-shrinkwrap\.json|yarn\.lock|pnpm-lock\.yaml|\.npmrc|\.yarnrc(\.yml)?|\.wp-env(\.[a-z]+)?\.json|phpcs\.xml(\.dist)?|\.phpcs\.xml(\.dist)?|phpunit\.xml(\.dist)?|AGENTS\.md|CLAUDE\.md|\.mcp\.json|Makefile|pyproject\.toml)$|(^|/)\.(claude|husky)/|^environments/'
 
-# tooling_changes <path> — the files the worktree's branch changes since the default branch that match TOOLING_RE.
-tooling_changes() { git -C "$1" diff --name-only "origin/$WPORG_BRANCH...HEAD" | grep -E "$TOOLING_RE" || true; }
+# tooling_changes <path> — the files the worktree's PR changes that match TOOLING_RE.
+tooling_changes() { git -C "$1" diff --name-only "$WPORG_BASE/$WPORG_BRANCH...HEAD" | grep -E "$TOOLING_RE" || true; }
 
 # Headless sessions load the user's settings only, and no MCP servers: a checkout's .claude/, CLAUDE.md, hooks and
 # .mcp.json are the PR's to change. repo_context puts the repo's own instructions back, from the default branch.
@@ -172,17 +221,21 @@ repo_context() {
 	done
 	while IFS= read -r d; do
 		local p=${d:+$d/}AGENTS.md text
-		text=$(git -C "$WPORG_REPO" show "origin/$WPORG_BRANCH:$p" 2>/dev/null) || continue
-		out+=$'\n\n'"# $WPORG_GH_REPO: $p (from origin/$WPORG_BRANCH)"$'\n\n'"$text"
+		text=$(git -C "$WPORG_REPO" show "$WPORG_BASE/$WPORG_BRANCH:$p" 2>/dev/null) || continue
+		out+=$'\n\n'"# $WPORG_GH_REPO: $p (from $WPORG_BASE/$WPORG_BRANCH)"$'\n\n'"$text"
 	done < <({ echo ""; sort -u <<< "$dirs" | grep -v '^$'; } || true)
 	printf '%s' "$out"
 }
 
-# review_policy — the shared review policy, with the repo's site in its realism test.
+# review_policy — the shared review policy, with the repo's site in its realism test, or the repo itself when it serves none.
 review_policy() {
 	local f
 	f=$(pipeline_file review-policy.md)
-	if [[ -n ${WPORG_SITE:-} ]]; then sed "s|the site this repo serves|the site this repo serves ($WPORG_SITE)|g" "$f"; else cat "$f"; fi
+	if [[ -n $WPORG_SITE ]]; then
+		sed "s|the site this repo serves|the site this repo serves ($WPORG_SITE)|g" "$f"
+	else
+		sed "s|a realistic request on the site this repo serves|realistic use of $WPORG_GH_REPO|g" "$f"
+	fi
 }
 
 require() {

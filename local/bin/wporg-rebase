@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# wporg-rebase — bring a PR branch onto its default branch when it no longer merges cleanly.
+# wporg-rebase — bring a PR branch onto the branch it goes into when it no longer merges cleanly.
 #
 # The script drives the rebase itself. Each time it stops on conflicts, a
 # headless session with no shell at all, allowed only to read the tree and
@@ -25,7 +25,7 @@ usage() {
 	cat <<USAGE
 Usage: wporg-rebase [--repo <name>] <PR> [--force]
 
-  Rebases the PR's branch onto origin/<default branch> in its worktree when it does not merge cleanly
+  Rebases the PR's branch onto the branch it goes into, in its worktree, when it does not merge cleanly
   (--force rebases even when it does). Prints the new head on stdout. Never pushes.
 USAGE
 	exit "${1:-0}"
@@ -36,7 +36,6 @@ require git gh jq claude shasum
 { read -r repo_name; mapfile -t args; } < <(repo_arg "$@")
 set -- "${args[@]+"${args[@]}"}"
 use_repo "$repo_name"
-upstream="origin/$WPORG_BRANCH"
 
 pr=${1:-}; [[ $pr =~ ^[0-9]+$ ]] || usage 1
 shift
@@ -52,11 +51,14 @@ done
 head=$(gh pr view "$pr" --repo "$WPORG_GH_REPO" --json headRefOid --jq .headRefOid)
 [[ $head =~ ^[0-9a-f]{40}$ ]] || die "Unexpected head for PR #$pr."
 IFS=$'\t' read -r branch path remote ref _ <<< "$("$BIN/wporg-worktree" --repo "$WPORG_REPO_NAME" pr "$pr")"
+[[ -d $path ]] || die "No worktree for PR #$pr."
 path=$(cd "$path" && pwd -P)
+use_pr_base "$path"
+upstream="$WPORG_BASE/$WPORG_BRANCH"
 gitdir=$(git -C "$path" rev-parse --path-format=absolute --git-dir)
 common=$(git -C "$path" rev-parse --path-format=absolute --git-common-dir)
 
-git_retry -C "$path" fetch -q origin "$WPORG_BRANCH"
+git_retry -C "$path" fetch -q "$WPORG_BASE" "+refs/heads/$WPORG_BRANCH:refs/remotes/$WPORG_BASE/$WPORG_BRANCH"
 git_retry -C "$path" fetch -q "$remote" "$ref" 2>/dev/null || true
 # Ignored entries count for the before/after comparison, not for the cleanliness check.
 tree_state() { git -C "$path" status --porcelain --ignored || true; }
