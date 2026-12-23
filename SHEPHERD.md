@@ -36,7 +36,7 @@ Each line has `key`, `repo`, `number`, `pr`, `branch`, `head`, `reasons` (any of
    - List the failed check runs: `gh api repos/<owner>/<repo>/commits/<head>/check-runs`.
    - Read each one's annotations: `gh api repos/<owner>/<repo>/check-runs/<id>/annotations`.
    - Reproduce the failure locally: `$P/bin/check <repo> /home/user/<repo>` runs what CI runs, from the repo's profile in `$P/repos.json`. For a check the profile lacks, run the failing job's command from `.github/workflows/`.
-   - Fix a failure this PR caused. A failure that also happens on the default branch is not this PR's; report it and leave it.
+   - Fix a failure this PR caused. A failure that also happens on the default branch is not this PR's; report it and leave it. When the default branch has since fixed that failure, fetch it, rebase the `claude/*` branch as in step 3, and push it as in step 8, without asking first.
 5. **Feedback.** Verify each point against the code. Maintainer requests are applied as described above; findings are triaged under `$P/review-policy.md`.
 6. **Commit.** All changes from this pass go in one new commit on top of the branch, never amended into earlier commits. The subject says what changed, not "address review feedback".
 7. **Verify.**
