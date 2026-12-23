@@ -11,7 +11,7 @@
 #     read-only scripts, bin/fix_request.py, which queues a covered repo's fix from the request file, trunk's
 #     bin/check <repo>, and bash -n on the pipeline worktree's scripts. Nothing the retro wrote runs here.
 #     No VAR=value prefixes, wrappers (env, xargs, bash -c, ...), subshells, heredocs,
-#     line continuations, unquoted globs or brace expansions, $'...' strings, ${...} other than ${name}, variables or
+#     backslashes outside single quotes, unquoted globs or brace expansions, $'...' strings, ${...} other than ${name}, variables or
 #     nested commands in the arguments of anything but a plain read-only tool, or output redirects other than to /dev/null.
 # Everything else exits 2 with the reason, which the session sees. The pre-push guard and the
 # GitHub proxy stay in place behind it.
@@ -77,8 +77,6 @@ def nested(s, i):
 
 def lex(s):
 	"""Shell tokens: ('op', text) or ('word', Word), with quoting, nested commands, globs, and variables tracked."""
-	if '\\\n' in s:
-		raise ValueError('no line continuations')
 	tokens, i = [], 0
 	while i < len(s):
 		c = s[i]
@@ -98,8 +96,7 @@ def lex(s):
 		while i < len(s) and s[i] not in ' \t\n' and not any(s.startswith(o, i) for o in OPERATORS):
 			c = s[i]
 			if c == '\\':
-				w.text += s[i + 1:i + 2]
-				i += 2
+				raise ValueError('no backslashes outside single quotes')
 			elif c == "'":
 				j = s.find("'", i + 1)
 				if j < 0:
@@ -109,9 +106,8 @@ def lex(s):
 			elif c == '"':
 				i += 1
 				while i < len(s) and s[i] != '"':
-					if s[i] == '\\' and i + 1 < len(s):
-						w.text += s[i + 1]
-						i += 2
+					if s[i] == '\\':
+						raise ValueError('no backslashes outside single quotes')
 					elif s.startswith(('$(', '`'), i):
 						inner, i = nested(s, i)
 						w.nested.append(inner)

@@ -392,6 +392,7 @@ class RetroGuardTest(unittest.TestCase):
 				'git -C /home/user/retro push -u origin claude/retro-2026-11-27',
 				'git -C /home/user/retro diff --name-only origin/trunk 2>/dev/null',
 				'git -C /home/user/retro log -n 5 --oneline',
+				"jq -r '.[] | \"\\(.number)\"' /home/user/x.json | grep 'a\\.b'",
 				'grep -n "Props" /home/user/wporg-pipeline/RUNBOOK.md | head -5',
 				'echo "$(date -u +%Y-%m-%d)"',
 				'grep -c "$(date -u +%F)" /home/user/wporg-pipeline/LESSONS.md | sort -rn -k2 -t o',
@@ -438,7 +439,8 @@ class RetroGuardTest(unittest.TestCase):
 			'hidden commands': ['echo "$(true # )\ngh pr merge 1\n)"', 'echo $(true # )\ngh pr merge 1\n)', 'echo "${x:-"\'"}"; gh pr merge 1; echo \\\'',
 				'echo "${x:=\\$(gh pr merge 1)}" "${x@P}"', 'echo "$[x[$(gh pr merge 1)]]"', 'echo $(gh pr merge 1)2>/dev/null', 'echo "$(gh pr merge 1)2" >/dev/null', 'echo "`true # `\ngh pr merge 1\n`"'],
 			# A digit is a file descriptor only right against the operator, and a target is a plain path.
-			'redirects': ['git branch 1 >/dev/null', 'git push origin claude/retro-2026-11-27 1 >/dev/null', 'echo x >&"$(echo a)-$(echo b)"', 'echo x > "/dev/null$(echo x)"'],
+			'redirects': ['git branch 1 >/dev/null', 'git push origin claude/retro-2026-11-27 1 >/dev/null', 'echo x >&"$(echo a)-$(echo b)"', 'echo x > "/dev/null$(echo x)"',
+				'echo x >&"\\1"'],
 			'other programs': ['python3 -c 1', 'perl -e 1', 'awk 1', 'node -e 1', 'curl https://example.com', 'wget https://example.com',
 				'find . -delete', 'ln -s a b', 'git-receive-pack x', '/home/user/wporg-pipeline/bin/preflight retro', './x'],
 			'nesting': ['echo $(gh pr merge 1)', 'echo "$(rm -rf /)"', 'echo `gh pr merge 1`', '(gh pr merge 1)', 'cat <(gh pr list)',
