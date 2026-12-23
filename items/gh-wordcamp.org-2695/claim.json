@@ -1,6 +1,11 @@
 {
-  "status": "working",
+  "status": "pr-open",
   "repo": "wordcamp.org",
-  "run": "cse_01YBAW4r5mu5e9sKaRdED3YW",
-  "updated": "2026-12-23T07:37:59Z"
+  "pr": "https://github.com/WordPress/wordcamp.org/pull/2696",
+  "risk": "needs-review",
+  "props": [
+    "annezazu"
+  ],
+  "props_verified": null,
+  "updated": "2026-12-23T07:53:48Z"
 }
