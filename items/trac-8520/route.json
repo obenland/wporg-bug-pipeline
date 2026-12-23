@@ -4,6 +4,6 @@
   "summary": "Add a dedicated tab for canonical plugins on the Add Plugins screen",
   "path": "wordpress.org/public_html/wp-content/plugins/plugin-directory/",
   "reason": "Bounded spec: new plugin_section term and browse value in query_plugins (api/routes/class-query-plugins.php, class-plugin-directory.php) plus browse routing; Core #66956 is the companion.",
-  "ticket_updated": "2026-12-07T14:31:29Z",
-  "updated": "2026-12-07T19:52:16Z"
+  "ticket_updated": "2026-12-23T15:57:54Z",
+  "updated": "2026-12-23T19:53:14Z"
 }
