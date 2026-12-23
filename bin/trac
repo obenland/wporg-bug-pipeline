@@ -29,7 +29,7 @@ def call(tool, args):
 		'Content-Type': 'application/json',
 		'Accept': 'application/json, text/event-stream',
 		# Cloudflare in front of the server refuses urllib's default user agent.
-		'User-Agent': 'wporg-bug-pipeline/1.0',
+		'User-Agent': 'wporg-pipeline/1.0',
 	})
 	for attempt in range(4):
 		try:

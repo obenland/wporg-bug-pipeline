@@ -25,6 +25,7 @@ import urllib.request
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MARKER = '<!-- props-bot -->'
 # The shepherd skips comments carrying this, so the pipeline's own commands do not count as review activity.
+# The repo's former name: replies posted before it changed carry it too.
 OWN = '<!-- wporg-bug-pipeline -->'
 LOOKUP = 'https://profiles.wordpress.org/wp-json/wporg-github/v1/lookup/'
 NAME = re.compile(r'^(gh:)?[A-Za-z0-9._-]+$')
@@ -39,7 +40,7 @@ def gh(*args, body=None):
 
 def wporg_for(login):
 	"""The WordPress.org username linked to a GitHub login, or None."""
-	req = urllib.request.Request(LOOKUP + login, headers={'User-Agent': 'wporg-bug-pipeline/1.0'})
+	req = urllib.request.Request(LOOKUP + login, headers={'User-Agent': 'wporg-pipeline/1.0'})
 	try:
 		with urllib.request.urlopen(req, timeout=30) as res:
 			return json.load(res).get('slug')

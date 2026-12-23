@@ -233,12 +233,12 @@ def check_gh(args, owner):
 	pairs = dict(v.partition('=')[::2] for _, v in fields)
 	# The four-file PR opens as it always has; the pipeline PR only as a draft, a typed -F draft=true, so a person reviews it.
 	draft = [(f, v) for f, v in fields if v.partition('=')[0] == 'draft']
-	if (method == 'POST' and endpoint == f'repos/{owner}/wporg-bug-pipeline/pulls' and set(pairs) - {'draft'} == {'title', 'head', 'base', 'body'}
+	if (method == 'POST' and endpoint == f'repos/{owner}/wporg-pipeline/pulls' and set(pairs) - {'draft'} == {'title', 'head', 'base', 'body'}
 			and pairs['base'] == 'trunk' and pairs['body'] == f'@{BODY}' and files == [f'@{BODY}']
 			and ((re.fullmatch(RETRO_BRANCH, pairs['head']) and not draft)
 				or (re.fullmatch(PIPELINE_BRANCH, pairs['head']) and draft in ([('-F', 'draft=true')], [('--field', 'draft=true')])))):
 		return None
-	return (f'gh api writes only to open the retro PRs: gh api -X POST repos/{owner}/wporg-bug-pipeline/pulls '
+	return (f'gh api writes only to open the retro PRs: gh api -X POST repos/{owner}/wporg-pipeline/pulls '
 		f'-f base=trunk -f head=claude/retro-<date> -f title=... -F body=@{BODY}, and the same with '
 		f'head=claude/retro-<date>-pipeline and -F draft=true')
 

@@ -1,11 +1,11 @@
 ---
-name: dotorg
+name: wporg-pipeline
 description: Use when working on a WordPress/wordpress.org change, or one in another wporg repo (wporg-developer, wporg-mu-plugins, wordcamp.org, …), end to end — a Meta Trac ticket, a HackerOne report, or a feature — from worktree to PR to the local review and test cycle, and when asked to run or check the dotorg pipeline (wporg-pipeline, wporg-test, wporg-review, wporg-worktree).
 ---
 
-# dotorg — one change, start to finish
+# wporg-pipeline — one change, start to finish
 
-The scripts in `bin/` are the pipeline. This skill says when to call them and the rules around them. Paths below assume `~/.claude/skills/dotorg/bin`, a link to `local/` in the wporg-bug-pipeline checkout. Keep that checkout on `trunk`, since the live scripts follow its branch; change them in a separate worktree, through a PR.
+The scripts in `bin/` are the pipeline. This skill says when to call them and the rules around them. Paths below assume `~/.claude/skills/wporg-pipeline/bin`, a link to `local/` in the wporg-pipeline checkout. Keep that checkout on `trunk`, since the live scripts follow its branch; change them in a separate worktree, through a PR.
 
 Every script takes `--repo <name>` for any repo profiled in that checkout's `repos.json`, checked out at `~/Documents/code/<name>`. Without it, they use the current directory's repo, then wordpress.org. The profile gives the default branch, the push remote (`fork` for wordpress.org, `origin` elsewhere), the dependency links, the site, and the checks CI runs. The steps below are wordpress.org's; elsewhere, read `origin` for `fork` and the profile's default branch for `trunk`.
 

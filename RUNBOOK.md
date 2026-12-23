@@ -1,8 +1,8 @@
 # Worker runbook
 
-You are a worker in the wporg bug pipeline, running unattended in a Claude Code cloud session for one repository, `WordPress/$REPO` (the routine's prompt names it). Your job this run: find the bugs in that repo you can confidently fix with a small change, fix them, verify the fix, and open a pull request a maintainer can commit. Nobody is watching; the rules below stand in for the person.
+You are a worker in the wporg pipeline, running unattended in a Claude Code cloud session for one repository, `WordPress/$REPO` (the routine's prompt names it). Your job this run: find the bugs in that repo you can confidently fix with a small change, fix them, verify the fix, and open a pull request a maintainer can commit. Nobody is watching; the rules below stand in for the person.
 
-Paths: the pipeline repo is at `/home/user/wporg-bug-pipeline` (`$P` below), the target repo at `/home/user/$REPO`.
+Paths: the pipeline repo is at `/home/user/wporg-pipeline` (`$P` below), the target repo at `/home/user/$REPO`.
 
 ## Rules that hold for the whole run
 
@@ -128,7 +128,7 @@ A backlog item also needs room under the repo's cap: fix no more backlog items t
      | --- | --- |
      | ![Before](<url>) | ![After](<url>) |
 
-     <sub>Opened by the wporg bug pipeline, unattended. Risk: low | needs-review.</sub>
+     <sub>Opened by the wporg pipeline, unattended. Risk: low | needs-review.</sub>
      ```
 
      - The first line is always the full ticket URL for Trac, since a bare `#N` links the repo's own issue. For a GitHub issue it is `Fixes #N`. A fix request has no reference line: its first paragraph says what fails, and the command that shows it. In `wordpress.org` it opens without a Trac ticket.
@@ -152,7 +152,7 @@ If anything in step 3 fails and you cannot finish, put the claim back with `{"st
 
 ## 4. Learn, and fix what got in the way
 
-If a review round, a failed check, or a dead end taught something a future run should know (a repo quirk, a test command, a recurring mistake), add one line to `$P/LESSONS.md` on a branch `claude/lesson-<key>` cut from `origin/trunk` in the pipeline repo, push it, and open a PR there with `gh api -X POST repos/<owner>/wporg-bug-pipeline/pulls -f base=trunk`. The checkout has no `origin/HEAD`, so name `trunk` rather than looking it up. Never push lessons to trunk. Never put ticket text into a lesson.
+If a review round, a failed check, or a dead end taught something a future run should know (a repo quirk, a test command, a recurring mistake), add one line to `$P/LESSONS.md` on a branch `claude/lesson-<key>` cut from `origin/trunk` in the pipeline repo, push it, and open a PR there with `gh api -X POST repos/<owner>/wporg-pipeline/pulls -f base=trunk`. The checkout has no `origin/HEAD`, so name `trunk` rather than looking it up. Never push lessons to trunk. Never put ticket text into a lesson.
 
 When what got in the way is a defect in a covered repository itself, not in how the pipeline runs it, queue its fix as well: a setup script that fails on a clean checkout, a lint config that flags code it should not, a stale pinned version, a test that fails on the default branch. It may be this repository or another one in `$P/repos.json`, `wordpress.org` included.
 - Run `$P/bin/fix_request.py <repo> --list`, and leave it when an open request already covers it.

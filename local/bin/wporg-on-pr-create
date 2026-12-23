@@ -23,6 +23,6 @@ WPORG_REPO_NAME=$repo
 
 event pipeline queued "$pr" "on PR create"
 msg="PR #$pr was just created in WordPress/$repo. Start its pipeline now, in the background, and report the verdict when it finishes:
-  $HOME/.claude/skills/dotorg/bin/wporg-pipeline --repo $repo run $pr"
+  $HOME/.claude/skills/wporg-pipeline/bin/wporg-pipeline --repo $repo run $pr"
 jq -n --arg msg "$msg" '{hookSpecificOutput: {hookEventName: "PostToolUse", additionalContext: $msg}}'
 exit 0
