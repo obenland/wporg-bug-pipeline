@@ -94,7 +94,7 @@ def lex(s):
 			tokens.append(('op', op))
 			i += len(op)
 			continue
-		w = Word()
+		w, start = Word(), i
 		while i < len(s) and s[i] not in ' \t\n' and not any(s.startswith(o, i) for o in OPERATORS):
 			c = s[i]
 			if c == '\\':
@@ -139,6 +139,9 @@ def lex(s):
 					w.glob = True
 				w.text += c
 				i += 1
+		# A file descriptor written against its operator (2>) is not an argument.
+		if s[i:i + 1] in ('<', '>') and s[start:i].isdigit():
+			continue
 		tokens.append(('word', w))
 	return tokens
 
@@ -155,9 +158,6 @@ def commands(s):
 				raise ValueError('no heredocs or here-strings')
 			if k + 1 >= len(tokens) or tokens[k + 1][0] != 'word':
 				raise ValueError('a redirect needs a target')
-			# A file descriptor written before the operator (2>) is not an argument.
-			if words and re.fullmatch(r'\d', words[-1].text) and not words[-1].glob:
-				words.pop()
 			redirects.append((value, tokens[k + 1][1]))
 			k += 2
 			continue
@@ -214,11 +214,11 @@ def gh_api(args):
 def check_gh(args, owner):
 	if not args or args[0] != 'api':
 		return 'gh runs only as `gh api`'
-	if any(re.match(r'^-[A-Za-z].', a) and a[:2] not in GH_VALUE_FLAGS for a in args[1:]):
-		return 'gh api takes its short options one by one'
+	if any(re.match(r'^-[A-Za-z].', a) and (a[:2] not in GH_VALUE_FLAGS or a[2] == '=') for a in args[1:]):
+		return 'gh api takes its short options one by one, without ='
 	method, endpoint, fields, inputs, hostname = gh_api(args[1:])
-	if inputs or hostname:
-		return 'gh api takes no --input or --hostname here'
+	if inputs or hostname or '://' in (endpoint or ''):
+		return 'gh api takes no --input, --hostname or full URL here'
 	# -F name=@file sends the file's contents, even on a GET; only the PR body may come from a file.
 	files = [v.partition('=')[2] for f, v in fields if f in ('-F', '--field') and v.partition('=')[2].startswith('@')]
 	if method == 'GET':
@@ -300,10 +300,7 @@ def check_command(words, redirects, owner):
 			if (reason := check(inner, owner)):
 				return reason
 	for op, target in redirects:
-		for inner in target.nested:
-			if (reason := check(inner, owner)):
-				return reason
-		if target.glob or target.var:
+		if target.glob or target.var or target.nested:
 			return 'redirect targets are plain paths'
 		if op in ('>&', '<&') and not re.fullmatch(r'\d|-', target.text):
 			return 'only fd duplication like 2>&1'
@@ -324,7 +321,7 @@ def check_command(words, redirects, owner):
 	if prog in CHECKS:
 		return None if len(args) == 1 and re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9._-]*', args[0]) else f'{prog} takes only a repo name here'
 	if prog == 'bash':
-		ok = len(args) == 2 and args[0] == '-n' and os.path.dirname(os.path.realpath(args[1])) == resolved(f'{PIPELINE_WORKTREE}/bin')
+		ok = len(args) == 2 and args[0] == '-n' and args[1].startswith('/') and os.path.dirname(os.path.realpath(args[1])) == resolved(f'{PIPELINE_WORKTREE}/bin')
 		return None if ok else f'bash runs here only as `bash -n {PIPELINE_WORKTREE}/bin/<script>`'
 	if prog == 'sed':
 		files = args[2:]
