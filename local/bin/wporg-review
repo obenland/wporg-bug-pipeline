@@ -87,12 +87,12 @@ ask_agy() {
 	settings=$(jq -nc --arg dir "$1" --arg blind "$(locked && echo 1)" '{permissions: {
 		allow: (if $blind == "" then ["read_file(\($dir))"] else [] end),
 		deny: (["command(*)", "write_file(*)", "read_url(*)", "mcp(*)"] + (if $blind == "" then [] else ["read_file(*)"] end))}}')
-	out=$(cd "$1" && timeout 720 agy -p "$2" --model "$WPORG_AGY_MODEL" --settings "$settings" --output-format json < /dev/null) || return 1
+	out=$(cd "$1" && timeout 900 agy -p "$2" --model "$WPORG_AGY_MODEL" --settings "$settings" --output-format json < /dev/null) || return 1
 	jq -er 'select(.status == "SUCCESS") | .response | select(test("\\S"))' <<< "$out"
 }
 ask_codex() {
 	# Not "codex login status": it says logged in when the login has expired.
-	timeout 720 codex exec --sandbox read-only --ephemeral --skip-git-repo-check -c 'web_search="disabled"' -C "$1" - <<< "$2" | grep .
+	timeout 900 codex exec --sandbox read-only --ephemeral --skip-git-repo-check -c 'web_search="disabled"' -C "$1" - <<< "$2" | grep .
 }
 
 # second_review — the second reviewer's findings on the PR, under a heading that names it, or a line that there are none.
@@ -112,7 +112,7 @@ second_review() {
 			printf '### Second reviewer (%s)\n\n%s\n' "$tool" "$findings"
 			return 0
 		fi
-		[[ -s $brief/second-problem ]] || echo "$tool failed or took over 12 minutes" > "$brief/second-problem"
+		[[ -s $brief/second-problem ]] || echo "$tool failed or took over 15 minutes" > "$brief/second-problem"
 		warn "No second review from $tool."
 	done
 	event second-review failed "$pr" "$(cat "$brief/second-problem")"

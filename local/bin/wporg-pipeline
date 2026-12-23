@@ -22,8 +22,8 @@
 # Someone else's PR is reviewed, but its code runs only with --trust (and --trust-config when it
 # changes CI, test, or dependency configuration); see wporg-test.
 #
-# Each PR holds its own lock; a sweep runs every PR with a new head at once (WPORG_PARALLEL caps
-# that if the machine needs it), since every PR has its own worktree, wp-env instance, ports,
+# Each PR holds its own lock; a sweep runs four PRs with a new head at a time (WPORG_PARALLEL sets
+# another number, 0 no cap), which works since every PR has its own worktree, wp-env instance, ports,
 # state, and sessions.
 # Scheduling the sweep is up to you; sweep.plist.example shows a launchd agent.
 #
@@ -41,7 +41,7 @@ SKILL_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 BIN="$SKILL_DIR/bin"
 STATE_DIR="$HOME/.cache/wporg-pipeline/state"
 LOCK_DIR="${WPORG_LOCK_DIR:-$HOME/.cache/wporg-pipeline/locks}"
-PARALLEL="${WPORG_PARALLEL:-0}"   # 0: no cap; every PR with a new head runs at once
+PARALLEL="${WPORG_PARALLEL:-4}"   # 0: no cap; every PR with a new head runs at once
 RUN_LOGS="$HOME/.cache/wporg-pipeline"
 
 usage() {
@@ -351,7 +351,7 @@ cmd_sweep() {
 		[[ -d $WPORG_CODE_DIR/$r/.git/worktrees ]] || continue
 		"$BIN/wporg-worktree" --repo "$r" prune < /dev/null || warn "Worktree prune failed for $r."
 	done
-	log "Sweep done at $(date -u +%Y-%m-%dT%H:%M:%SZ): $checked open PRs, ${#queue[@]} run in parallel."
+	log "Sweep done at $(date -u +%Y-%m-%dT%H:%M:%SZ): $checked open PRs, ${#queue[@]} run."
 	event sweep "$([[ $rc == 0 ]] && echo ok || echo failed)" "" "$checked checked, ${#queue[@]} run"
 	return $rc
 }
