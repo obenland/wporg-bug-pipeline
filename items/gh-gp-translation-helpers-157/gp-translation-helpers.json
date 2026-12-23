@@ -1,0 +1,5 @@
+{
+  "status": "ready",
+  "reason": "The generated glossary message has only the term; add the translation and comment that GlotPress already puts in the word's data-translations. Open PRs 256 and 257 change the same message, so build on them.",
+  "updated": "2026-12-23T04:19:18Z"
+}

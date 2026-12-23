@@ -1,0 +1,5 @@
+{
+  "status": "ready",
+  "reason": "gth_discussion_callback() prints the raw status slug, so comments show \"changesrequested\"; use GlotPress's display_status() for both status formats.",
+  "updated": "2026-12-23T04:19:18Z"
+}

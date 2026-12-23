@@ -1,0 +1,5 @@
+{
+  "status": "ready",
+  "reason": "The discussion heading puts the page's locale after the total of all locales, as in \"5 Comments (nl)\"; drop it, as a maintainer proposed.",
+  "updated": "2026-12-23T04:19:18Z"
+}

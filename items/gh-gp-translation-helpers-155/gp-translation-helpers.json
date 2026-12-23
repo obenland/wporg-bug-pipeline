@@ -1,0 +1,5 @@
+{
+  "status": "ready",
+  "reason": "The bulk reject modal always opens as \"Reject with Feedback\"; set the title to \"Reject without Feedback\" or \"Request changes\" along with the button in toggleModalButtons().",
+  "updated": "2026-12-23T04:19:18Z"
+}

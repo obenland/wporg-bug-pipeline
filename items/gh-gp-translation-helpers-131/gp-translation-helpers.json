@@ -1,0 +1,5 @@
+{
+  "status": "ready",
+  "reason": "comment_with_feedback() runs the comment through sanitize_text_field(), which strips every percent-encoded character from URLs; keep them by filtering with wp_filter_kses() instead.",
+  "updated": "2026-12-23T04:19:18Z"
+}

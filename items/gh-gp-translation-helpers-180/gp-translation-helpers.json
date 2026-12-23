@@ -1,0 +1,5 @@
+{
+  "status": "ready",
+  "reason": "js/editor.js skips loading the sidebar when the row ID equals the last focused one, so a row replaced under the same ID after a status change reopens with an empty Discussion tab; from reading the code, not yet reproduced in a browser.",
+  "updated": "2026-12-23T04:19:18Z"
+}

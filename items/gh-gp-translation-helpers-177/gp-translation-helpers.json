@@ -1,0 +1,5 @@
+{
+  "status": "ready",
+  "reason": "Add the glossary translation to the generated message, as in issue 157, and a link to the locale's glossary below it; fix both in one PR on top of open PRs 256 and 257.",
+  "updated": "2026-12-23T04:19:18Z"
+}
