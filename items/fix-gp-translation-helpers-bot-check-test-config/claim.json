@@ -1,6 +1,9 @@
 {
-  "status": "working",
+  "status": "pr-open",
   "repo": "gp-translation-helpers",
-  "run": "cse_01YBAW4ts6yzXXsBviRb7zZq",
-  "updated": "2026-12-23T04:22:06Z"
+  "pr": "https://github.com/GlotPress/gp-translation-helpers/pull/259",
+  "risk": "low",
+  "props": [],
+  "props_verified": null,
+  "updated": "2026-12-23T04:22:51Z"
 }
