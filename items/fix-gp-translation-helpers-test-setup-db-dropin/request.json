@@ -1,0 +1,8 @@
+{
+  "title": "Tests: Let the test setup finish without a download it no longer needs",
+  "problem": "bin/install-wp-tests.sh downloads https://raw.github.com/markoheijnen/wp-mysqli/master/db.php into wp-content, a drop-in for PHP versions without the current wpdb. curl does not follow the redirect that host answers with, so nothing usable is ever saved, and the script runs with set -e, so the whole setup stops where the host is unreachable. `bash bin/install-wp-tests.sh gp_translation_helpers_test root root 127.0.0.1:3306 latest develop true` shows it.",
+  "fix": "Remove the db.php download from install_wp(). WordPress uses mysqli on its own, and the suite passes without the drop-in.",
+  "repo": "gp-translation-helpers",
+  "from": "worker",
+  "updated": "2026-12-23T03:49:57Z"
+}
