@@ -1,9 +1,6 @@
 {
-  "pending": "2026-12-23T05:24:54Z",
-  "complete": true,
-  "last_run": "2026-12-22T05:25:09Z",
-  "lessons": "075948748eed5fa0c624ea0eaa5c4e484e1eba93",
-  "lessons_proposed": "0ff1318b65cb04f2a1072cd0984ba43d20d2df24",
-  "pending_lessons": "9bc9f471758d6eddca7c1726537f4f6cb60bb8f6",
-  "updated": "2026-12-23T05:25:31Z"
+  "last_run": "2026-12-23T05:24:54Z",
+  "lessons": "9bc9f471758d6eddca7c1726537f4f6cb60bb8f6",
+  "lessons_proposed": "19ce2a2a46431906a38194ce52197cb38d564f48",
+  "updated": "2026-12-23T05:26:48Z"
 }
