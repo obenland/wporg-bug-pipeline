@@ -48,7 +48,7 @@ SED_PRINT = re.compile(r'^(\d+|\$)(,(\d+|\$))?p$')
 READ_TOOL_DENY = {'sort': (('--output', '--compress-program'), re.compile(r'^-[bcCdfghiMmnRrsuVz]*o')), 'date': (('--set',), re.compile(r'^(-[jnRu]*s|\d+(\.\d+)?$)'))}
 # Global options are only -C and --no-pager; these are refused anywhere after them.
 GIT_DENY = ('--no-verify', '--output', '--upload-pack', '--receive-pack', '--exec', '--ext-diff', '--textconv')
-GIT_READS = {'status', 'log', 'show', 'diff', 'rev-parse', 'ls-remote', 'ls-files', 'cat-file', 'blame', 'merge-base'}
+GIT_READS = {'status', 'log', 'show', 'diff', 'rev-parse', 'ls-files', 'cat-file', 'blame', 'merge-base'}
 GH_VALUE_FLAGS = {'-X', '--method', '-f', '--raw-field', '-F', '--field', '-H', '--header', '-q', '--jq', '-t', '--template',
 	'--input', '--hostname', '--cache', '-p', '--preview'}
 REPO_NAME = re.compile(r'[A-Za-z0-9][A-Za-z0-9._-]*')
@@ -135,8 +135,10 @@ def lex(s):
 					w.glob = True
 				w.text += c
 				i += 1
-		# A file descriptor written against its operator (2>) is not an argument.
+		# A file descriptor written against its operator (2>) is not an argument, but bash takes some other numbers there for one.
 		if s[i:i + 1] in ('<', '>') and s[start:i].isdigit():
+			if s[start:i] not in ('1', '2'):
+				raise ValueError('only 1 and 2 stand right before a redirect')
 			continue
 		tokens.append(('word', w))
 	return tokens
@@ -242,6 +244,8 @@ def check_git(args):
 	sub, rest = args[0], args[1:]
 	if sub in GIT_READS:
 		return None
+	if sub == 'ls-remote' and rest[:1] == ['origin']:
+		return None
 	if sub == 'remote' and rest in (['get-url', 'origin'], ['-v']):
 		return None
 	if sub == 'branch' and set(rest) <= {'--show-current', '-a', '-r', '--list'}:
@@ -298,6 +302,8 @@ def check_command(words, redirects, owner):
 	for op, target in redirects:
 		if target.glob or target.var or target.nested:
 			return 'redirect targets are plain paths'
+		if op == '<' and target.text.startswith('/dev/'):
+			return 'input comes from plain files, not /dev/tcp and the like'
 		if op in ('>&', '<&') and not re.fullmatch(r'\d|-', target.text):
 			return 'only fd duplication like 2>&1'
 		if op in ('>', '>>', '>|', '&>', '&>>', '<>') and target.text != '/dev/null':
