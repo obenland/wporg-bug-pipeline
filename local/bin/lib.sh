@@ -5,7 +5,7 @@ WPORG_REPO="${WPORG_REPO:-$HOME/Documents/code/wordpress.org}"
 WPORG_GH_REPO="${WPORG_GH_REPO:-WordPress/wordpress.org}"
 WPORG_EVENT_LOG="${WPORG_EVENT_LOG:-$HOME/.cache/wporg-pipeline/events.jsonl}"
 # The headless sessions' model, pinned so the pipeline does not follow whatever /model last saved.
-WPORG_MODEL="${WPORG_MODEL:-claude-opus-5-5}"
+WPORG_MODEL="${WPORG_MODEL:-claude-opus-5-6}"
 # The second reviewer, another provider's model: agy (Antigravity), codex, auto for the first of the two that answers, or none.
 WPORG_SECOND="${WPORG_SECOND:-auto}"
 # Pinned to a Gemini model, since Antigravity offers Claude ones too.
