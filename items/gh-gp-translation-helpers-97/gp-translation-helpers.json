@@ -1,0 +1,6 @@
+{
+  "status": "already-fixed",
+  "reason": "Bulk feedback on translations without an author no longer fails; the notification to the translator is skipped when there is none.",
+  "evidence": "GP_Notifications::send_action_email_to_translator() only sends when a translator is found, and a bulk feedback request on two translations whose author is NULL succeeds in the PHPUnit suite (test_bulk_feedback_links_the_other_originals_to_the_first_comment).",
+  "updated": "2026-12-23T14:55:27Z"
+}

@@ -1,0 +1,5 @@
+{
+  "status": "ready",
+  "reason": "The default feedback reasons in Helper_Translation_Discussion::get_comment_reasons() have no entry for strings that are untranslated or only partly translated; add an Untranslated reason next to the existing ones.",
+  "updated": "2026-12-23T14:55:27Z"
+}

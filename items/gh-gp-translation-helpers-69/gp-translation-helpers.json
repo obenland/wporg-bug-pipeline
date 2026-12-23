@@ -1,0 +1,7 @@
+{
+  "status": "needs-decision",
+  "reason": "Every item in the list is done except an \"Other\" topic for discussions, which the maintainers had not agreed on.",
+  "question": "Should the topic list for a new discussion comment offer \"Other\", and who should be notified about it?",
+  "recommendation": "Add \"Other\" and notify nobody, because the reporter could not start a discussion that fits none of the three topics, and the issue itself suggests notifying no one.",
+  "updated": "2026-12-23T14:55:27Z"
+}

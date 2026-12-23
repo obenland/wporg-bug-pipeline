@@ -1,0 +1,6 @@
+{
+  "status": "already-fixed",
+  "reason": "A bulk rejection no longer requires feedback, and is only saved as changes requested when a reason or comment is given.",
+  "evidence": "The bulk reject modal has offered a \"Reject without Feedback\" button since commit 577b832 (#143, November 2022), and updateBulkRejectStatus() in js/reject-feedback.js switches to changes requested only when a reason or comment is entered.",
+  "updated": "2026-12-23T14:55:27Z"
+}
