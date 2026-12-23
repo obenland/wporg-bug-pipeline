@@ -113,7 +113,10 @@ def main():
 		if placed == limit:
 			break
 		found = existing_pr.for_ticket(p['ticket'])
-		if found and (found[0] == 'closed' or not matt.took_part(f"trac-{p['ticket']}")):
+		his = found and found[0] != 'closed' and matt.took_part(f"trac-{p['ticket']}")
+		if found and his is None:
+			continue
+		if found and not his:
 			state('put', f"items/trac-{p['ticket']}/route.json", json.dumps({
 				'repo': None, 'status': 'skip', 'summary': p['summary'], 'reason': found[0], 'pr': found[1],
 			}))

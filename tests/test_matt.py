@@ -13,7 +13,7 @@ import unittest
 from test_retro import BIN, StateRepo
 
 ROOT = os.path.dirname(BIN)
-# Ticket: component, type, keywords, status, reporter, commenters. 107 cannot be read.
+# Ticket: component, type, keywords, status, reporter, commenters. 107 cannot be read, and 109 not with all its comments.
 TICKETS = {
 	101: ('Codex', 'enhancement', '', 'new', 'matt', []),
 	102: ('Codex', 'enhancement', '', 'new', 'x', ['y']),
@@ -23,20 +23,21 @@ TICKETS = {
 	106: ('General', 'enhancement', 'has-patch', 'new', 'x', []),
 	107: ('Codex', 'enhancement', '', 'new', 'x', []),
 	108: ('General', 'enhancement', '', 'closed', 'matt', []),
+	109: ('General', 'enhancement', 'has-patch', 'new', 'x', ['matt']),
 }
 FAKE_TRAC = f"""#!/usr/bin/env python3
 import json, sys
 TICKETS = {TICKETS!r}
 tool, args = sys.argv[1], json.loads(sys.argv[2])
 if tool == 'getTicket':
-	if args['id'] == 107:
+	if args['id'] == 107 or (args['id'] == 109 and args['commentLimit'] > 50):
 		sys.exit('unreadable')
 	c = TICKETS[args['id']]
 	print(json.dumps({{'metadata': {{'ticket': {{'keywords': c[2], 'status': c[3], 'reporter': c[4], 'owner': ''}}, 'comments': [{{'author': a, 'comment': ''}} for a in c[5]]}}}}))
 else:
 	print(json.dumps({{'results': [{{'id': n, 'title': 't', 'metadata': {{'component': c[0], 'type': c[1]}}}} for n, c in TICKETS.items() if f'type={{c[1]}}&' in args.get('query', '')]}}))
 """
-# Issue: labels, reporter, commenters, whether an open PR links to it. The comments of 5 cannot be read.
+# Issue: labels, reporter, commenters, whether an open PR links to it. The comments of 5 and 7 cannot be read.
 ISSUES = {
 	1: (['Office Hours'], 'm', [], False),
 	2: (['Office Hours'], 'x', ['m'], False),
@@ -44,6 +45,7 @@ ISSUES = {
 	4: ([], 'x', ['m'], True),
 	5: (['Office Hours'], 'x', [], False),
 	6: ([], 'x', [], True),
+	7: ([], 'x', ['m'], True),
 }
 FAKE_GH = f"""#!/usr/bin/env python3
 import json, re, sys
@@ -59,7 +61,7 @@ elif not m:
 elif not m[2]:
 	print(json.dumps(issue(int(m[1]))))
 elif m[2] == '/comments':
-	if m[1] == '5':
+	if m[1] in ('5', '7'):
 		sys.exit('unreadable')
 	print(json.dumps([{{'user': {{'login': a}}}} for a in ISSUES[int(m[1])][2]]))
 else:

@@ -193,7 +193,11 @@ def take(items, n, repo, writes):
 		if len(listed) >= n:
 			break
 		other = existing_pr.for_key(item['key'])
-		if other and (other[0] == 'closed' or not matt.took_part(item['key'])):
+		his = other and other[0] != 'closed' and matt.took_part(item['key'])
+		if other and his is None:
+			unavailable.append('issues')
+			continue
+		if other and not his:
 			decision = {'status': 'skip', 'reason': other[0]}
 			if other[0] != 'closed':
 				decision['pr'] = other[1]
