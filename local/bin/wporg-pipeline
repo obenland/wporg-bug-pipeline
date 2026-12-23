@@ -10,13 +10,15 @@
 #           fix commits are pushed (never forced) even when the checks fail here, for CI to
 #           check, and the cloud shepherd follows it from then on; on someone else's they
 #           are left to you.
-# sweep:    run every open PR of yours, in every profiled repo with a checkout, whose head
+# sweep:    run every open PR of yours, in every repo with a checkout in $WPORG_CODE_DIR, whose head
 #           has changed since it was last seen, and retry failed runs. Then remove the worktrees
 #           (and their wp-env instances) whose PR is merged or closed; see wporg-worktree prune.
 # status:   what the event log says, per PR.
 #
-# Every command takes --repo <name> (default: the current directory's repo, then wordpress.org);
-# sweep without it covers every profiled repo. State, review, and lock files are named <repo>-<PR>.
+# Every command takes --repo <name>, or the path of a checkout elsewhere (default: the current directory's repo, then wordpress.org);
+# sweep without it covers every checkout. State, review, and lock files are named <repo>-<PR>.
+# A repo without a profile in repos.json goes by its folder's name, its checks are worked out from its CI (see
+# wporg-test), and the cloud shepherd does not follow its PRs.
 # Someone else's PR is reviewed, but its code runs only with --trust (and --trust-config when it
 # changes CI, test, or dependency configuration); see wporg-test.
 #
@@ -60,8 +62,8 @@ require gh jq git
 
 { read -r repo_name; mapfile -t args; } < <(repo_arg "$@")
 set -- "${args[@]+"${args[@]}"}"
-# A sweep without --repo covers every profiled repo; everything else works on one.
-[[ ${1:-} == sweep && -z $repo_name ]] || use_repo "$repo_name"
+# Without --repo, a sweep covers every checkout and a plain status every PR; everything else works on one.
+[[ -z $repo_name && ( ${1:-} == sweep || $* == status ) ]] || use_repo "$repo_name"
 
 mkdir -p "$STATE_DIR"
 migrate_legacy "$STATE_DIR" .json
@@ -158,7 +160,7 @@ push_fixes() {
 }
 
 # test_worktree <pr> — wporg-test on the worktree as it stands. A trust gate is no failure: it sets gated and returns 0.
-# Otherwise checks_failed says why the checks did not pass.
+# Neither is a repo without checks: it sets untested. Otherwise checks_failed says why the checks did not pass.
 test_worktree() {
 	local rc=0
 	"$BIN/wporg-test" --repo "$WPORG_REPO_NAME" "$path" "${trust_flags[@]+"${trust_flags[@]}"}" || rc=$?
@@ -171,6 +173,8 @@ test_worktree() {
 	case $rc in
 		0) ;;
 		4) checks_failed="some checks could not run without Docker" ;;
+		5) untested="no tests run, since the repo has none that run here"; return 0 ;;
+		6) checks_failed="the checks could not run, since working out what CI runs failed" ;;
 		*) checks_failed="checks failed locally" ;;
 	esac
 	return $rc
@@ -192,7 +196,7 @@ cmd_run() {
 	key=$(pr_key "$pr")
 	lock "$key"
 
-	local json head branch remote ref trust path rc=0 reviewed transient=false gated="" checks_failed="" review_failed="" second_problem=""
+	local json head branch remote ref trust path rc=0 reviewed transient=false gated="" untested="" checks_failed="" review_failed="" second_problem=""
 	open_pr "$pr" || return 0
 
 	log "$WPORG_GH_REPO#$pr ($branch) at ${head:0:10}"
@@ -205,8 +209,8 @@ cmd_run() {
 
 	# ── Rebase when the branch no longer merges into the default branch ───────
 	# Only your own branches are force-pushed; a contributor's conflict is left to the test step to report.
-	git_retry -C "$path" fetch -q origin "$WPORG_BRANCH"
-	if [[ $trust == own && $(git -C "$path" rev-parse HEAD) == "$head" ]] && ! git -C "$path" merge-tree --write-tree "origin/$WPORG_BRANCH" HEAD >/dev/null 2>&1; then
+	git_retry -C "$path" fetch -q "$WPORG_BASE" "$WPORG_BRANCH"
+	if [[ $trust == own && $(git -C "$path" rev-parse HEAD) == "$head" ]] && ! git -C "$path" merge-tree --write-tree "$WPORG_BASE/$WPORG_BRANCH" HEAD >/dev/null 2>&1; then
 		local new_head
 		if ! new_head=$("$BIN/wporg-rebase" --repo "$WPORG_REPO_NAME" "$pr" | tail -n 1); then
 			finish "$pr" 1 "needs rebase: conflicts with $WPORG_BRANCH the session could not resolve"; return 1
@@ -286,10 +290,11 @@ cmd_run() {
 	else
 		verdict="ready: nothing to fix"
 	fi
+	[[ -z $untested ]] || verdict+="; $untested"
 	# The verdict is what gets read, so a reviewer that needs a sign-in is named there.
 	[[ -z $second_problem ]] || verdict+=" (second reviewer: $second_problem)"
 	# The cloud shepherd takes it from here: later reviews and failing checks are handled while this machine sleeps.
-	if [[ $trust == own ]]; then
+	if [[ $trust == own ]] && has_profile "$WPORG_REPO_NAME"; then
 		"$WPORG_PIPELINE_DIR/bin/follow-pr" "$WPORG_REPO_NAME" "$pr" >&2 || warn "The cloud shepherd does not follow PR #$pr."
 	fi
 	finish "$pr" "$rc" "$verdict" "$unpushed" "$transient"
@@ -297,12 +302,14 @@ cmd_run() {
 
 cmd_sweep() {
 	lock sweep
-	local repos r list n head seen attempts key rc=0
-	# One search finds the repos with open PRs of yours; only profiled repos with a checkout are swept.
+	local repos all slug r list n head seen attempts key rc=0
+	# One search finds the repos with open PRs of yours; those with a checkout here are swept.
 	if [[ -n $repo_name ]]; then
 		repos=$WPORG_REPO_NAME
 	else
-		repos=$(comm -12 <(gh search prs --author @me --state open --owner "$(jq -r '[.owner, (.repos[].owner // empty)] | unique | join(",")' "$WPORG_PIPELINE_DIR/repos.json")" --limit 1000 --json repository --jq '.[].repository.name' | sort -u) <(profiled_repos | sort))
+		all=$(checkouts)
+		repos=$(gh search prs --author @me --state open --limit 1000 --json repository --jq '[.[].repository.nameWithOwner] | unique[]' |
+			while read -r slug; do checkout_of "$slug" <<< "$all"; done)
 	fi
 	local checked=0 queue=() me
 	me=$(gh api user --jq .login)
@@ -339,8 +346,9 @@ cmd_sweep() {
 			rc=1; log "${pids[$pid]}: $(jq -r '.verdict // "failed"' "$STATE_DIR/${pids[$pid]}.json" 2>/dev/null)"
 		fi
 	done
-	# Worktrees of every profiled repo, not only those with open PRs: a repo whose last PR closed still has its worktree.
-	for r in $([[ -n $repo_name ]] && echo "$WPORG_REPO_NAME" || profiled_repos); do
+	# Worktrees of every checkout, not only those with open PRs: a repo whose last PR closed still has its worktree.
+	for r in $([[ -n $repo_name ]] && echo "$WPORG_REPO_NAME" || cut -f2 <<< "$all"); do
+		[[ -d $WPORG_CODE_DIR/$r/.git/worktrees ]] || continue
 		"$BIN/wporg-worktree" --repo "$r" prune < /dev/null || warn "Worktree prune failed for $r."
 	done
 	log "Sweep done at $(date -u +%Y-%m-%dT%H:%M:%SZ): $checked open PRs, ${#queue[@]} run in parallel."
