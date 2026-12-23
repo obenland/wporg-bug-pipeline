@@ -17,10 +17,10 @@ FAKE_GH = """#!/bin/sh
 case "$2" in
 	*/issues?state=open*page=1) echo '%s' ;;
 	*/issues?state=open*page=2) echo '%s' ;;
-	*/issues/5) echo '{"state": "open"}' ;;
+	*/issues/[45]) echo '{"state": "open"}' ;;
 	*) echo '[]' ;;
 esac
-""" % (json.dumps([PULL] * 100), json.dumps([ISSUE]))
+""" % (json.dumps([{**PULL, 'number': n} for n in range(100, 199)] + [ISSUE]), json.dumps([ISSUE, {**ISSUE, 'number': 4}]))
 
 
 class IntakeTest(unittest.TestCase):
@@ -36,12 +36,12 @@ class IntakeTest(unittest.TestCase):
 		self.tmp.cleanup()
 		self.state.cleanup()
 
-	def test_a_new_issue_behind_a_hundred_busier_ones_is_found(self):
-		"""The backlog only covers issues from before the baseline, so nothing else would ever pick it up."""
+	def test_every_new_issue_is_listed_once(self):
+		"""Nothing else picks up a new issue past the first hundred, and one updated between two page reads is on both."""
 		self.state.put('baselines/wporg-make.json', {'since': '2026-11-01T00:00:00Z'})
 		out = subprocess.run([os.path.join(BIN, 'intake'), 'wporg-make', '--dry-run'], capture_output=True, text=True,
 			env={**os.environ, 'PATH': self.tmp.name + os.pathsep + os.environ['PATH'], 'WPORG_STATE_DIR': self.state.dir})
-		self.assertEqual([json.loads(line)['key'] for line in out.stdout.splitlines()], ['gh-wporg-make-5'], out.stderr)
+		self.assertEqual([json.loads(line)['key'] for line in out.stdout.splitlines()], ['gh-wporg-make-5', 'gh-wporg-make-4'], out.stderr)
 
 
 if __name__ == '__main__':

@@ -11,8 +11,8 @@
 #     read-only scripts, bin/fix_request.py, which queues a covered repo's fix from the request file, trunk's
 #     bin/check <repo>, and bash -n on the pipeline worktree's scripts. Nothing the retro wrote runs here.
 #     No VAR=value prefixes, wrappers (env, xargs, bash -c, ...), subshells, heredocs,
-#     unquoted globs or brace expansions, $'...' strings, variables or nested commands in the arguments of anything
-#     but a plain read-only tool, or output redirects other than to /dev/null.
+#     line continuations, unquoted globs or brace expansions, $'...' strings, ${...} other than ${name}, variables or
+#     nested commands in the arguments of anything but a plain read-only tool, or output redirects other than to /dev/null.
 # Everything else exits 2 with the reason, which the session sees. The pre-push guard and the
 # GitHub proxy stay in place behind it.
 #
@@ -24,13 +24,14 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MARKER = os.path.expanduser('~/.wporg-pipeline-retro')
-WORKTREE = '/home/user/retro'
-BODY = '/home/user/retro-pr.md'
+HOME = '/home/user'
+WORKTREE = f'{HOME}/retro'
+BODY = f'{HOME}/retro-pr.md'
 # A fix request for a covered repo's worker (bin/fix_request.py); the worker makes and tests the change.
-FIX_REQUEST = '/home/user/retro-fix.json'
+FIX_REQUEST = f'{HOME}/retro-fix.json'
 EDITABLE = {f'{WORKTREE}/{f}' for f in ('LESSONS.md', 'RUNBOOK.md', 'SHEPHERD.md', 'review-policy.md')} | {BODY, FIX_REQUEST}
 # The second, draft PR's worktree: script and profile fixes, never to the guards themselves.
-PIPELINE_WORKTREE = '/home/user/retro-pipeline'
+PIPELINE_WORKTREE = f'{HOME}/retro-pipeline'
 GUARDS = {f'{PIPELINE_WORKTREE}/bin/{name}' for name in ('retro-guard', 'pre-push', 'preflight')}
 RETRO_BRANCH = r'claude/retro-\d{4}-\d{2}-\d{2}'
 # Trunk's bin/check, which the retro cannot edit, shows the failure a fix is for. The pipeline worktree's scripts and profile
@@ -43,8 +44,8 @@ READ_TOOLS = {'cat', 'head', 'tail', 'grep', 'jq', 'ls', 'wc', 'sort', 'diff', '
 # Options that make a listed tool write, run a program, or change state.
 # sed only prints a line range: `sed -n 10,20p file`. Its other commands can write files (w) or run programs (e).
 SED_PRINT = re.compile(r'^(\d+|\$)(,(\d+|\$))?p$')
-# Per tool, the long options, and the short one, alone or behind flags that take no value (sort -uo).
-READ_TOOL_DENY = {'sort': (('--output', '--compress-program'), re.compile(r'^-[bcCdfghiMmnRrsuVz]*o')), 'date': (('--set',), re.compile(r'^-[jnRu]*s'))}
+# Per tool, the long options, and the short one, alone or behind flags that take no value (sort -uo). A bare number sets the date.
+READ_TOOL_DENY = {'sort': (('--output', '--compress-program'), re.compile(r'^-[bcCdfghiMmnRrsuVz]*o')), 'date': (('--set',), re.compile(r'^(-[jnRu]*s|\d+(\.\d+)?$)'))}
 # Global options are only -C and --no-pager; these are refused anywhere after them.
 GIT_DENY = ('--no-verify', '--output', '--upload-pack', '--receive-pack', '--exec', '--ext-diff', '--textconv')
 GIT_READS = {'status', 'log', 'show', 'diff', 'rev-parse', 'ls-remote', 'ls-files', 'cat-file', 'blame', 'merge-base'}
@@ -66,27 +67,18 @@ def denied(arg, options):
 	return len(name) > 2 and any(o.startswith(name) for o in options)
 
 
-def closing(s, i, open_, close):
-	"""Index just past the bracket that closes the one before s[i], skipping quoted text."""
-	depth = 1
-	while i < len(s):
-		c = s[i]
-		if c == '\\':
-			i += 2
-			continue
-		if c in '\'"':
-			j = s.find(c, i + 1)
-			i = len(s) if j < 0 else j + 1
-			continue
-		depth += (c == open_) - (c == close)
-		i += 1
-		if depth == 0:
-			return i
-	raise ValueError('unclosed ' + open_)
+def nested(s, i):
+	"""The command in the $(...) or `...` at s[i] and the index just past it; only a plain one, whose end cannot be misread."""
+	m = re.compile(r"""\$\(([^()'"`\\$#\n]*)\)|`([^()'"`\\$#\n]*)`""").match(s, i)
+	if not m:
+		raise ValueError('a nested command is one plain command, without quotes, comments, variables, or further nesting')
+	return m[1] or m[2] or '', m.end()
 
 
 def lex(s):
 	"""Shell tokens: ('op', text) or ('word', Word), with quoting, nested commands, globs, and variables tracked."""
+	if '\\\n' in s:
+		raise ValueError('no line continuations')
 	tokens, i = [], 0
 	while i < len(s):
 		c = s[i]
@@ -120,16 +112,11 @@ def lex(s):
 					if s[i] == '\\' and i + 1 < len(s):
 						w.text += s[i + 1]
 						i += 2
-					elif s.startswith('$(', i):
-						j = closing(s, i + 2, '(', ')')
-						w.nested.append(s[i + 2:j - 1])
-						i = j
-					elif s[i] == '`':
-						j = s.find('`', i + 1)
-						if j < 0:
-							raise ValueError('unclosed backtick')
-						w.nested.append(s[i + 1:j])
-						i = j + 1
+					elif s.startswith(('$(', '`'), i):
+						inner, i = nested(s, i)
+						w.nested.append(inner)
+					elif s.startswith(('${', '$['), i) and not re.match(r'\$\{\w+\}', s[i:]):
+						raise ValueError('of ${...}, only a plain ${name}')
 					elif s[i] == '$' and i + 1 < len(s) and re.match(r'[\w{@*#?!$-]', s[i + 1]):
 						w.var = True
 						w.text += s[i]
@@ -140,16 +127,9 @@ def lex(s):
 				if i >= len(s):
 					raise ValueError('unclosed quote')
 				i += 1
-			elif s.startswith('$(', i):
-				j = closing(s, i + 2, '(', ')')
-				w.nested.append(s[i + 2:j - 1])
-				i = j
-			elif c == '`':
-				j = s.find('`', i + 1)
-				if j < 0:
-					raise ValueError('unclosed backtick')
-				w.nested.append(s[i + 1:j])
-				i = j + 1
+			elif s.startswith(('$(', '`'), i):
+				inner, i = nested(s, i)
+				w.nested.append(inner)
 			else:
 				if s.startswith(("$'", '$"'), i):
 					raise ValueError("no $'...' or $\"...\" strings")
@@ -234,6 +214,8 @@ def gh_api(args):
 def check_gh(args, owner):
 	if not args or args[0] != 'api':
 		return 'gh runs only as `gh api`'
+	if any(re.match(r'^-[A-Za-z].', a) and a[:2] not in GH_VALUE_FLAGS for a in args[1:]):
+		return 'gh api takes its short options one by one'
 	method, endpoint, fields, inputs, hostname = gh_api(args[1:])
 	if inputs or hostname:
 		return 'gh api takes no --input or --hostname here'
@@ -342,7 +324,7 @@ def check_command(words, redirects, owner):
 	if prog in CHECKS:
 		return None if len(args) == 1 and re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9._-]*', args[0]) else f'{prog} takes only a repo name here'
 	if prog == 'bash':
-		ok = len(args) == 2 and args[0] == '-n' and os.path.dirname(os.path.realpath(args[1])) == os.path.realpath(f'{PIPELINE_WORKTREE}/bin')
+		ok = len(args) == 2 and args[0] == '-n' and os.path.dirname(os.path.realpath(args[1])) == resolved(f'{PIPELINE_WORKTREE}/bin')
 		return None if ok else f'bash runs here only as `bash -n {PIPELINE_WORKTREE}/bin/<script>`'
 	if prog == 'sed':
 		files = args[2:]
@@ -372,12 +354,16 @@ def check(command, owner):
 	return None
 
 
+def resolved(allowed):
+	"""An allowed path as realpath gives it on macOS, where /home is a link. A link further down stays, as it could lead anywhere."""
+	return os.path.realpath(HOME) + allowed.removeprefix(HOME)
+
+
 def check_path(path):
-	# Both sides resolved: on macOS, where the tests run too, /home is a link.
-	real, pipeline = os.path.realpath(path) if path else '', os.path.realpath(PIPELINE_WORKTREE)
-	if real in map(os.path.realpath, EDITABLE):
+	real, pipeline = os.path.realpath(path) if path else '', resolved(PIPELINE_WORKTREE)
+	if real in map(resolved, EDITABLE):
 		return None
-	if (real == f'{pipeline}/repos.json' or os.path.dirname(real) == f'{pipeline}/bin') and real not in map(os.path.realpath, GUARDS):
+	if (real == f'{pipeline}/repos.json' or os.path.dirname(real) == f'{pipeline}/bin') and real not in map(resolved, GUARDS):
 		return None
 	return (f'files change only in {WORKTREE} (LESSONS.md, RUNBOOK.md, SHEPHERD.md, review-policy.md), in {PIPELINE_WORKTREE} '
 		f'(repos.json, and bin/ scripts other than retro-guard, pre-push, and preflight), {BODY}, and {FIX_REQUEST}')

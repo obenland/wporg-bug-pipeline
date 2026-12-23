@@ -123,12 +123,12 @@ def issue(repo, i):
 
 
 def open_issues(repo):
-	"""Every open issue and PR, most recently updated first."""
+	"""Every open issue and PR, most recently updated first, once each: an update between two pages repeats one."""
 	issues = existing_pr.gh_list(f'repos/{existing_pr.slug(repo)}/issues?state=open&sort=updated&direction=desc')
 	if issues is None:
 		print(f'intake: GitHub issues for {repo} unavailable', file=sys.stderr)
 		unavailable.append('issues')
-	return issues or []
+	return list({i['number']: i for i in issues or []}.values())
 
 
 def new_issues(repo, issues, since):
