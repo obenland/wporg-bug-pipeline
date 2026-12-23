@@ -126,7 +126,7 @@ cmd_pr() {
 
 	remote=$(remote_for "$owner" "$repo")
 	me=$(gh api user --jq .login)
-	if [[ $remote == fork && $(lower "$owner") == "$(lower "$me")" ]] || [[ $remote == origin && $(lower "$owner") == wordpress && $author == "$me" ]]; then
+	if [[ $remote == fork && $(lower "$owner") == "$(lower "$me")" ]] || [[ $remote == origin && $(lower "$owner/$repo") == "$(lower "$WPORG_GH_REPO")" && $author == "$me" ]]; then
 		trust=own
 	fi
 	if [[ $remote == "$WPORG_PUSH_REMOTE" && ( $trust == own || $remote == origin ) ]]; then
