@@ -1,8 +1,9 @@
 {
-  "repo": null,
-  "status": "wrong-repo",
+  "repo": "gp-translation-helpers",
+  "status": "routed",
   "summary": "Avoid duplicating one translation feedback comment for every string in \"rejected/changes requested\"",
-  "reason": "rerouted by wordpress.org worker: bulk reject feedback comments are created in GlotPress/gp-translation-helpers, which no pipeline worker covers; wporg-gp-discussions is an inactive stub.",
+  "path": "js/reject-feedback.js",
+  "reason": "The bulk reject feedback is in GlotPress/gp-translation-helpers, which the pipeline now covers.",
   "ticket_updated": "2026-11-24T16:44:10Z",
-  "updated": "2026-11-24T19:11:46Z"
+  "updated": "2026-12-23T03:34:33Z"
 }
