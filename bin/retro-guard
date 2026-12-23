@@ -11,8 +11,8 @@
 #     read-only scripts, bin/fix_request.py, which queues a covered repo's fix from the request file, trunk's
 #     bin/check <repo>, and bash -n on the pipeline worktree's scripts. Nothing the retro wrote runs here.
 #     No VAR=value prefixes, wrappers (env, xargs, bash -c, ...), subshells, heredocs,
-#     unquoted globs or brace expansions, variables in git or gh arguments, or output redirects other
-#     than to /dev/null.
+#     unquoted globs or brace expansions, $'...' strings, variables or nested commands in the arguments of anything
+#     but a plain read-only tool, or output redirects other than to /dev/null.
 # Everything else exits 2 with the reason, which the session sees. The pre-push guard and the
 # GitHub proxy stay in place behind it.
 #
@@ -43,9 +43,10 @@ READ_TOOLS = {'cat', 'head', 'tail', 'grep', 'jq', 'ls', 'wc', 'sort', 'diff', '
 # Options that make a listed tool write, run a program, or change state.
 # sed only prints a line range: `sed -n 10,20p file`. Its other commands can write files (w) or run programs (e).
 SED_PRINT = re.compile(r'^(\d+|\$)(,(\d+|\$))?p$')
-READ_TOOL_DENY = {'sort': re.compile(r'^(-o|--output|--compress-program)'), 'date': re.compile(r'^(-s|--set)')}
+# Per tool, the long options, and the short one, alone or behind flags that take no value (sort -uo).
+READ_TOOL_DENY = {'sort': (('--output', '--compress-program'), re.compile(r'^-[bcCdfghiMmnRrsuVz]*o')), 'date': (('--set',), re.compile(r'^-[jnRu]*s'))}
 # Global options are only -C and --no-pager; these are refused anywhere after them.
-GIT_DENY = re.compile(r'^(--no-verify|--output|--upload-pack|--receive-pack|--exec|--ext-diff|--textconv)(=|$)')
+GIT_DENY = ('--no-verify', '--output', '--upload-pack', '--receive-pack', '--exec', '--ext-diff', '--textconv')
 GIT_READS = {'status', 'log', 'show', 'diff', 'rev-parse', 'ls-remote', 'ls-files', 'cat-file', 'blame', 'merge-base'}
 GH_VALUE_FLAGS = {'-X', '--method', '-f', '--raw-field', '-F', '--field', '-H', '--header', '-q', '--jq', '-t', '--template',
 	'--input', '--hostname', '--cache', '-p', '--preview'}
@@ -57,6 +58,12 @@ REDIRECTS = {'>', '>>', '>|', '&>', '&>>', '>&', '<&', '<', '<>', '<<', '<<<'}
 class Word:
 	def __init__(self):
 		self.text, self.glob, self.var, self.nested = '', False, False, []
+
+
+def denied(arg, options):
+	"""Whether arg is one of the long options, also shortened: --upload-pac works like --upload-pack."""
+	name = arg.partition('=')[0]
+	return len(name) > 2 and any(o.startswith(name) for o in options)
 
 
 def closing(s, i, open_, close):
@@ -119,6 +126,8 @@ def lex(s):
 						i = j
 					elif s[i] == '`':
 						j = s.find('`', i + 1)
+						if j < 0:
+							raise ValueError('unclosed backtick')
 						w.nested.append(s[i + 1:j])
 						i = j + 1
 					elif s[i] == '$' and i + 1 < len(s) and re.match(r'[\w{@*#?!$-]', s[i + 1]):
@@ -142,6 +151,8 @@ def lex(s):
 				w.nested.append(s[i + 1:j])
 				i = j + 1
 			else:
+				if s.startswith(("$'", '$"'), i):
+					raise ValueError("no $'...' or $\"...\" strings")
 				if c == '$' and i + 1 < len(s) and re.match(r'[\w{@*#?!$-]', s[i + 1]):
 					w.var = True
 				if c in '*?[{':
@@ -248,7 +259,7 @@ def check_git(args):
 		args = args[2:] if args[0] == '-C' else args[1:]
 	if not args or args[0].startswith('-'):
 		return 'git takes only -C and --no-pager before its subcommand (no -c, --git-dir, or --work-tree)'
-	if any(GIT_DENY.match(a) for a in args):
+	if any(denied(a, GIT_DENY) for a in args):
 		return 'git takes no hook bypasses or output, upload, or external diff options here'
 	sub, rest = args[0], args[1:]
 	if sub in GIT_READS:
@@ -278,7 +289,7 @@ def check_git(args):
 def commit_args_ok(args):
 	i = 0
 	while i < len(args):
-		if args[i] in ('-m', '--message', '-F', '--file'):
+		if args[i] in ('-m', '--message'):
 			i += 2
 		elif args[i] in ('-q', '--quiet', '-a', '--all') or args[i].startswith(('--message=', '-m')):
 			i += 1
@@ -323,23 +334,25 @@ def check_command(words, redirects, owner):
 	if any(w.glob for w in words):
 		return 'quote globs, brackets, and braces; unquoted ones expand to paths the guard cannot see'
 	prog, args = words[0].text, [w.text for w in words[1:]]
-	if words[0].var:
+	if words[0].var or words[0].nested:
 		return 'the program is named literally'
+	# No option makes a plain read-only tool write. Everything else is judged by its arguments, so they have to be readable here.
+	if (prog not in READ_TOOLS or prog in READ_TOOL_DENY) and any(w.var or w.nested for w in words[1:]):
+		return f'{prog} arguments are written out, without variables or nested commands'
 	if prog in CHECKS:
 		return None if len(args) == 1 and re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9._-]*', args[0]) else f'{prog} takes only a repo name here'
 	if prog == 'bash':
-		ok = len(args) == 2 and args[0] == '-n' and os.path.dirname(os.path.realpath(args[1])) == f'{PIPELINE_WORKTREE}/bin'
+		ok = len(args) == 2 and args[0] == '-n' and os.path.dirname(os.path.realpath(args[1])) == os.path.realpath(f'{PIPELINE_WORKTREE}/bin')
 		return None if ok else f'bash runs here only as `bash -n {PIPELINE_WORKTREE}/bin/<script>`'
 	if prog == 'sed':
 		files = args[2:]
 		ok = len(args) >= 2 and args[0] == '-n' and SED_PRINT.match(args[1]) and not any(a.startswith('-') for a in files)
 		return None if ok else 'sed runs here only as `sed -n <from>,<to>p <file>`'
 	if prog in READ_TOOLS:
-		deny = READ_TOOL_DENY.get(prog)
-		return f'{prog} {next(a for a in args if deny.match(a))} is not read-only' if deny and any(deny.match(a) for a in args) else None
+		long, short = READ_TOOL_DENY.get(prog, ((), None))
+		bad = next((a for a in args if denied(a, long) or (short and short.match(a))), None)
+		return f'{prog} {bad} is not read-only' if bad else None
 	if prog in ('git', 'gh'):
-		if any(w.var for w in words[1:]):
-			return f'{prog} arguments are written out, without variables'
 		return check_git(args) if prog == 'git' else check_gh(args, owner)
 	if prog in SCRIPTS:
 		return check_script(prog, args)
@@ -360,10 +373,11 @@ def check(command, owner):
 
 
 def check_path(path):
-	real = os.path.realpath(path) if path else ''
-	if real in EDITABLE:
+	# Both sides resolved: on macOS, where the tests run too, /home is a link.
+	real, pipeline = os.path.realpath(path) if path else '', os.path.realpath(PIPELINE_WORKTREE)
+	if real in map(os.path.realpath, EDITABLE):
 		return None
-	if (real == f'{PIPELINE_WORKTREE}/repos.json' or os.path.dirname(real) == f'{PIPELINE_WORKTREE}/bin') and real not in GUARDS:
+	if (real == f'{pipeline}/repos.json' or os.path.dirname(real) == f'{pipeline}/bin') and real not in map(os.path.realpath, GUARDS):
 		return None
 	return (f'files change only in {WORKTREE} (LESSONS.md, RUNBOOK.md, SHEPHERD.md, review-policy.md), in {PIPELINE_WORKTREE} '
 		f'(repos.json, and bin/ scripts other than retro-guard, pre-push, and preflight), {BODY}, and {FIX_REQUEST}')

@@ -26,8 +26,8 @@ die()     { echo "${_RED}✖${_RESET} $*" >&2; exit 1; }
 event() {
 	local step=$1 status=$2 pr=${3:-} detail=${4:-}
 	mkdir -p "$(dirname "$WPORG_EVENT_LOG")"
-	printf '{"ts":"%s","repo":"%s","step":"%s","status":"%s","pr":"%s","detail":"%s"}\n' \
-		"$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$WPORG_REPO_NAME" "$step" "$status" "$pr" "${detail//\"/\\\"}" >> "$WPORG_EVENT_LOG"
+	jq -nc --arg ts "$(date -u +%Y-%m-%dT%H:%M:%SZ)" --arg repo "$WPORG_REPO_NAME" --arg step "$step" --arg status "$status" --arg pr "$pr" --arg detail "$detail" \
+		'{ts: $ts, repo: $repo, step: $step, status: $status, pr: $pr, detail: $detail}' >> "$WPORG_EVENT_LOG"
 }
 
 # ── Repo profiles ─────────────────────────────────────────────────────────────
