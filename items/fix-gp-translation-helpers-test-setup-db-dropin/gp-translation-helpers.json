@@ -1,0 +1,5 @@
+{
+  "status": "ready",
+  "reason": "The test setup stops at a download of a database drop-in that current WordPress does not need.",
+  "updated": "2026-12-23T03:50:13Z"
+}
