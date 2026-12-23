@@ -122,16 +122,18 @@ def issue(repo, i):
 	}
 
 
-def github_issues(repo, since):
-	out = subprocess.run(
-		['gh', 'api', f'repos/{existing_pr.slug(repo)}/issues?state=open&sort=updated&direction=desc&per_page=100'],
-		capture_output=True, text=True,
-	)
-	if out.returncode != 0:
-		print(f'intake: GitHub issues for {repo} unavailable: {out.stderr.strip()}', file=sys.stderr)
+def open_issues(repo):
+	"""Every open issue and PR, most recently updated first, once each: an update between two pages repeats one."""
+	issues = existing_pr.gh_list(f'repos/{existing_pr.slug(repo)}/issues?state=open&sort=updated&direction=desc')
+	if issues is None:
+		print(f'intake: GitHub issues for {repo} unavailable', file=sys.stderr)
 		unavailable.append('issues')
-		return []
-	for i in json.loads(out.stdout):
+	return list({i['number']: i for i in issues or []}.values())
+
+
+def new_issues(repo, issues, since):
+	"""The unassigned issues filed after the baseline."""
+	for i in issues:
 		if 'pull_request' in i or i.get('assignees') or i['created_at'] <= since:
 			continue
 		if (datetime.now(timezone.utc) - parse_ts(i['created_at'])).total_seconds() < FRESH:
@@ -139,13 +141,8 @@ def github_issues(repo, since):
 		yield issue(repo, i)
 
 
-def backlog_issues(repo, since):
-	"""Open, unassigned issues filed up to the baseline, most recently updated first, each with its label names."""
-	issues = existing_pr.gh_list(f'repos/{existing_pr.slug(repo)}/issues?state=open&sort=updated&direction=desc')
-	if issues is None:
-		print(f'intake: GitHub backlog for {repo} unavailable', file=sys.stderr)
-		unavailable.append('backlog')
-		return []
+def backlog_issues(repo, issues, since):
+	"""The unassigned issues filed up to the baseline, each with its label names."""
 	for i in issues:
 		if 'pull_request' in i or i.get('assignees'):
 			continue
@@ -207,7 +204,7 @@ def take(items, n, repo, writes):
 	return listed
 
 
-def backlog(repo, conf, since, slots, writes):
+def backlog(repo, issues, conf, since, slots, writes):
 	mode = conf.get('mode', 'triage')
 	skip_labels = set(conf.get('skip_labels', []))
 	extra = {'backlog': mode}
@@ -219,7 +216,7 @@ def backlog(repo, conf, since, slots, writes):
 		extra['pr_room'] = room
 
 	ready, fresh = [], []
-	for item, labels in backlog_issues(repo, since):
+	for item, labels in backlog_issues(repo, issues, since):
 		key = item['key']
 		if claim_held(key, item['updated_at']):
 			continue
@@ -266,8 +263,9 @@ def main():
 		baseline = {'since': datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')}
 		writes.append((f'baselines/{repo}.json', baseline))
 
+	issues = open_issues(repo)
 	found = []
-	for item in list(routed_tickets(repo)) + list(github_issues(repo, baseline['since'])):
+	for item in list(routed_tickets(repo)) + list(new_issues(repo, issues, baseline['since'])):
 		if claim_held(item['key'], item['updated_at']) or decided_since(item['key'], repo, item['updated_at']):
 			continue
 		found.append(item)
@@ -277,7 +275,7 @@ def main():
 	found = [i for i in fix_requests(repo) if not claim_held(i['key'], i['updated_at']) and not decided_since(i['key'], repo, i['updated_at'])] + found
 	listed = take(found, limit, repo, writes)
 	if conf and len(listed) < limit:
-		listed += backlog(repo, conf, baseline['since'], min(conf.get('batch', limit), limit - len(listed)), writes)
+		listed += backlog(repo, issues, conf, baseline['since'], min(conf.get('batch', limit), limit - len(listed)), writes)
 
 	if writes:
 		lines = ''.join(f'{path}\t{json.dumps(data)}\n' for path, data in writes)

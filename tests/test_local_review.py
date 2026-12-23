@@ -129,6 +129,13 @@ class LocalReviewTest(unittest.TestCase):
 		self.assertEqual(out.returncode, 0, out.stderr)
 		self.assertNotIn('--tools', self.args)
 
+	def test_the_event_log_survives_any_message(self):
+		"""One line that is not JSON makes `wporg-pipeline status` fail for every PR."""
+		log, detail = os.path.join(self.dir, 'events.jsonl'), 'a "quote", a \\ and\na second line'
+		subprocess.run(['bash', '-c', 'source "$1"; event review failed 7 "$2"', '-', os.path.join(LOCAL, 'lib.sh'), detail], check=True, env={**os.environ, 'WPORG_EVENT_LOG': log})
+		with open(log) as f:
+			self.assertEqual([json.loads(line)['detail'] for line in f], [detail])
+
 	def test_a_session_that_strays_from_the_steps_fails_the_run(self):
 		"""The steps are instructions, and what comes out of them is tested and pushed without anyone looking."""
 		self.assertIn("rewrote the PR's own commits", self.review('me', 'git commit -q --amend -m "Rewritten"').stderr)

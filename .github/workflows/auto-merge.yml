@@ -37,8 +37,8 @@ jobs:
           for n in $(gh api --paginate "repos/$GH_REPO/pulls?state=open&per_page=100" --jq '.[].number'); do
             pr=$(gh api "repos/$GH_REPO/pulls/$n")
             head=$(jq -r .head.sha <<<"$pr")
-            # Pull requests from forks never auto-merge, and a draft waits until it is marked ready.
-            if [[ $(jq -r '.draft or .head.repo.full_name != env.GH_REPO' <<<"$pr") == true ]]; then
+            # Pull requests from forks or to another branch than trunk never auto-merge, and a draft waits until it is marked ready.
+            if [[ $(jq -r '.draft or .head.repo.full_name != env.GH_REPO or .base.ref != "trunk"' <<<"$pr") == true ]]; then
               continue
             fi
             # Names are compared whole, as JSON strings, so no name can split into allowed ones. A rename lists both
