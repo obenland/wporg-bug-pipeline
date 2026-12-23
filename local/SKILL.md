@@ -53,7 +53,7 @@ The PR title becomes the first line of the SVN commit message, so it says why th
 ## Reading the pipeline
 
 - `run` and `sweep` first update the checkout to `trunk`, so they use the current scripts, repo profiles, and review policy. When it is on another branch that has diverged, they warn and use it as it is.
-- The review waits for the second reviewer, at most 15 minutes for each one it tries, and goes on without it. Someone else's PR only ever goes to Antigravity, with file access denied. "No second reviewer answered" in a review file usually means a login expired: `agy login`, or `codex logout` and then `codex login`.
+- The review waits for the second reviewer, at most 8 minutes for each one it tries, and goes on without it; the verdict then says why. Someone else's PR only ever goes to Antigravity, with file access denied. `agy usage` shows whether Antigravity is signed in and what is left of its allowance; to sign in, run `agy`. For Codex, run `codex logout` and then `codex login`; its `codex login status` says logged in even when the login has expired.
 
 - `wporg-pipeline status [PR]` summarizes the event log in `~/.cache/wporg-pipeline/events.jsonl`.
 - `wporg-pipeline sweep` runs every open PR of yours, across the profiled repos, whose head changed since its last run, then runs `wporg-worktree prune` on each repo.

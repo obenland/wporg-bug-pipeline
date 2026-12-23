@@ -83,14 +83,17 @@ locked() { [[ $trust != own && -z $trusted ]]; }
 # sandbox stops writes and network, not reads, so it only reviews your own.
 ask_agy() {
 	local settings out
+	# Signed out, a prompt opens the browser and waits; this fails at once and says so.
+	out=$(timeout 30 agy usage < /dev/null 2>&1) || { echo "agy: ${out:-no answer to agy usage}" | tail -1 > "$brief/second-problem"; return 1; }
 	settings=$(jq -nc --arg dir "$1" --arg blind "$(locked && echo 1)" '{permissions: {
 		allow: (if $blind == "" then ["read_file(\($dir))"] else [] end),
 		deny: (["command(*)", "write_file(*)", "read_url(*)", "mcp(*)"] + (if $blind == "" then [] else ["read_file(*)"] end))}}')
-	out=$(cd "$1" && timeout 900 agy -p "$2" --model "$WPORG_AGY_MODEL" --settings "$settings" --output-format json < /dev/null) || return 1
+	out=$(cd "$1" && timeout 480 agy -p "$2" --model "$WPORG_AGY_MODEL" --settings "$settings" --output-format json < /dev/null) || return 1
 	jq -er 'select(.status == "SUCCESS") | .response | select(test("\\S"))' <<< "$out"
 }
 ask_codex() {
-	timeout 900 codex exec --sandbox read-only --ephemeral --skip-git-repo-check -c 'web_search="disabled"' -C "$1" - <<< "$2" | grep .
+	# Not "codex login status": it says logged in when the login has expired.
+	timeout 480 codex exec --sandbox read-only --ephemeral --skip-git-repo-check -c 'web_search="disabled"' -C "$1" - <<< "$2" | grep .
 }
 
 # second_review — the second reviewer's findings on the PR, under a heading that names it, or a line that there are none.
@@ -110,9 +113,10 @@ second_review() {
 			printf '### Second reviewer (%s)\n\n%s\n' "$tool" "$findings"
 			return 0
 		fi
-		warn "No review from $tool: it is signed out, or took over 15 minutes."
+		[[ -s $brief/second-problem ]] || echo "$tool failed or took over 8 minutes" > "$brief/second-problem"
+		warn "No second review from $tool."
 	done
-	event second-review failed "$pr"
+	event second-review failed "$pr" "$(cat "$brief/second-problem")"
 	echo "No second reviewer answered."
 }
 
@@ -142,7 +146,7 @@ commit_edits() {
 	git -C "$path" diff --cached --quiet && return 0
 	subject=$(sed -n 's/^Commit subject: //p' <<< "$1" | tail -1 | tr -d '\r')
 	[[ -n $subject ]] || { git -C "$path" reset -q; die "The session changed files but named no commit subject; changes left unstaged in $path."; }
-	git -C "$path" commit -q -m "$subject"
+	GIT_COMMITTER_NAME="$committer" git -C "$path" commit -q -m "$subject"
 }
 
 # What every subagent has to know, as files: they do not see the session's own instructions.
@@ -150,6 +154,10 @@ brief=$(cd -P "$(mktemp -d -t wporg-brief.XXXXXX)" && pwd)
 trap 'rm -rf "$brief"' EXIT
 printf '%s\n\n%s\n' "$context" "$policy" > "$brief/instructions.md"
 printf '%s\n' "$diff" > "$brief/pr.diff"
+
+# Commits made here carry this committer, which tells them from ones you make in the worktree meanwhile.
+committer="$(git -C "$path" config user.name) (wporg-review)"
+branch=$(git -C "$path" branch --show-current)
 
 event review start "$pr" "${head:0:10}"
 second=$(second_review)
@@ -168,8 +176,8 @@ prompt+="Your reply is the record of the review, in Markdown: for each round a '
 
 log "Reviewing $WPORG_GH_REPO#$pr at ${head:0:10} in $path$(locked && echo " (no shell: someone else's PR)")…"
 mapfile -t permissions < <(session_args)
-# The deny rules only match "git push" as written, so git itself is given nowhere to push to.
-out=$(cd "$path" && GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=url.push-disabled://.pushInsteadOf GIT_CONFIG_VALUE_0="" claude -p --output-format json --model "$WPORG_MODEL" --effort high "${permissions[@]}" \
+# The deny rules only match "git push" as written, so "git -C <path> push" and the like find no remote to push to.
+out=$(cd "$path" && GIT_COMMITTER_NAME="$committer" GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=url.push-disabled://.pushInsteadOf GIT_CONFIG_VALUE_0="" claude -p --output-format json --model "$WPORG_MODEL" --effort high "${permissions[@]}" \
 	--append-system-prompt "$context"$'\n\n'"$policy" <<< "$prompt") || true
 if [[ $(jq -r '.is_error' <<< "$out" 2>/dev/null) != false ]]; then
 	jq -r '.result // empty' <<< "$out" >&2 || true
@@ -184,6 +192,7 @@ echo "  [turns=$(jq -r '.num_turns' <<< "$out") cost=\$$(jq -r '.total_cost_usd 
 	echo
 	echo "- head: $head"
 	echo "- reviewed: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+	[[ ! -s $brief/second-problem ]] || echo "- second reviewer: $(cat "$brief/second-problem")"
 	echo
 	sed '/^Commit subject: /d' <<< "$report"
 } > "$review_file"
@@ -194,8 +203,10 @@ done
 ! locked || commit_edits "$report"
 
 # The steps are instructions, so check what they left behind before anything is tested or pushed.
+[[ $(git -C "$path" branch --show-current) == "$branch" ]] || die "The session left $path on another branch than $branch."
 clean_tree || die "The session left uncommitted changes in $path."
 git -C "$path" merge-base --is-ancestor "$head" HEAD || die "The session rewrote the PR's own commits; $path was at $head."
+! git -C "$path" log --format=%cn "$head..HEAD" | grep -qvxF "$committer" || die "$path has commits the review did not make. Push them, then rerun."
 fixes=$(git -C "$path" rev-list --count "$head..HEAD")
 (( fixes <= 1 )) || warn "The session made $fixes fix commits instead of one."
 event review ok "$pr" "$fixes fix commit(s)"

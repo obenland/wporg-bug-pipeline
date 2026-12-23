@@ -30,6 +30,13 @@ sh -c "$FAKE_WORK" >&2
 jq -n --arg r "$FAKE_REPORT" '{is_error: false, result: $r, num_turns: 1, total_cost_usd: 0}'
 """
 
+# Signed out, as Antigravity answers then.
+FAKE_AGY = """#!/bin/sh
+[ "$1" != usage ] && touch "$FAKE_ARGS.agy"
+echo "Error: Please sign in to view account usage. Launch the CLI without arguments to sign in."
+exit 1
+"""
+
 
 class LocalReviewTest(unittest.TestCase):
 	def setUp(self):
@@ -40,7 +47,7 @@ class LocalReviewTest(unittest.TestCase):
 		os.makedirs(self.bin)
 		# The checks a profile lists are not what is tested here, so the tools they call only say yes or no.
 		checks = '#!/bin/sh\nexit "${FAKE_CHECKS:-0}"\n'
-		stubs = {'gh': FAKE_GH, 'claude': FAKE_CLAUDE, 'docker': '#!/bin/sh\n', **dict.fromkeys(('npm', 'npx', 'composer', 'yarn'), checks)}
+		stubs = {'gh': FAKE_GH, 'claude': FAKE_CLAUDE, 'docker': '#!/bin/sh\n', 'agy': FAKE_AGY, **dict.fromkeys(('npm', 'npx', 'composer', 'yarn'), checks)}
 		for name, body in stubs.items():
 			with open(os.path.join(self.bin, name), 'w') as f:
 				f.write(body)
@@ -73,13 +80,13 @@ class LocalReviewTest(unittest.TestCase):
 		git(self.repo, 'commit', '-q', '-m', subject)
 		return git(self.repo, 'rev-parse', 'HEAD').strip()
 
-	def review(self, author, work, report=REPORT, command=('wporg-review', '7'), checks='0'):
+	def review(self, author, work, report=REPORT, command=('wporg-review', '7'), checks='0', second='none'):
 		pr = os.path.join(self.dir, 'pr.json')
 		with open(pr, 'w') as f:
 			json.dump({'headRefName': 'fix/thing', 'headRefOid': self.head, 'headRepository': {'name': 'wporg-make'},
 				'headRepositoryOwner': {'login': 'WordPress'}, 'author': {'login': author}, 'state': 'OPEN', 'isDraft': False}, f)
 		out = subprocess.run([os.path.join(LOCAL, command[0]), '--repo', 'wporg-make', *command[1:]], capture_output=True, text=True, env={
-			**os.environ, 'HOME': self.dir, 'PATH': self.bin + os.pathsep + os.environ['PATH'], 'WPORG_SECOND': 'none', 'WPORG_STATE_DIR': self.state.dir,
+			**os.environ, 'HOME': self.dir, 'PATH': self.bin + os.pathsep + os.environ['PATH'], 'WPORG_SECOND': second, 'WPORG_STATE_DIR': self.state.dir,
 			'WPORG_CODE_DIR': os.path.join(self.dir, 'code'), 'FAKE_PR': pr, 'FAKE_ARGS': os.path.join(self.dir, 'args'),
 			'FAKE_WORK': work, 'FAKE_REPORT': report, 'FAKE_CHECKS': checks, 'WPORG_PIPELINE_UPDATED': '1'})
 		with open(os.path.join(self.dir, 'args')) as f:
@@ -149,6 +156,33 @@ class LocalReviewTest(unittest.TestCase):
 		out = self.review('me', 'true', command=('wporg-pipeline', 'run', '7'))
 		self.assertIn('has commits that are not in the PR; push them', out.stdout, out.stderr)
 		self.assertFalse(self.pushed())
+
+	def test_a_commit_you_make_during_a_run_is_not_pushed(self):
+		"""The run goes on in the background, in the worktree you may be working in."""
+		mine = 'env -u GIT_COMMITTER_NAME git commit -q --allow-empty -m Mine'
+		fix = 'git commit -q --allow-empty -m "Fix the thing"'
+		run = ('wporg-pipeline', 'run', '7')
+		out = self.review('me', f'{fix}; {mine}', command=run)
+		self.assertIn('has commits the review did not make', out.stderr)
+		self.assertFalse(self.pushed())
+		tree = os.path.join(self.dir, 'code', 'wporg-make-fix-thing')
+		git(tree, 'reset', '-q', '--hard', self.head)
+		# The first check of the profile stands in for the time the checks take.
+		with open(os.path.join(self.bin, 'composer'), 'w') as f:
+			f.write(f'#!/bin/sh\ngit -C "{tree}" commit -q --allow-empty -m Mine\n')
+		self.review('me', fix, command=run)
+		self.assertEqual(git(self.repo, 'log', '-1', '--format=%s', git(self.repo, 'ls-remote', 'origin', 'refs/heads/fix/thing').split()[0]).strip(), 'Fix the thing')
+
+	def test_a_fix_on_another_branch_is_not_reported_as_pushed(self):
+		"""Pushing the unchanged PR branch succeeds, and the fix would be lost behind a good verdict."""
+		out = self.review('me', 'git checkout -qb other; git commit -q --allow-empty -m Fix', command=('wporg-pipeline', 'run', '7'))
+		self.assertIn('on another branch', out.stderr)
+
+	def test_a_second_reviewer_that_is_signed_out_is_named_in_the_verdict(self):
+		"""Otherwise it goes missing from every review unnoticed, and a prompt would open the browser and wait."""
+		out = self.review('me', 'true', command=('wporg-pipeline', 'run', '7'), second='agy')
+		self.assertIn('(second reviewer: agy: Error: Please sign in', out.stdout, out.stderr)
+		self.assertFalse(os.path.exists(os.path.join(self.dir, 'args.agy')))
 
 	def pushed(self):
 		return git(self.repo, 'ls-remote', 'origin', 'refs/heads/fix/thing').split()[0] != self.head
