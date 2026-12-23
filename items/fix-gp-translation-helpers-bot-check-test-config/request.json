@@ -1,0 +1,8 @@
+{
+  "title": "Tests: Keep CI from failing when a bot check replaces the test config",
+  "problem": "bin/install-wp-tests.sh fetches wp-tests-config-sample.php from develop.svn.wordpress.org with curl and a browser user agent. The server sometimes answers with a \"Checking your browser...\" page, which is saved as wp-tests-config.php, and every PHPUnit job then stops at its first line. All four jobs of https://github.com/GlotPress/gp-translation-helpers/actions/runs/51245763074 show it.",
+  "fix": "Fetch the file with svn export in install_test_suite(), like the includes and data directories next to it. svn export of the same URL returned the real file. tests/phpunit/bin/install-wp-tests.sh has the same line.",
+  "repo": "gp-translation-helpers",
+  "from": "worker",
+  "updated": "2026-12-23T04:20:29Z"
+}
