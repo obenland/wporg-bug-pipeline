@@ -1,6 +1,7 @@
 {
   "status": "needs-decision",
-  "reason": "Feature proposal for a curated canonical-plugins browse section in the Plugin Directory and API, tied to the open Core #66956; only change since last triage is the type set to feature request, with no maintainer endorsement or defined membership.",
+  "reason": "Feature request for a curated canonical-plugins browse section in the Plugin Directory and API, tied to Core #66956; nothing new in the thread since the last triage except a bot comment, and no maintainer endorsement or defined membership.",
   "question": "Should the Plugin Directory add a curated canonical plugins browse section (and query_plugins browse value) for Core #66956, and if so who decides which plugins belong in it and by what criteria?",
-  "updated": "2026-12-07T20:11:33Z"
+  "recommendation": "Accept a smaller version once Core has agreed to the tab in #66956 and the Plugins Team has published criteria: one new plugin_section term with its browse page and API value, with members assigned in wp-admin rather than in code, and no regrouping of search results, because the directory should support a settled Core feature but not get ahead of one that is only proposed.",
+  "updated": "2026-12-23T20:12:22Z"
 }
