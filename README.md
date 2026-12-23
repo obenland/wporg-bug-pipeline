@@ -43,7 +43,7 @@ Nothing here merges, commits to SVN, comments on tickets, or touches the dotorg 
 
 ## Local pipeline
 
-`local/` is the same review loop for a developer's own machine: a Claude Code skill and the scripts it calls, which review a PR, triage the findings, run the checks, and push the fix. They read this repo's `repos.json`, `review-policy.md`, and `bin/check`, and update this checkout to `trunk` before each run. See [local/SKILL.md](local/SKILL.md). To install, link it into your skills folder and put its scripts on your `PATH`:
+`local/` starts the same pipeline on a developer's own machine: a Claude Code skill and the scripts it calls. They add what a machine with a person's own work on it needs: a worktree per PR, rebasing, starting Docker, a second reviewer, and no shell for someone else's code. The review rounds (`review-policy.md`), the checks (`bin/check`), and the follow-up on an open PR (the shepherd) are the cloud's. Each run first updates this checkout to `trunk`. See [local/SKILL.md](local/SKILL.md). To install, link it into your skills folder and put its scripts on your `PATH`:
 
 ```
 ln -s ~/Documents/code/wporg-bug-pipeline/local ~/.claude/skills/dotorg
