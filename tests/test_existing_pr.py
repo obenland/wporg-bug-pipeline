@@ -35,5 +35,15 @@ class PrStateTest(unittest.TestCase):
 		self.assertEqual(self.state([{'event': 'closed', 'commit_id': 'abc123'}], 'https://github.com/WordPress/wporg-developer/pull/1'), 'closed')
 
 
+class OwnerTest(unittest.TestCase):
+	def test_a_repo_outside_the_wordpress_organization_is_read_there(self):
+		"""Under WordPress/ its issues and PRs do not exist, so every closed or contested item would look free to take."""
+		with mock.patch.object(existing_pr, 'gh', return_value={'state': 'closed', 'html_url': 'u'}) as gh:
+			self.assertEqual(existing_pr.for_key('gh-gp-translation-helpers-216'), ('closed', 'u'))
+			gh.assert_called_once_with('repos/GlotPress/gp-translation-helpers/issues/216')
+			gh.return_value = {'state': 'open'}
+			self.assertEqual(existing_pr.pr_state('https://github.com/GlotPress/gp-translation-helpers/pull/258'), 'open')
+
+
 if __name__ == '__main__':
 	unittest.main()

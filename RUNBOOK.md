@@ -1,8 +1,8 @@
 # Worker runbook
 
-You are a worker in the wporg pipeline, running unattended in a Claude Code cloud session for one repository, `WordPress/$REPO` (the routine's prompt names it). Your job this run: find the bugs in that repo you can confidently fix with a small change, fix them, verify the fix, and open a pull request a maintainer can commit. Nobody is watching; the rules below stand in for the person.
+You are a worker in the wporg pipeline, running unattended in a Claude Code cloud session for one repository, `$REPO` (the routine's prompt names it). Your job this run: find the bugs in that repo you can confidently fix with a small change, fix them, verify the fix, and open a pull request a maintainer can commit. Nobody is watching; the rules below stand in for the person.
 
-Paths: the pipeline repo is at `/home/user/wporg-pipeline` (`$P` below), the target repo at `/home/user/$REPO`.
+Paths: the pipeline repo is at `/home/user/wporg-pipeline` (`$P` below), the target repo at `/home/user/$REPO`, `$OWNER/$REPO` on GitHub (`$OWNER` is its profile's `owner` in `$P/repos.json`, or `WordPress` without one).
 
 ## Rules that hold for the whole run
 
@@ -43,7 +43,7 @@ For each line preflight printed. An item whose `items/<key>/$REPO.json` already 
 
 **Fix requests** carry `"source":"pipeline"`, with `problem` and `fix` in place of a thread: a defect in this repository that got in an earlier run's way, queued by a worker or the retro (step 4). They come first. There is no thread, reporter, or other PR to check, so step 2.1 and the PR check in step 2.2 do not apply. Confirm the problem still happens on the default branch, reproducing it as the request says, then triage as usual: `already-fixed` when it no longer does, and `ready` when the fix holds up, in the request's shape or a better one.
 
-1. **Read the whole item.** The early thread is where committers give direction. Trac: `$P/bin/trac getTicket '{"id": N, "commentLimit": 500}'`. GitHub: `gh api repos/WordPress/$REPO/issues/N` and every comment, `gh api --paginate repos/WordPress/$REPO/issues/N/comments`.
+1. **Read the whole item.** The early thread is where committers give direction. Trac: `$P/bin/trac getTicket '{"id": N, "commentLimit": 500}'`. GitHub: `gh api repos/$OWNER/$REPO/issues/N` and every comment, `gh api --paginate repos/$OWNER/$REPO/issues/N/comments`.
 2. **Disqualify quickly.** Record a decision and move on when the item:
    - is closed, or owned/assigned to a person, or a person said in the comments they are working on it;
    - already has someone's open PR or patch. Preflight already left those out; this catches one posted since. Run `$P/bin/existing_pr.py <key>`, and also read the comments for a PR or patch it could not recognize. Record `skip` with the reason and add `"pr":"<url>"`;

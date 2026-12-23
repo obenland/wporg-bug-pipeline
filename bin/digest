@@ -37,7 +37,7 @@ def url(key):
 	if key.startswith('trac-'):
 		return f'https://meta.trac.wordpress.org/ticket/{key[5:]}'
 	m = GH_KEY.match(key)
-	return f'https://github.com/WordPress/{m.group(1)}/issues/{m.group(2)}' if m else key
+	return f'https://github.com/{existing_pr.slug(m.group(1))}/issues/{m.group(2)}' if m else key
 
 
 def outcome(claim):

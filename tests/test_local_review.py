@@ -80,12 +80,13 @@ class LocalReviewTest(unittest.TestCase):
 		git(self.repo, 'commit', '-q', '-m', subject)
 		return git(self.repo, 'rev-parse', 'HEAD').strip()
 
-	def review(self, author, work, report=REPORT, command=('wporg-review', '7'), checks='0', second='none'):
+	def review(self, author, work, report=REPORT, command=('wporg-review', '7'), checks='0', second='none', slug='WordPress/wporg-make'):
+		owner, repo = slug.split('/')
 		pr = os.path.join(self.dir, 'pr.json')
 		with open(pr, 'w') as f:
-			json.dump({'headRefName': 'fix/thing', 'headRefOid': self.head, 'headRepository': {'name': 'wporg-make'},
-				'headRepositoryOwner': {'login': 'WordPress'}, 'author': {'login': author}, 'state': 'OPEN', 'isDraft': False}, f)
-		out = subprocess.run([os.path.join(LOCAL, command[0]), '--repo', 'wporg-make', *command[1:]], capture_output=True, text=True, env={
+			json.dump({'headRefName': 'fix/thing', 'headRefOid': self.head, 'headRepository': {'name': repo},
+				'headRepositoryOwner': {'login': owner}, 'author': {'login': author}, 'state': 'OPEN', 'isDraft': False}, f)
+		out = subprocess.run([os.path.join(LOCAL, command[0]), '--repo', repo, *command[1:]], capture_output=True, text=True, env={
 			**os.environ, 'HOME': self.dir, 'PATH': self.bin + os.pathsep + os.environ['PATH'], 'WPORG_SECOND': second, 'WPORG_STATE_DIR': self.state.dir,
 			'WPORG_CODE_DIR': os.path.join(self.dir, 'code'), 'FAKE_PR': pr, 'FAKE_ARGS': os.path.join(self.dir, 'args'),
 			'FAKE_WORK': work, 'FAKE_REPORT': report, 'FAKE_CHECKS': checks, 'WPORG_PIPELINE_UPDATED': '1'})
@@ -114,6 +115,19 @@ class LocalReviewTest(unittest.TestCase):
 		self.assertNotIn('--tools', self.args)
 		deny = json.loads(self.args[self.args.index('--settings') + 1])['permissions']['deny']
 		self.assertLessEqual({'Bash(git push:*)', 'Bash(gh api:*)', 'Bash(curl:*)', 'WebFetch'}, set(deny))
+
+	def test_your_own_pr_outside_the_wordpress_organization_is_yours(self):
+		"""Taken for a stranger's, it would be reviewed without a shell and its fixes never pushed."""
+		slug = 'GlotPress/gp-translation-helpers'
+		origin, repo = os.path.join(self.dir, 'github.com', slug), os.path.join(self.dir, 'code', 'gp-translation-helpers')
+		os.makedirs(os.path.dirname(origin))
+		os.rename(os.path.join(self.dir, 'github.com', 'WordPress', 'wporg-make'), origin)
+		os.rename(self.repo, repo)
+		git(repo, 'remote', 'set-url', 'origin', origin)
+		git(repo, 'push', '-q', 'origin', 'trunk:main')
+		out = self.review('me', ':', slug=slug)
+		self.assertEqual(out.returncode, 0, out.stderr)
+		self.assertNotIn('--tools', self.args)
 
 	def test_a_session_that_strays_from_the_steps_fails_the_run(self):
 		"""The steps are instructions, and what comes out of them is tested and pushed without anyone looking."""

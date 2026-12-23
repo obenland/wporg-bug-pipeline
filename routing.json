@@ -26,7 +26,7 @@
 		"Theme Directory":                      ["wordpress.org:wordpress.org/public_html/wp-content/plugins/theme-directory", "wporg-theme-directory"],
 		"Theme Review":                         ["wordpress.org:wordpress.org/public_html/wp-content/plugins/theme-directory"],
 		"Trac":                                 ["wordpress.org:trac.wordpress.org", "wordpress.org:wordpress.org/public_html/wp-content/plugins/trac-notifications"],
-		"Translate Site & Plugins":             ["wordpress.org:wordpress.org/public_html/wp-content/plugins"],
+		"Translate Site & Plugins":             ["wordpress.org:wordpress.org/public_html/wp-content/plugins", "gp-translation-helpers", "wporg-gp-engagement"],
 		"WordCamp Site & Plugins":              ["wordcamp.org"],
 		"WordPress.org Site":                   ["wporg-main-2022", "wporg-mu-plugins", "wporg-parent-2021", "wordpress.org:wordpress.org/public_html"],
 		"WordPress.tv":                         ["wordpress.org:wordpress.tv"],

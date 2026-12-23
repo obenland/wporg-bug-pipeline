@@ -22,6 +22,8 @@ import time
 import urllib.error
 import urllib.request
 
+import existing_pr
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MARKER = '<!-- props-bot -->'
 # The shepherd skips comments carrying this, so the pipeline's own commands do not count as review activity.
@@ -84,7 +86,7 @@ def main():
 	mode = config['repos'].get(repo, {}).get('props')
 	if mode not in ('bot', 'line'):
 		sys.exit(f'props: no props mode for {repo} in repos.json')
-	path = f"repos/{config['owner']}/{repo}/issues/{pr}"
+	path = f'repos/{existing_pr.slug(repo)}/issues/{pr}'
 
 	names = []
 	for u in users:
@@ -95,14 +97,14 @@ def main():
 			names.append(u)
 
 	if mode == 'line':
-		pull = gh(f"repos/{config['owner']}/{repo}/pulls/{pr}")
+		pull = gh(f'repos/{existing_pr.slug(repo)}/pulls/{pr}')
 		line = f"Props {', '.join(n.removeprefix('gh:') for n in names)}."
 		body = pull.get('body') or ''
 		if line not in body:
 			lines = body.splitlines()
 			at = next((i for i, l in enumerate(lines) if l.startswith('<sub>')), len(lines))
 			lines[at:at] = [line, '']
-			gh('-X', 'PATCH', f"repos/{config['owner']}/{repo}/pulls/{pr}", '--input', '-', body=json.dumps({'body': '\n'.join(lines)}))
+			gh('-X', 'PATCH', f'repos/{existing_pr.slug(repo)}/pulls/{pr}', '--input', '-', body=json.dumps({'body': '\n'.join(lines)}))
 		print(json.dumps({'props': names, 'props_verified': None}))
 		return
 

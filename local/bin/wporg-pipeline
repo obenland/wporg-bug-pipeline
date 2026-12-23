@@ -302,12 +302,12 @@ cmd_sweep() {
 	if [[ -n $repo_name ]]; then
 		repos=$WPORG_REPO_NAME
 	else
-		repos=$(comm -12 <(gh search prs --author @me --state open --owner WordPress --limit 1000 --json repository --jq '.[].repository.name' | sort -u) <(profiled_repos | sort))
+		repos=$(comm -12 <(gh search prs --author @me --state open --owner "$(jq -r '[.owner, (.repos[].owner // empty)] | unique | join(",")' "$WPORG_PIPELINE_DIR/repos.json")" --limit 1000 --json repository --jq '.[].repository.name' | sort -u) <(profiled_repos | sort))
 	fi
 	local checked=0 queue=() me
 	me=$(gh api user --jq .login)
 	for r in $repos; do
-		list=$(gh api --paginate "repos/WordPress/$r/pulls?state=open&per_page=100" 2>/dev/null | jq -r --arg me "$me" '.[] | select(.user.login == $me and (.draft | not)) | "\(.number) \(.head.sha)"' || true)
+		list=$(gh api --paginate "repos/$(gh_repo "$r")/pulls?state=open&per_page=100" 2>/dev/null | jq -r --arg me "$me" '.[] | select(.user.login == $me and (.draft | not)) | "\(.number) \(.head.sha)"' || true)
 		while read -r n head; do
 			[[ $n =~ ^[0-9]+$ && $head =~ ^[0-9a-f]{40}$ ]] || continue
 			checked=$(( checked + 1 ))
@@ -327,7 +327,7 @@ cmd_sweep() {
 	for entry in "${queue[@]+"${queue[@]}"}"; do
 		read -r r n <<< "$entry"
 		while (( PARALLEL > 0 && $(jobs -rp | wc -l) >= PARALLEL )); do sleep 10; done
-		log "Sweep: WordPress/$r#$n has a new head; starting (log: $RUN_LOGS/run-$r-$n.log)."
+		log "Sweep: $(gh_repo "$r")#$n has a new head; starting (log: $RUN_LOGS/run-$r-$n.log)."
 		"$BIN/wporg-pipeline" --repo "$r" run "$n" < /dev/null > "$RUN_LOGS/run-$r-$n.log" 2>&1 &
 		pids[$!]="$r-$n"
 	done

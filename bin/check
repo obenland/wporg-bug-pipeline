@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# check <repo> [<checkout> [options]] — run what CI runs on a PR to WordPress/<repo>, from the repo's profile in repos.json.
+# check <repo> [<checkout> [options]] — run what CI runs on a PR to <repo>, from the repo's profile in repos.json.
 #
 # wordpress.org's suites depend on the files a branch changes, so it delegates to bin/test-wordpress-org, which
 # takes the options. Elsewhere the only option is --list, which prints the checks without running them.

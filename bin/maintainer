@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# maintainer <repo> <login> — exit 0 when <login> can push to WordPress/<repo>, the people who could
+# maintainer <repo> <login> — exit 0 when <login> can push to <repo>, the people who could
 # merge the PR anyway. Org membership is not enough: the WordPress org is far larger than the
 # people who maintain any one wporg repository.
 #
@@ -11,8 +11,9 @@
 set -euo pipefail
 [[ $# == 2 ]] || { echo "Usage: maintainer <repo> <login>" >&2; exit 2; }
 repo=$1 login=$2
+slug=$(jq -r --arg r "$repo" '(.repos[$r].owner // .owner) + "/" + $r' "$(dirname "${BASH_SOURCE[0]}")/../repos.json")
 
-if perm=$(gh api "repos/WordPress/$repo/collaborators/$login/permission" --jq .permission 2>/dev/null); then
+if perm=$(gh api "repos/$slug/collaborators/$login/permission" --jq .permission 2>/dev/null); then
 	[[ $perm == admin || $perm == maintain || $perm == write ]]
 	exit
 fi
@@ -29,7 +30,7 @@ fi
 
 mergers=""
 for page in {1..10}; do
-	events=$(gh api "repos/WordPress/$repo/issues/events?per_page=100&page=$page") || { echo "maintainer: could not read $repo's events" >&2; exit 2; }
+	events=$(gh api "repos/$slug/issues/events?per_page=100&page=$page") || { echo "maintainer: could not read $repo's events" >&2; exit 2; }
 	mergers+=$(jq -r '.[] | select(.event == "merged") | .actor.login' <<<"$events")$'\n'
 	grep -qixF -- "$login" <<<"$mergers" && exit 0
 	[[ $(jq length <<<"$events") == 100 ]] || break
