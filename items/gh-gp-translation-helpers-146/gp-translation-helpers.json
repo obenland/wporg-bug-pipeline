@@ -1,0 +1,6 @@
+{
+  "status": "already-fixed",
+  "reason": "A comment from the Discussion tab is saved and shown to its author right away, also on a string without earlier comments and while it waits for moderation.",
+  "evidence": "Checked on the current code: a question from a new user on an untranslated string came back in the refreshed discussion. A maintainer reported in the thread that it worked for them too.",
+  "updated": "2026-12-23T04:18:59Z"
+}
