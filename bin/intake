@@ -14,7 +14,8 @@
 #
 # With the repo's `backlog` enabled in repos.json, the slots new items leave fill with open issues
 # filed before the baseline, most recently updated first. Their lines carry "backlog": <mode>. An
-# issue with one of the profile's skip_labels is recorded skip "out of scope" here, with no model run.
+# issue with one of the profile's skip_labels is recorded skip "out of scope" here, with no model run,
+# unless Matt took part in it (bin/matt.py). An open item he took part in is not skipped for a PR or patch either.
 # In triage mode a ready backlog item stays decided. In fix mode it comes back to be fixed while the
 # repo has fewer than max_open_prs open claude/* PRs; its line carries "pr_room", the PRs left under the cap.
 # The run's limit is the backlog's batch, or 8 without one.
@@ -31,6 +32,7 @@ from datetime import datetime, timezone
 
 import existing_pr
 import fix_request
+import matt
 
 BIN = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(BIN)
@@ -185,13 +187,17 @@ def fix_requests(repo):
 
 
 def take(items, n, repo, writes):
-	"""The first n items nobody else has an open PR or patch for; the ones passed over are recorded as skipped."""
+	"""The first n items nobody else has an open PR or patch for, or Matt took part in; the ones passed over are recorded as skipped."""
 	listed = []
 	for item in items:
 		if len(listed) >= n:
 			break
 		other = existing_pr.for_key(item['key'])
-		if other:
+		his = other and other[0] != 'closed' and matt.took_part(item['key'])
+		if other and his is None:
+			unavailable.append('issues')
+			continue
+		if other and not his:
 			decision = {'status': 'skip', 'reason': other[0]}
 			if other[0] != 'closed':
 				decision['pr'] = other[1]
@@ -218,9 +224,18 @@ def backlog(repo, conf, since, slots, writes):
 		if claim_held(key, item['updated_at']):
 			continue
 		if labels & skip_labels and unanswered(item, repo):
-			if not decided_since(key, repo, item['updated_at'], fixable=False):
-				writes.append((f'items/{key}/{repo}.json', {'status': 'skip', 'reason': 'out of scope'}))
-			continue
+			if decided_since(key, repo, item['updated_at'], fixable=room > 0):
+				continue
+			his = matt.took_part(key)
+			# An unreadable issue could be his; without a record, the next run tries again.
+			if his is None:
+				unavailable.append('issues')
+				continue
+			if not his:
+				# A label added after the item was found ready holds it, but does not undo that decision.
+				if not decided_since(key, repo, item['updated_at'], fixable=False):
+					writes.append((f'items/{key}/{repo}.json', {'status': 'skip', 'reason': 'out of scope'}))
+				continue
 		if decided_since(key, repo, item['updated_at'], fixable=room > 0):
 			continue
 		d = read(f'items/{key}/{repo}.json')
