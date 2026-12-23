@@ -1,0 +1,7 @@
+{
+  "status": "needs-decision",
+  "reason": "A maintainer proposed an Add feedback button but was unsure about the number of buttons.",
+  "question": "Should a current translation get an Add feedback button that saves the feedback without changing its status?",
+  "recommendation": "Yes, shown only once feedback is entered, as the maintainer proposed, because giving feedback now always removes a current translation.",
+  "updated": "2026-12-23T04:18:23Z"
+}

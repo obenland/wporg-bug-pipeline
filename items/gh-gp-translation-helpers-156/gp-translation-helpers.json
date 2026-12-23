@@ -1,0 +1,6 @@
+{
+  "status": "needs-decision",
+  "reason": "The generated glossary message is fixed English text, and which language it should use is a product choice.",
+  "question": "Should the generated glossary message in the feedback form be written in the language of the locale instead of English?",
+  "updated": "2026-12-23T04:18:23Z"
+}

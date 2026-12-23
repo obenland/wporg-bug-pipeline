@@ -1,0 +1,6 @@
+{
+  "status": "already-fixed",
+  "reason": "The discussion page of a locale links the string's translations, and the missing translation when there is none, to the string in the project.",
+  "evidence": "templates/original-permalink.php since 3ce39c7; seen live on https://translate.wordpress.org/projects/wp-plugins/supportcandy/stable/14176672/nl/default/",
+  "updated": "2026-12-23T04:18:23Z"
+}

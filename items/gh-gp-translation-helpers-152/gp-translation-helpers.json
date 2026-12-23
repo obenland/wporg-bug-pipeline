@@ -1,0 +1,6 @@
+{
+  "status": "already-fixed",
+  "reason": "GlotPress refuses a suggestion identical to one with changes requested, both in the editor and on import.",
+  "evidence": "https://github.com/GlotPress/GlotPress/pull/2155 (merged 2026-11-09)",
+  "updated": "2026-12-23T04:18:23Z"
+}

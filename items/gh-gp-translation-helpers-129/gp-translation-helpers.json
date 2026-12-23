@@ -1,0 +1,7 @@
+{
+  "status": "needs-decision",
+  "reason": "Feedback always turns a rejection into changes requested; whether to offer both is a workflow choice.",
+  "question": "Should validators be able to reject a translation with feedback without setting it to changes requested, for example when a correct current translation exists?",
+  "recommendation": "Yes, as a separate Reject button that stays visible once feedback is entered, because changes requested asks for work nobody needs when a correct translation exists.",
+  "updated": "2026-12-23T04:18:23Z"
+}

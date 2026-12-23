@@ -1,0 +1,6 @@
+{
+  "status": "already-fixed",
+  "reason": "The status links above the translations include Changes requested with its count.",
+  "evidence": "The live page https://translate.wordpress.org/projects/wp-plugins/bookly-responsive-appointment-booking-tool/stable/nl/default/ shows \"Changes requested (1)\" among the status links.",
+  "updated": "2026-12-23T04:18:23Z"
+}

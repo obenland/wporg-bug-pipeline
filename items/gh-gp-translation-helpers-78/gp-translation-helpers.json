@@ -1,0 +1,5 @@
+{
+  "status": "not-ready",
+  "reason": "Two maintainers could not reproduce it, the reporter could not find an example again, and they place it in GlotPress itself, which selects the row; the thread has no steps that lead to it.",
+  "updated": "2026-12-23T04:18:23Z"
+}
