@@ -3,8 +3,9 @@
 # wporg-pipeline — drive one PR from "opened" to "ready to commit" without a human in the loop.
 #
 # run:      bring the worktree to the PR head; if the branch no longer merges into
-#           its default branch, rebase it (wporg-rebase), verify the result with the
-#           merged tests, and push it with a lease (your own PRs only). Then have the PR
+#           the default branch, rebase it (wporg-rebase), verify the result with the
+#           merged tests, and push it with a lease (your own PRs only; on a PR into another
+#           branch, the verdict reports the conflict). Then have the PR
 #           reviewed and its must-fixes made (wporg-review, which follows the same steps as
 #           the cloud), run the checks on the result, and record a verdict. On your own PR,
 #           fix commits are pushed (never forced) even when the checks fail here, for CI to
@@ -80,16 +81,18 @@ state_set() {
 	mv "$tmp" "$f"
 }
 
-# lock <name> — one holder per name (a PR number, or "sweep"); a stale lock from a dead process is reclaimed.
+# lock <name> [wait] — one holder per name (a PR number, or "sweep"); a stale lock from a dead process is reclaimed.
+# A second holder stops, or with "wait" gets its turn when the first one is done.
 lock() {
 	local d="$LOCK_DIR/$1"
 	mkdir -p "$LOCK_DIR"
-	if ! mkdir "$d" 2>/dev/null; then
+	while ! mkdir "$d" 2>/dev/null; do
+		if [[ -n ${2:-} ]] && { [[ ! -f $d/pid ]] || kill -0 "$(cat "$d/pid")" 2>/dev/null; }; then sleep 5; continue; fi
 		if [[ -f $d/pid ]] && kill -0 "$(cat "$d/pid")" 2>/dev/null; then
 			die "Another run holds the lock for $1 (pid $(cat "$d/pid"))."
 		fi
-		rm -rf "$d"; mkdir "$d"
-	fi
+		rm -rf "$d"
+	done
 	echo $$ > "$d/pid"
 	trap 'rm -rf "'"$d"'"' EXIT
 }
@@ -125,6 +128,7 @@ open_pr() {
 	IFS=$'\t' read -r branch path remote ref trust <<< "$("$BIN/wporg-worktree" --repo "$WPORG_REPO_NAME" pr "$pr")"
 	# Callers test this function's status, which turns off errexit inside it; a failed worktree lookup must still stop here.
 	[[ -n $path && -d $path ]] || die "No worktree for PR #$pr."
+	use_pr_base "$path"
 	git_retry -C "$path" fetch -q "$remote" "$ref" 2>/dev/null || true
 	if ! clean_tree "$path"; then
 		event pipeline blocked "$pr" "dirty worktree"
@@ -163,7 +167,11 @@ push_fixes() {
 # Neither is a repo without checks: it sets untested. Otherwise checks_failed says why the checks did not pass.
 test_worktree() {
 	local rc=0
-	"$BIN/wporg-test" --repo "$WPORG_REPO_NAME" "$path" "${trust_flags[@]+"${trust_flags[@]}"}" || rc=$?
+	# Worked-out checks share a folder in /tmp and database names with those of the repo's other PRs, so they take turns.
+	(
+		has_profile "$WPORG_REPO_NAME" || lock "checks-$WPORG_REPO_NAME" wait
+		"$BIN/wporg-test" --repo "$WPORG_REPO_NAME" "$path" "${trust_flags[@]+"${trust_flags[@]}"}"
+	) || rc=$?
 	if [[ $rc == 3 ]]; then
 		local tooling
 		tooling=$(tooling_changes "$path")
@@ -196,7 +204,7 @@ cmd_run() {
 	key=$(pr_key "$pr")
 	lock "$key"
 
-	local json head branch remote ref trust path rc=0 reviewed transient=false gated="" untested="" checks_failed="" review_failed="" second_problem=""
+	local json head branch remote ref trust path rc=0 reviewed transient=false gated="" untested="" conflict="" checks_failed="" review_failed="" second_problem=""
 	open_pr "$pr" || return 0
 
 	log "$WPORG_GH_REPO#$pr ($branch) at ${head:0:10}"
@@ -208,9 +216,14 @@ cmd_run() {
 	state_set "$key" '.head = $h | .branch = $b | .verdict = "running" | .attempts = ($a | tonumber)' --arg h "$head" --arg b "$branch" --arg a "$(( attempts + 1 ))"
 
 	# ── Rebase when the branch no longer merges into the default branch ───────
-	# Only your own branches are force-pushed; a contributor's conflict is left to the test step to report.
-	git_retry -C "$path" fetch -q "$WPORG_BASE" "$WPORG_BRANCH"
+	# Only your own branches are force-pushed; a contributor's conflict is left to the test step to report. A PR into another
+	# branch is not rebased either: that branch may be another PR's, and rewritten itself.
+	git_retry -C "$path" fetch -q "$WPORG_BASE" "+refs/heads/$WPORG_BRANCH:refs/remotes/$WPORG_BASE/$WPORG_BRANCH"
 	if [[ $trust == own && $(git -C "$path" rev-parse HEAD) == "$head" ]] && ! git -C "$path" merge-tree --write-tree "$WPORG_BASE/$WPORG_BRANCH" HEAD >/dev/null 2>&1; then
+		conflict=1
+	fi
+	if [[ -n $conflict && $WPORG_BRANCH == "$WPORG_DEFAULT_BRANCH" ]]; then
+		conflict=""
 		local new_head
 		if ! new_head=$("$BIN/wporg-rebase" --repo "$WPORG_REPO_NAME" "$pr" | tail -n 1); then
 			finish "$pr" 1 "needs rebase: conflicts with $WPORG_BRANCH the session could not resolve"; return 1
@@ -290,6 +303,7 @@ cmd_run() {
 	else
 		verdict="ready: nothing to fix"
 	fi
+	[[ -z $conflict ]] || verdict+="; conflicts with $WPORG_BRANCH, the branch it goes into, which is left to you"
 	[[ -z $untested ]] || verdict+="; $untested"
 	# The verdict is what gets read, so a reviewer that needs a sign-in is named there.
 	[[ -z $second_problem ]] || verdict+=" (second reviewer: $second_problem)"
@@ -308,7 +322,7 @@ cmd_sweep() {
 		repos=$WPORG_REPO_NAME
 	else
 		all=$(checkouts)
-		repos=$(gh search prs --author @me --state open --limit 1000 --json repository --jq '[.[].repository.nameWithOwner] | unique[]' |
+		repos=$(gh search prs --author @me --state open --archived=false --limit 1000 --json repository --jq '[.[].repository.nameWithOwner] | unique[]' |
 			while read -r slug; do checkout_of "$slug" <<< "$all"; done)
 	fi
 	local checked=0 queue=() me

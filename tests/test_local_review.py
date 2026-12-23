@@ -86,12 +86,12 @@ class LocalReviewTest(unittest.TestCase):
 		git(self.repo, 'commit', '-q', '-m', subject)
 		return git(self.repo, 'rev-parse', 'HEAD').strip()
 
-	def review(self, author, work, report=REPORT, command=('wporg-review', '7'), checks='0', second='none', slug='WordPress/wporg-make', folder=None, listed='[]'):
+	def review(self, author, work, report=REPORT, command=('wporg-review', '7'), checks='0', second='none', slug='WordPress/wporg-make', folder=None, listed='[]', base='trunk'):
 		owner, repo = slug.split('/')
 		where = ['--repo', folder or repo] if folder != '' else []
 		pr = os.path.join(self.dir, 'pr.json')
 		with open(pr, 'w') as f:
-			json.dump({'headRefName': 'fix/thing', 'headRefOid': self.head, 'headRepository': {'name': repo},
+			json.dump({'headRefName': 'fix/thing', 'baseRefName': base, 'headRefOid': self.head, 'headRepository': {'name': repo},
 				'headRepositoryOwner': {'login': owner}, 'author': {'login': author}, 'state': 'OPEN', 'isDraft': False}, f)
 		out = subprocess.run([os.path.join(LOCAL, command[0]), *where, *command[1:]], capture_output=True, text=True, cwd=self.dir, env={
 			**os.environ, 'HOME': self.dir, 'PATH': self.bin + os.pathsep + os.environ['PATH'], 'WPORG_SECOND': second, 'WPORG_STATE_DIR': self.state.dir,
@@ -244,6 +244,47 @@ class LocalReviewTest(unittest.TestCase):
 		out = self.review('me', 'git commit -q --allow-empty -m "Fix"; echo stray > b.php', command=('wporg-pipeline', 'run', '7', '--force'))
 		self.assertIn('look through them first', out.stdout, out.stderr)
 		self.assertFalse(self.pushed())
+
+	def test_a_pr_whose_branch_you_are_on_is_not_worked_on_there(self):
+		"""The run would fast-forward, rebase, and commit under files you have open."""
+		git(self.repo, 'checkout', '-q', 'fix/thing')
+		out = self.review('me', 'echo three > a.php; git commit -qam "Fix the thing"', command=('wporg-pipeline', 'run', '7'))
+		self.assertIn('pushed 1 fix commit(s)', out.stdout, out.stderr)
+		self.assertEqual(git(self.repo, 'rev-parse', 'HEAD').strip(), self.head)
+
+	def test_a_pr_into_another_branch_goes_by_that_branch(self):
+		"""Rebased onto trunk and force-pushed, it would carry the other PR's commits, and the review would cover both."""
+		self.move('me/tool', 'tool')
+		git(self.repo, 'checkout', '-q', '-b', 'stack', 'trunk')
+		self.commit('b.php', 'from the other PR\n', 'Other')
+		git(self.repo, 'checkout', '-q', '-B', 'fix/thing')
+		self.head = self.commit('a.php', 'two\n', 'Change')
+		git(self.repo, 'push', '-q', '-f', 'origin', 'stack', 'fix/thing', 'fix/thing:refs/pull/7/head')
+		git(self.repo, 'checkout', '-q', 'trunk')
+		self.commit('a.php', 'moved on\n', 'Conflict')
+		git(self.repo, 'push', '-q', 'origin', 'trunk')
+		out = self.review('me', 'true', command=('wporg-pipeline', 'run', '7'), slug='me/tool', base='stack')
+		self.assertIn('ready: nothing to fix', out.stdout, out.stderr)
+		with open(os.path.join(self.dir, 'args.prompt')) as f:
+			self.assertNotIn('from the other PR', f.read())
+		git(self.repo, 'checkout', '-q', 'stack')
+		self.commit('a.php', 'moved on too\n', 'Conflict')
+		git(self.repo, 'push', '-q', 'origin', 'stack')
+		out = self.review('me', 'true', command=('wporg-pipeline', 'run', '7', '--force'), slug='me/tool', base='stack')
+		self.assertIn('conflicts with stack', out.stdout, out.stderr)
+		self.assertFalse(self.pushed())
+
+	def test_a_clone_that_fetches_only_some_branches_gets_its_worktree(self):
+		"""And a worktree that cannot be made is an error, not the path of a folder that isn't there."""
+		git(self.repo, 'config', 'remote.origin.fetch', '+refs/heads/trunk:refs/remotes/origin/trunk')
+		git(self.repo, 'branch', '-q', '-D', 'fix/thing')
+		git(self.repo, 'update-ref', '-d', 'refs/remotes/origin/fix/thing')
+		git(self.repo, 'branch', 'fix')
+		out = self.review('me', 'true', command=('wporg-worktree', 'pr', '7'))
+		self.assertNotEqual(out.returncode, 0, out.stdout)
+		git(self.repo, 'branch', '-q', '-D', 'fix')
+		out = self.review('me', 'true', command=('wporg-worktree', 'pr', '7'))
+		self.assertEqual(git(out.stdout.split('\t')[1], 'rev-parse', 'HEAD').strip(), self.head, out.stderr)
 
 	def move(self, slug, folder):
 		"""Make the repository one that repos.json does not know, checked out in <folder>."""

@@ -8,6 +8,8 @@
 # main checkout, so phpcs and wp-env work there without a second install.
 #
 set -euo pipefail
+# A worktree that could not be made must not be printed as one.
+shopt -s inherit_errexit
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
 usage() {
@@ -93,11 +95,11 @@ cmd_new() {
 	existing=$(path_for_branch "$branch")
 	[[ -n $existing ]] && die "Branch $branch is already checked out at $existing."
 
-	git_retry -C "$WPORG_REPO" fetch -q "$WPORG_BASE" "$WPORG_BRANCH"
+	git_retry -C "$WPORG_REPO" fetch -q "$WPORG_BASE" "+refs/heads/$WPORG_BRANCH:refs/remotes/$WPORG_BASE/$WPORG_BRANCH"
 	if git -C "$WPORG_REPO" show-ref -q --verify "refs/heads/$branch"; then
 		git -C "$WPORG_REPO" worktree add -q "$path" "$branch"
-	elif git_retry -C "$WPORG_REPO" fetch -q "$WPORG_PUSH_REMOTE" "$branch" 2>/dev/null; then
-		git -C "$WPORG_REPO" worktree add -q --track -b "$branch" "$path" "$WPORG_PUSH_REMOTE/$branch"
+	elif git_retry -C "$WPORG_REPO" fetch -q "$WPORG_PUSH_REMOTE" "+refs/heads/$branch:refs/remotes/$WPORG_PUSH_REMOTE/$branch" 2>/dev/null; then
+		git -C "$WPORG_REPO" worktree add -q --no-track -b "$branch" "$path" "$WPORG_PUSH_REMOTE/$branch"
 	else
 		git -C "$WPORG_REPO" worktree add -q -b "$branch" "$path" "$start"
 	fi
@@ -115,18 +117,18 @@ cmd_new() {
 
 # A PR whose branch is on the repo's push remote (your fork for wordpress.org, origin elsewhere) is worked on under its
 # own branch name. Anyone else's is checked out as pr-<N> at its head, since their branch name (patch-1, trunk) says
-# nothing about which local branch holds it.
+# nothing about which local branch holds it. So is one whose branch the main checkout is on: that is where you work.
 # The last field says whether the PR is yours: its branch is on a fork of yours, or on the repo itself with you as the author. Code from
 # anyone else's PR never gets the main checkout's dependency links, since its install scripts could write through them.
 cmd_pr() {
 	local pr=${1:-}
 	[[ $pr =~ ^[0-9]+$ ]] || usage 1
-	local json ref oid owner repo author me branch remote path trust=other
-	json=$(gh pr view "$pr" --repo "$WPORG_GH_REPO" --json headRefName,headRefOid,headRepository,headRepositoryOwner,author)
-	ref=$(jq -r .headRefName <<< "$json"); oid=$(jq -r .headRefOid <<< "$json")
+	local json ref oid base_ref owner repo author me branch remote path trust=other
+	json=$(gh pr view "$pr" --repo "$WPORG_GH_REPO" --json headRefName,headRefOid,baseRefName,headRepository,headRepositoryOwner,author)
+	ref=$(jq -r .headRefName <<< "$json"); oid=$(jq -r .headRefOid <<< "$json"); base_ref=$(jq -r .baseRefName <<< "$json")
 	owner=$(jq -r '.headRepositoryOwner.login // empty' <<< "$json"); repo=$(jq -r '.headRepository.name // empty' <<< "$json")
 	author=$(jq -r '.author.login // empty' <<< "$json")
-	[[ $ref =~ ^[A-Za-z0-9._/-]+$ && $oid =~ ^[0-9a-f]{40}$ ]] || die "Unexpected head for PR #$pr."
+	[[ $ref =~ ^[A-Za-z0-9._/-]+$ && $base_ref =~ ^[A-Za-z0-9._/-]+$ && $oid =~ ^[0-9a-f]{40}$ ]] || die "Unexpected head for PR #$pr."
 	[[ $owner =~ ^[A-Za-z0-9-]+$ && $repo =~ ^[A-Za-z0-9._-]+$ ]] || die "PR #$pr's head repository no longer exists."
 
 	remote=$(remote_for "$owner" "$repo")
@@ -136,7 +138,7 @@ cmd_pr() {
 	elif [[ $(lower "$owner") == "$(lower "$me")" ]]; then
 		trust=own
 	fi
-	if [[ $remote == "$WPORG_PUSH_REMOTE" && ( $trust == own || $remote == "$WPORG_BASE" ) ]]; then
+	if [[ $remote == "$WPORG_PUSH_REMOTE" && ( $trust == own || $remote == "$WPORG_BASE" ) && ! $(path_for_branch "$ref") -ef $WPORG_REPO ]]; then
 		branch=$ref
 		path=$(path_for_branch "$branch")
 		[[ -n $path ]] || path=$(SKIP_LINKS=$([[ $trust == own ]] || echo 1) cmd_new "$branch")
@@ -161,6 +163,7 @@ cmd_pr() {
 	fi
 	# wporg-test and the review sessions read this back when they are given only the worktree.
 	git -C "$WPORG_REPO" config "branch.$branch.wporgTrust" "$trust"
+	git -C "$WPORG_REPO" config "branch.$branch.wporgBase" "$base_ref"
 	# A worktree from before this rule may still carry the links; they are ours to remove.
 	if [[ $trust != own ]]; then
 		local entry
@@ -252,7 +255,7 @@ unlanded_commits() {
 cmd_prune() {
 	local dry=${1:-} mounts path branch state number head local_head removed=0 kept=0
 	[[ -z $dry || $dry == --dry-run ]] || usage 1
-	git_retry -C "$WPORG_REPO" fetch -q "$WPORG_BASE" "$WPORG_BRANCH"
+	git_retry -C "$WPORG_REPO" fetch -q "$WPORG_BASE" "+refs/heads/$WPORG_BRANCH:refs/remotes/$WPORG_BASE/$WPORG_BRANCH"
 	mounts=$(docker ps -q 2>/dev/null | xargs docker inspect --format '{{range .Mounts}}{{.Source}}{{"\n"}}{{end}}' 2>/dev/null || true)
 	while IFS=$'\t' read -r path branch; do
 		[[ $path == "$WPORG_REPO" ]] && continue

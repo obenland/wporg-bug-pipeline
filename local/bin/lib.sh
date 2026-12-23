@@ -76,16 +76,16 @@ repo_of_dir() {
 }
 
 # use_repo [<name>|<path>] — work on that repo, else the current directory's, else, outside any checkout, wordpress.org.
-# Sets WPORG_REPO_NAME, WPORG_REPO (its main checkout), WPORG_GH_REPO, WPORG_BASE (the remote PRs go to), WPORG_BRANCH,
-# WPORG_PUSH_REMOTE, WPORG_LINKS and WPORG_SITE.
+# Sets WPORG_REPO_NAME, WPORG_REPO (its main checkout), WPORG_GH_REPO, WPORG_BASE (the remote PRs go to), WPORG_DEFAULT_BRANCH,
+# WPORG_BRANCH (the same until use_pr_base), WPORG_PUSH_REMOTE, WPORG_LINKS and WPORG_SITE.
 use_repo() {
 	local name=${1:-}
 	if [[ -z $name ]]; then
 		name=$(repo_of_dir "$PWD")
 		[[ -n $name ]] || name=wordpress.org
 	elif [[ $name == */* ]]; then
-		name=$(repo_of_dir "$name")
-		[[ -n $name ]] || die "$1 is not in a git checkout."
+		name=$(git -C "$name" rev-parse --path-format=absolute --git-common-dir 2>/dev/null) || die "$1 is not in a git checkout."
+		name=$(dirname "$name")
 	fi
 	# The scripts this one calls are given only the name, so they have to look for it in the same place.
 	if [[ $name == */* ]]; then WPORG_CODE_DIR=$(dirname "$name"); export WPORG_CODE_DIR; name=$(basename "$name"); fi
@@ -115,6 +115,7 @@ use_repo() {
 		WPORG_SITE=""
 	fi
 	[[ -n $WPORG_BRANCH ]] || die "The $name profile has no default branch."
+	WPORG_DEFAULT_BRANCH=$WPORG_BRANCH
 }
 
 # checkouts — "<owner>/<repo>	<folder>" for every main checkout of a GitHub repo in $WPORG_CODE_DIR, the first part in lower case.
@@ -192,11 +193,18 @@ trust_of() {
 	echo "$t"
 }
 
+# use_pr_base <path> — make WPORG_BRANCH the branch the worktree's PR goes into, as `wporg-worktree pr` recorded it.
+use_pr_base() {
+	local b
+	b=$(git -C "$1" config "branch.$(git -C "$1" branch --show-current).wporgBase" 2>/dev/null || true)
+	WPORG_BRANCH=${b:-$WPORG_BRANCH}
+}
+
 # Files that drive the tools rather than the site: CI and test config, dependency manifests, agent and editor
 # instructions. Someone else's PR that changes one runs only with --trust-config, since installs and checks run them.
-TOOLING_RE='^\.github/|(^|/)(composer\.(json|lock)|package(-lock)?\.json|npm-shrinkwrap\.json|yarn\.lock|pnpm-lock\.yaml|\.npmrc|\.yarnrc(\.yml)?|\.wp-env(\.[a-z]+)?\.json|phpcs\.xml(\.dist)?|\.phpcs\.xml(\.dist)?|phpunit\.xml(\.dist)?|AGENTS\.md|CLAUDE\.md|\.mcp\.json|Makefile)$|(^|/)\.(claude|husky)/|^environments/'
+TOOLING_RE='^\.github/|(^|/)(composer\.(json|lock)|package(-lock)?\.json|npm-shrinkwrap\.json|yarn\.lock|pnpm-lock\.yaml|\.npmrc|\.yarnrc(\.yml)?|\.wp-env(\.[a-z]+)?\.json|phpcs\.xml(\.dist)?|\.phpcs\.xml(\.dist)?|phpunit\.xml(\.dist)?|AGENTS\.md|CLAUDE\.md|\.mcp\.json|Makefile|pyproject\.toml)$|(^|/)\.(claude|husky)/|^environments/'
 
-# tooling_changes <path> — the files the worktree's branch changes since the default branch that match TOOLING_RE.
+# tooling_changes <path> — the files the worktree's PR changes that match TOOLING_RE.
 tooling_changes() { git -C "$1" diff --name-only "$WPORG_BASE/$WPORG_BRANCH...HEAD" | grep -E "$TOOLING_RE" || true; }
 
 # Headless sessions load the user's settings only, and no MCP servers: a checkout's .claude/, CLAUDE.md, hooks and
