@@ -24,8 +24,8 @@ import existing_pr
 
 BIN = os.path.dirname(os.path.abspath(__file__))
 STATE_DIR = os.environ.get('WPORG_STATE_DIR', os.path.expanduser('~/.wporg-state'))
-# The repo's former name: replies posted before it changed carry it too.
-MARKER = '<!-- wporg-bug-pipeline -->'
+# Replies posted before the repo was renamed carry its former name, wporg-bug-pipeline.
+MARKER = re.compile('<!-- wporg-(bug-)?pipeline -->')
 PROPS_BOT = '<!-- props-bot -->'
 MAX_PUSHES = 3
 QUIET = timedelta(hours=2)
@@ -63,7 +63,7 @@ def open_claims():
 
 def is_feedback(entry, seen, bots_count):
 	body = entry.get('body') or ''
-	if MARKER in body or (entry.get('updated_at') or entry.get('submitted_at') or '') <= seen:
+	if MARKER.search(body) or (entry.get('updated_at') or entry.get('submitted_at') or '') <= seen:
 		return False
 	return bots_count or entry['user']['type'] != 'Bot'
 

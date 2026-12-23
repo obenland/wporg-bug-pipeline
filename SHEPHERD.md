@@ -28,7 +28,7 @@ Each line has `key`, `repo`, `number`, `pr`, `branch`, `head`, `reasons` (any of
    - The body: `gh api repos/WordPress/<repo>/pulls/<number>`.
    - Reviews, inline comments, and issue comments: `.../pulls/<number>/reviews`, `.../pulls/<number>/comments`, and `.../issues/<number>/comments`.
    - On an owner's PR (`pr-*`), skip a comment whose thread is resolved, or that the PR's author already answered or fixed: they work on it too.
-   - Act on what arrived after `since`. Read earlier comments only for context. Skip anything containing `<!-- wporg-bug-pipeline -->`, which is your own earlier reply.
+   - Act on what arrived after `since`. Read earlier comments only for context. Skip anything containing `<!-- wporg-pipeline -->` or `<!-- wporg-bug-pipeline -->` (the repo's former name), which is your own earlier reply.
 3. **Conflicts.** `git rebase origin/<default branch>` (default branch from `$P/repos.json`).
    - A conflict confined to lines the PR changed, where the resolution keeps both intents and is plain from the code: resolve it.
    - Any other conflict: `git rebase --abort`. Do nothing else for this reason, and report "needs a manual rebase".
@@ -47,7 +47,7 @@ Each line has `key`, `repo`, `number`, `pr`, `branch`, `head`, `reasons` (any of
 9. **Reply.**
    - Reply only to the maintainer comments you acted on or declined, and to the bot findings covered in the two bullets below. Each reply goes in that comment's thread: `gh api -X POST repos/WordPress/<repo>/pulls/<number>/comments/<id>/replies -f body=...` for inline comments, or one issue comment for review and issue comments.
    - A reply is one or two sentences: what changed, with the short commit SHA, or why it did not.
-   - End every reply with `<!-- wporg-bug-pipeline -->` on its own line.
+   - End every reply with `<!-- wporg-pipeline -->` on its own line.
    - Fixed bot review comments: when a commit you pushed fixes a bot's inline finding (Copilot, CodeRabbit, and the like), reply in its thread with what changed and the short commit SHA, then resolve the thread as below. A bot will not resolve its own threads, and an open one reads as unaddressed to the person who merges.
    - Declined review comments, bots included: when a review comment or a reviewer's "changes recommended" asks for a change and you decline it, reply in that comment's thread with what you traced and why it does not apply, then resolve the thread. Find its id with `gh api graphql -f query='{repository(owner:"WordPress",name:"<repo>"){pullRequest(number:<number>){reviewThreads(first:100){nodes{id isResolved comments(first:1){nodes{databaseId}}}}}}}'` and resolve it with `gh api graphql -f query='mutation{resolveReviewThread(input:{threadId:"<id>"}){thread{isResolved}}}'`. In a cloud session, where GraphQL is refused, list threads with `gh api repos/WordPress/<repo>/pulls/<number>/ccr/review_threads` and resolve one with `gh api -X POST repos/WordPress/<repo>/pulls/<number>/ccr/comments/<first comment id>/resolve`. A review summary with no inline thread gets one issue comment instead. Otherwise, do not reply to bots.
 10. **Props.** When the reasons include `props`, the bot's Props line is missing people the worker credited (the claim's `props` array). Run `$P/bin/props <repo> <number> <the claim's props entries>` once, then record the pass with `--props` added (step 12), so it is not retried.
