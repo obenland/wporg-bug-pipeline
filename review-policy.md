@@ -1,6 +1,6 @@
 # Review triage policy
 
-You are triaging review findings on a PR. No maintainer is in the loop; apply these standing rules. The cloud pipeline and the dotorg skill's local pipeline share this file.
+You are triaging review findings on a PR. No maintainer is in the loop; apply these standing rules. The cloud pipeline and the wporg-pipeline skill's local pipeline share this file.
 
 - Fix only must-fixes: a confirmed correctness, security, or data-loss defect on lines this PR changed, or a coding-standards violation CI will flag. Verify each claim against the code before acting on it.
 - The realism test: a defect is a must-fix only if a realistic request on the site this repo serves triggers it. Rare inputs, malformed data the platform never stores, race windows nobody has hit, and guards for impossible states are not must-fixes, however cheap the guard looks.

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Shared helpers for the dotorg pipeline scripts. Sourced, not executed.
+# Shared helpers for the wporg pipeline scripts. Sourced, not executed.
 
 WPORG_REPO="${WPORG_REPO:-$HOME/Documents/code/wordpress.org}"
 WPORG_GH_REPO="${WPORG_GH_REPO:-WordPress/wordpress.org}"
@@ -69,10 +69,10 @@ use_repo() {
 			WPORG_LINKS=(vendor environments/node_modules); WPORG_SITE=https://wordpress.org
 		fi
 	elif [[ $name == wordpress.org ]]; then
-		warn "No wordpress.org profile in $WPORG_PIPELINE_DIR/repos.json; using built-in defaults. Set WPORG_PIPELINE_DIR to your wporg-bug-pipeline checkout."
+		warn "No wordpress.org profile in $WPORG_PIPELINE_DIR/repos.json; using built-in defaults. Set WPORG_PIPELINE_DIR to your wporg-pipeline checkout."
 		WPORG_BRANCH=trunk; WPORG_PUSH_REMOTE=fork; WPORG_LINKS=(vendor environments/node_modules); WPORG_SITE=https://wordpress.org
 	else
-		die "No profile for $name in $WPORG_PIPELINE_DIR/repos.json. Add one there, or set WPORG_PIPELINE_DIR to a wporg-bug-pipeline checkout that has it."
+		die "No profile for $name in $WPORG_PIPELINE_DIR/repos.json. Add one there, or set WPORG_PIPELINE_DIR to a wporg-pipeline checkout that has it."
 	fi
 	[[ -n $WPORG_BRANCH ]] || die "The $name profile has no default branch."
 	[[ -d $WPORG_REPO/.git ]] || die "No checkout of $name at $WPORG_REPO."
@@ -87,7 +87,7 @@ profiled_repos() {
 	return 0
 }
 
-# pipeline_file <path> — a file of the wporg-bug-pipeline checkout. Assign it (f=$(pipeline_file …)) so a missing file stops the script.
+# pipeline_file <path> — a file of the wporg-pipeline checkout. Assign it (f=$(pipeline_file …)) so a missing file stops the script.
 pipeline_file() {
 	local f="$WPORG_PIPELINE_DIR/$1"
 	[[ -f $f ]] || die "$f not found: that checkout predates the repo profiles. Pull it once they have merged, or set WPORG_PIPELINE_DIR to a checkout that has them."

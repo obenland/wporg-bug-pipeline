@@ -40,6 +40,7 @@ ROOT = os.path.dirname(BIN)
 # RETRO.md's worktree, where a retro's consolidated LESSONS.md waits for its PR to merge.
 WORKTREE = '/home/user/retro'
 STATE_DIR = os.environ.get('WPORG_STATE_DIR', os.path.expanduser('~/.wporg-state'))
+# The repo's former name: replies posted before it changed carry it too.
 MARKER = '<!-- wporg-bug-pipeline -->'
 # bin/state's CLAIM_TTL and shepherd-intake's MAX_PUSHES.
 CLAIM_TTL = timedelta(hours=4)

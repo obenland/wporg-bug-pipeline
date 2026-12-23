@@ -14,7 +14,7 @@
 	<key>Label</key><string>org.wordpress.wporg-pipeline.sweep</string>
 	<key>ProgramArguments</key>
 	<array>
-		<string>/Users/obenland/.claude/skills/dotorg/bin/wporg-pipeline</string>
+		<string>/Users/obenland/.claude/skills/wporg-pipeline/bin/wporg-pipeline</string>
 		<string>sweep</string>
 	</array>
 	<key>StartInterval</key><integer>1800</integer>

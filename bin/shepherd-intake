@@ -24,6 +24,7 @@ import existing_pr
 
 BIN = os.path.dirname(os.path.abspath(__file__))
 STATE_DIR = os.environ.get('WPORG_STATE_DIR', os.path.expanduser('~/.wporg-state'))
+# The repo's former name: replies posted before it changed carry it too.
 MARKER = '<!-- wporg-bug-pipeline -->'
 PROPS_BOT = '<!-- props-bot -->'
 MAX_PUSHES = 3
