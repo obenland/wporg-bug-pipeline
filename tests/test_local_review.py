@@ -53,7 +53,7 @@ class LocalReviewTest(unittest.TestCase):
 		os.makedirs(self.bin)
 		# The checks a profile lists are not what is tested here, so the tools they call only say yes or no.
 		checks = '#!/bin/sh\nexit "${FAKE_CHECKS:-0}"\n'
-		stubs = {'gh': FAKE_GH, 'claude': FAKE_CLAUDE, 'docker': '#!/bin/sh\n', 'agy': FAKE_AGY, **dict.fromkeys(('npm', 'npx', 'composer', 'yarn'), checks)}
+		stubs = {'gh': FAKE_GH, 'claude': FAKE_CLAUDE, 'docker': '#!/bin/sh\n', 'agy': FAKE_AGY, 'lockf': '#!/bin/sh\nshift 2\nexec "$@"\n', **dict.fromkeys(('npm', 'npx', 'composer', 'yarn'), checks)}
 		for name, body in stubs.items():
 			with open(os.path.join(self.bin, name), 'w') as f:
 				f.write(body)
@@ -86,12 +86,12 @@ class LocalReviewTest(unittest.TestCase):
 		git(self.repo, 'commit', '-q', '-m', subject)
 		return git(self.repo, 'rev-parse', 'HEAD').strip()
 
-	def review(self, author, work, report=REPORT, command=('wporg-review', '7'), checks='0', second='none', slug='WordPress/wporg-make', folder=None, listed='[]', base='trunk'):
+	def review(self, author, work, report=REPORT, command=('wporg-review', '7'), checks='0', second='none', slug='WordPress/wporg-make', folder=None, listed='[]', base='trunk', ref='fix/thing'):
 		owner, repo = slug.split('/')
 		where = ['--repo', folder or repo] if folder != '' else []
 		pr = os.path.join(self.dir, 'pr.json')
 		with open(pr, 'w') as f:
-			json.dump({'headRefName': 'fix/thing', 'baseRefName': base, 'headRefOid': self.head, 'headRepository': {'name': repo},
+			json.dump({'headRefName': ref, 'baseRefName': base, 'headRefOid': self.head, 'headRepository': {'name': repo},
 				'headRepositoryOwner': {'login': owner}, 'author': {'login': author}, 'state': 'OPEN', 'isDraft': False}, f)
 		out = subprocess.run([os.path.join(LOCAL, command[0]), *where, *command[1:]], capture_output=True, text=True, cwd=self.dir, env={
 			**os.environ, 'HOME': self.dir, 'PATH': self.bin + os.pathsep + os.environ['PATH'], 'WPORG_SECOND': second, 'WPORG_STATE_DIR': self.state.dir,
@@ -252,6 +252,56 @@ class LocalReviewTest(unittest.TestCase):
 		self.assertIn('pushed 1 fix commit(s)', out.stdout, out.stderr)
 		self.assertEqual(git(self.repo, 'rev-parse', 'HEAD').strip(), self.head)
 
+	def amend(self):
+		"""Rewrite the PR's commit in the main checkout and force-push it."""
+		git(self.repo, 'checkout', '-q', 'fix/thing')
+		git(self.repo, 'commit', '-q', '--amend', '--allow-empty', '-m', 'Change ' + self.head)
+		self.head = git(self.repo, 'rev-parse', 'HEAD').strip()
+		git(self.repo, 'push', '-q', '-f', 'origin', 'fix/thing', 'fix/thing:refs/pull/7/head')
+
+	def test_a_run_follows_your_force_push(self):
+		"""Rebasing is how a PR is brought up to date, and every later run would be blocked by the head it replaced."""
+		self.amend()
+		run, tree = ('wporg-pipeline', 'run', '7'), os.path.join(self.dir, 'code', 'wporg-make-pr-7')
+		self.review('me', 'true', command=run)
+		self.amend()
+		self.assertNotIn('blocked', self.review('me', 'true', command=run).stdout)
+		self.assertEqual(git(tree, 'rev-parse', 'HEAD').strip(), self.head)
+
+	def test_a_force_push_does_not_drop_an_unpushed_fix(self):
+		"""It is nowhere else."""
+		self.amend()
+		run, tree = ('wporg-pipeline', 'run', '7'), os.path.join(self.dir, 'code', 'wporg-make-pr-7')
+		self.review('someone', 'echo three > a.php', REPORT + 'Commit subject: Fix the thing', command=run)
+		self.amend()
+		self.assertIn('has commits that are not in the PR', self.review('someone', 'true', command=run).stdout)
+		self.assertEqual(git(tree, 'log', '-1', '--format=%s').strip(), 'Fix the thing')
+
+	def test_a_prs_own_worktree_stays_in_use(self):
+		"""Abandoned when the main checkout moves on, it would take an unpushed fix with it."""
+		def path():
+			return self.review('me', 'true', command=('wporg-worktree', 'pr', '7')).stdout.split('\t')[1]
+		git(self.repo, 'checkout', '-q', '-b', 'pr-7')
+		other = path()
+		self.assertNotEqual(other, self.repo)
+		git(self.repo, 'worktree', 'remove', other)
+		git(self.repo, 'checkout', '-q', 'fix/thing')
+		git(self.repo, 'branch', '-q', '-D', 'pr-7')
+		own = path()
+		self.assertTrue(own.endswith('wporg-make-pr-7'), own)
+		git(self.repo, 'checkout', '-q', 'trunk')
+		self.assertEqual(path(), own)
+
+	def test_a_fix_is_never_pushed_to_the_default_branch(self):
+		"""A PR from trunk into production has trunk as its branch."""
+		self.move('me/tool', 'tool')
+		git(self.repo, 'push', '-q', 'origin', 'trunk:production')
+		self.head = self.commit('a.php', 'two\n', 'Release')
+		git(self.repo, 'push', '-q', '-f', 'origin', 'trunk', 'trunk:refs/pull/7/head')
+		out = self.review('me', 'git commit -q --allow-empty -m "Fix the thing"', command=('wporg-pipeline', 'run', '7'), slug='me/tool', base='production', ref='trunk')
+		self.assertIn('1 fix commit(s) to push with', out.stdout, out.stderr)
+		self.assertEqual(git(self.repo, 'ls-remote', 'origin', 'refs/heads/trunk').split()[0], self.head)
+
 	def test_a_pr_into_another_branch_goes_by_that_branch(self):
 		"""Rebased onto trunk and force-pushed, it would carry the other PR's commits, and the review would cover both."""
 		self.move('me/tool', 'tool')
@@ -356,9 +406,11 @@ class LocalReviewTest(unittest.TestCase):
 		git(self.repo, 'worktree', 'add', '-q', '-b', 'mine', mine, self.head)
 		self.review('me', 'true', command=('wporg-test', '7'), slug='me/tool', listed='[{"name": "Pass", "run": "true"}]')
 		self.assertTrue(os.path.isdir(theirs + '-merge/tool'))
+		open(os.path.join(theirs + '-merge', '.DS_Store'), 'w').close()
 		out = self.review('me', 'true', command=('wporg-worktree', 'prune'), slug='me/tool')
 		self.assertFalse(os.path.isdir(theirs), out.stderr)
-		self.assertFalse(os.path.exists(theirs + '-merge'))
+		self.assertEqual(os.listdir(theirs + '-merge'), ['.DS_Store'])
+		self.assertNotIn('fix/thing', git(self.repo, 'branch', '--list', 'fix/thing'))
 		self.assertTrue(os.path.isdir(mine))
 
 	def queued(self, url, cwd):

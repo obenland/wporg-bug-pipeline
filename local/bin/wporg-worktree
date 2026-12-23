@@ -118,12 +118,13 @@ cmd_new() {
 # A PR whose branch is on the repo's push remote (your fork for wordpress.org, origin elsewhere) is worked on under its
 # own branch name. Anyone else's is checked out as pr-<N> at its head, since their branch name (patch-1, trunk) says
 # nothing about which local branch holds it. So is one whose branch the main checkout is on: that is where you work.
+# Once there is a pr-<N> worktree, it stays the PR's, as it may hold a fix that is not pushed.
 # The last field says whether the PR is yours: its branch is on a fork of yours, or on the repo itself with you as the author. Code from
 # anyone else's PR never gets the main checkout's dependency links, since its install scripts could write through them.
 cmd_pr() {
 	local pr=${1:-}
 	[[ $pr =~ ^[0-9]+$ ]] || usage 1
-	local json ref oid base_ref owner repo author me branch remote path trust=other
+	local json ref oid base_ref owner repo author me branch remote path pr_tree trust=other
 	json=$(gh pr view "$pr" --repo "$WPORG_GH_REPO" --json headRefName,headRefOid,baseRefName,headRepository,headRepositoryOwner,author)
 	ref=$(jq -r .headRefName <<< "$json"); oid=$(jq -r .headRefOid <<< "$json"); base_ref=$(jq -r .baseRefName <<< "$json")
 	owner=$(jq -r '.headRepositoryOwner.login // empty' <<< "$json"); repo=$(jq -r '.headRepository.name // empty' <<< "$json")
@@ -138,13 +139,16 @@ cmd_pr() {
 	elif [[ $(lower "$owner") == "$(lower "$me")" ]]; then
 		trust=own
 	fi
-	if [[ $remote == "$WPORG_PUSH_REMOTE" && ( $trust == own || $remote == "$WPORG_BASE" ) && ! $(path_for_branch "$ref") -ef $WPORG_REPO ]]; then
+	pr_tree=$(path_for_branch "pr-$pr")
+	if [[ $remote == "$WPORG_PUSH_REMOTE" && ( $trust == own || $remote == "$WPORG_BASE" ) &&
+		! $(path_for_branch "$ref") -ef $WPORG_REPO && ( -z $pr_tree || $pr_tree -ef $WPORG_REPO ) ]]; then
 		branch=$ref
 		path=$(path_for_branch "$branch")
 		[[ -n $path ]] || path=$(SKIP_LINKS=$([[ $trust == own ]] || echo 1) cmd_new "$branch")
 	else
 		branch=pr-$pr
-		path=$(path_for_branch "$branch")
+		path=$pr_tree
+		[[ ! $path -ef $WPORG_REPO ]] || die "$WPORG_REPO is on $branch, the branch for PR #$pr's own worktree; switch it to another one."
 		if [[ -z $path ]]; then
 			path="$parent/$base-$branch"
 			[[ -e $path ]] && die "$path already exists."
@@ -191,8 +195,7 @@ cmd_rm() {
 		die "$path has uncommitted changes. Pass --force to discard them."
 	fi
 	local entry merge="$path-merge"
-	# As wporg-test names it.
-	has_profile "$WPORG_REPO_NAME" || merge+="/${WPORG_GH_REPO#*/}"
+	[[ -e $merge/.git ]] || merge+="/${WPORG_GH_REPO#*/}"
 	for entry in "${WPORG_LINKS[@]+"${WPORG_LINKS[@]}"}"; do
 		if [[ -L $path/$entry ]]; then rm -f "$path/$entry"; fi
 		if [[ -L $merge/$entry ]]; then rm -f "$merge/$entry"; fi
@@ -206,7 +209,7 @@ cmd_rm() {
 	# wporg-test keeps a detached <path>-merge sibling for testing the branch merged into the default branch.
 	if [[ -d $merge ]]; then
 		git -C "$WPORG_REPO" worktree remove --force "$merge"
-		[[ $merge == "$path-merge" ]] || rmdir "$path-merge"
+		[[ ! -d $path-merge ]] || rmdir "$path-merge" || warn "Kept $path-merge: it has other files."
 	fi
 
 	local state

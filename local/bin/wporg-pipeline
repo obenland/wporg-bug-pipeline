@@ -81,18 +81,16 @@ state_set() {
 	mv "$tmp" "$f"
 }
 
-# lock <name> [wait] — one holder per name (a PR number, or "sweep"); a stale lock from a dead process is reclaimed.
-# A second holder stops, or with "wait" gets its turn when the first one is done.
+# lock <name> — one holder per name (a PR number, or "sweep"); a stale lock from a dead process is reclaimed.
 lock() {
 	local d="$LOCK_DIR/$1"
 	mkdir -p "$LOCK_DIR"
-	while ! mkdir "$d" 2>/dev/null; do
-		if [[ -n ${2:-} ]] && { [[ ! -f $d/pid ]] || kill -0 "$(cat "$d/pid")" 2>/dev/null; }; then sleep 5; continue; fi
+	if ! mkdir "$d" 2>/dev/null; then
 		if [[ -f $d/pid ]] && kill -0 "$(cat "$d/pid")" 2>/dev/null; then
 			die "Another run holds the lock for $1 (pid $(cat "$d/pid"))."
 		fi
-		rm -rf "$d"
-	done
+		rm -rf "$d"; mkdir "$d"
+	fi
 	echo $$ > "$d/pid"
 	trap 'rm -rf "'"$d"'"' EXIT
 }
@@ -135,6 +133,10 @@ open_pr() {
 		finish "$pr" 1 "blocked: uncommitted changes in $path" || true
 		die "$path has uncommitted changes; commit or stash them, then rerun."
 	fi
+	# After a force-push of yours, the tree is still at the head the last run recorded, so nothing in it is unpushed.
+	if [[ $(git -C "$path" rev-parse HEAD) != "$head" && $(git -C "$path" rev-parse HEAD) == $(state_get "$key" head) ]]; then
+		git -C "$path" reset -q --hard "$head"
+	fi
 	# Only the commit the last review left may wait here to be pushed; any other the PR lacks would be taken for it.
 	if ! git -C "$path" merge -q --ff-only "$head" 2>/dev/null ||
 		[[ $(git -C "$path" rev-parse HEAD) != "$head" && ( -n $force || $(state_get "$key" fix_head) != $(git -C "$path" rev-parse HEAD) ) ]]; then
@@ -167,11 +169,10 @@ push_fixes() {
 # Neither is a repo without checks: it sets untested. Otherwise checks_failed says why the checks did not pass.
 test_worktree() {
 	local rc=0
+	local turn=()
 	# Worked-out checks share a folder in /tmp and database names with those of the repo's other PRs, so they take turns.
-	(
-		has_profile "$WPORG_REPO_NAME" || lock "checks-$WPORG_REPO_NAME" wait
-		"$BIN/wporg-test" --repo "$WPORG_REPO_NAME" "$path" "${trust_flags[@]+"${trust_flags[@]}"}"
-	) || rc=$?
+	has_profile "$WPORG_REPO_NAME" || turn=(lockf -k "$LOCK_DIR/$WPORG_REPO_NAME.checks")
+	"${turn[@]+"${turn[@]}"}" "$BIN/wporg-test" --repo "$WPORG_REPO_NAME" "$path" "${trust_flags[@]+"${trust_flags[@]}"}" || rc=$?
 	if [[ $rc == 3 ]]; then
 		local tooling
 		tooling=$(tooling_changes "$path")
@@ -280,7 +281,8 @@ cmd_run() {
 	# Up to the head the review left: a commit you made during the checks is not the review's to push.
 	unpushed=$(git -C "$path" log --oneline "$head..$wt_head" 2>/dev/null | wc -l | tr -d ' ')
 	# CI runs the same checks on your own PR, so a fix that fails them here is pushed too: held back, it was lost at merge.
-	if [[ $unpushed -gt 0 && $trust == own && -z $review_failed ]]; then
+	# Except on a PR from the default branch (trunk into production): nothing is pushed there without you.
+	if [[ $unpushed -gt 0 && $trust == own && -z $review_failed && $remote/$ref != "$WPORG_BASE/$WPORG_DEFAULT_BRANCH" ]]; then
 		if ! push_fixes "$pr" "$wt_head"; then
 			rc=1; verdict="push refused: the PR branch moved; $unpushed fix commit(s) left in $path"
 		elif [[ -n $checks_failed ]]; then
