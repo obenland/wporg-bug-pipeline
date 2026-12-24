@@ -1,0 +1,5 @@
+{
+  "status": "ready",
+  "reason": "update_member_role() changes a role without logging it or telling the person; a role-change action, a log entry and an email to demoted organizers fix it.",
+  "updated": "2026-12-24T07:38:07Z"
+}
