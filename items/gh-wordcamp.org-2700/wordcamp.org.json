@@ -1,0 +1,7 @@
+{
+  "status": "needs-decision",
+  "reason": "Whether a group may have several lead organizers changes who may do what, and #2651 deliberately settled on one.",
+  "question": "Should a group be able to have more than one lead organizer, or should it stay at one with a clearer way to replace a lead who is inactive?",
+  "recommendation": "Keep one lead, since #2651 chose a single holder for ownership transfer, event authorship and protection from demotion; cover the inactive-lead case with a smaller change that lets another organizer ask the network admins to approve a transfer.",
+  "updated": "2026-12-24T07:38:05Z"
+}
