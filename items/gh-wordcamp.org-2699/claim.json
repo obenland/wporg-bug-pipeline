@@ -1,6 +1,11 @@
 {
-  "status": "working",
+  "status": "pr-open",
   "repo": "wordcamp.org",
-  "run": "cse_01YBAW4rmiicQ5WYHmQcujLv",
-  "updated": "2026-12-24T07:38:10Z"
+  "pr": "https://github.com/WordPress/wordcamp.org/pull/2701",
+  "risk": "needs-review",
+  "props": [
+    "nukaga"
+  ],
+  "props_verified": null,
+  "updated": "2026-12-24T07:59:01Z"
 }
