@@ -1,0 +1,9 @@
+{
+  "repo": "wordpress.org",
+  "status": "routed",
+  "summary": "Add AI team maintainers to HERE permissions",
+  "path": "common/includes/slack/announce/config.php",
+  "reason": "The /here allowlist for #core-ai lives in the get_whitelist() array in this file, and the ticket gives a bounded list of accounts to add.",
+  "ticket_updated": "2026-12-24T17:11:22Z",
+  "updated": "2026-12-24T19:52:58Z"
+}
