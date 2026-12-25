@@ -468,7 +468,8 @@
 				},
 				{
 					"name": "Install GatherPress",
-					"run": "curl -sL https://github.com/GatherPress/gatherpress/releases/download/0.37.0/gatherpress.0.37.0.zip -o /tmp/gatherpress.zip && unzip -q -o /tmp/gatherpress.zip -d public_html/wp-content/plugins/"
+					"run": "url=$(grep -om1 'https://github.com/GatherPress/gatherpress/releases/download/[^\" ]*[.]zip' .github/workflows/unit-tests.yml) && curl -fsSL \"$url\" -o /tmp/gatherpress.zip && unzip -q -o /tmp/gatherpress.zip -d public_html/wp-content/plugins/",
+					"note": "The release comes from the checkout's own workflow, so it always matches CI"
 				},
 				{
 					"name": "PHPUnit",
