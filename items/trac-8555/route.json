@@ -1,0 +1,8 @@
+{
+  "repo": null,
+  "status": "skip",
+  "summary": "Make/P2: The post and comment actions button has no accessible name",
+  "reason": "has an open PR",
+  "pr": "https://github.com/WordPress/wordpress.org/pull/1542",
+  "updated": "2026-12-25T19:51:51Z"
+}
