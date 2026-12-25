@@ -1,0 +1,5 @@
+{
+  "status": "ready",
+  "reason": "Merged tags entered in wp-admin reach wp_set_object_terms() unresolved and abort the whole tag assignment; resolve them when the submitted tags are read.",
+  "updated": "2026-12-25T20:18:57Z"
+}
