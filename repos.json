@@ -60,6 +60,10 @@
 				{
 					"name": "PHPUnit",
 					"run": "npm run test:php"
+				},
+				{
+					"name": "PHPUnit (multisite)",
+					"run": "npm run test:php:multisite"
 				}
 			],
 			"backlog": {
