@@ -459,7 +459,7 @@
 				},
 				{
 					"name": "JS unit tests",
-					"run": "npm run test --workspace=wordcamp-blocks && npm run test --workspace=wporg-groups-frontend"
+					"run": "npm run test --workspace=wordcamp-blocks && npm run test --workspace=wporg-groups-frontend && npm run test --workspace=sponsor-vetting"
 				},
 				{
 					"name": "Install WP test suite",
