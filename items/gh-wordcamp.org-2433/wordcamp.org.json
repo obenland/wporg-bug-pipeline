@@ -1,7 +1,7 @@
 {
   "status": "needs-decision",
-  "reason": "The existing [ticket_url] Notify shortcode already links each attendee to the Edit Ticket page that shows their check-in QR code; what remains is whether to add more.",
-  "question": "Is pointing organizers to [ticket_url] enough, or should Notify get a [checkin_url] alias and/or an embedded [qr_code] image (which would need a hosted image, since Notify mail is plain text by default and most mail clients drop inline SVG)?",
-  "updated": "2026-12-22T02:22:47Z",
-  "recommendation": "Yes, [ticket_url] is enough: it opens the ticket page that shows the check-in QR code, the same page the ticket email links to. Say so next to the shortcode list instead of adding an alias or hosted image."
+  "reason": "[ticket_url] already links each attendee to the page showing their check-in QR code; whether to add a dedicated shortcode is still open, and a contributor has now offered to build one.",
+  "question": "For a first version, is it enough to tell organizers on the Notify screen that [ticket_url] opens the check-in QR code, or should Notify get a [checkin_url] shortcode (shown only when QR code scanning is on, opening the ticket page at the code), as a contributor proposed on 2026-12-25?",
+  "recommendation": "[ticket_url] with a note next to the shortcode list is enough: it already opens the page that shows the QR code, the same page the ticket email links to. Leave an image embedded in the email out, since it would need a hosted PNG.",
+  "updated": "2026-12-26T07:33:48Z"
 }
