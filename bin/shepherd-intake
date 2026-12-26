@@ -122,8 +122,8 @@ def check(key, claim):
 
 
 def props_missing(names, body):
-	"""Whether the bot's comment leaves out a credited name: a WordPress.org user from its Props line, a gh:<login> from all of it."""
-	line = next((l for l in body.splitlines() if l.startswith('Props ')), '').lower()
+	"""Whether the bot's comment leaves out a credited name: a WordPress.org user from its Props or Co-authored-by lines, a gh:<login> from all of it."""
+	line = '\n'.join(l for l in body.splitlines() if l.startswith(('Props ', 'Co-authored-by: '))).lower()
 	return any(not re.search(rf'(?<![\w.-]){re.escape(n.removeprefix("gh:").lower())}(?![\w-])', body.lower() if n.startswith('gh:') else line) for n in names)
 
 
